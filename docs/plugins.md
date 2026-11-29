@@ -46,6 +46,7 @@ Composer で入れる部品だけでなく、CSS・フォント・パソコン�
 | `cakephp/bake` | 3.8.1 | コマンド 1 行で Controller・Model・画面のファイルを自動で作る **CakePHP のプラグイン**。 | `bin/cake bake model Users` など |
 | `cakephp/debug_kit` | 5.2.4 | 開発中、画面の右下に出るアイコン。どんな処理や SQL が動いたかを見られる **CakePHP のプラグイン**。 | ブラウザの画面（`debug` が `true` のときだけ） |
 | `cakephp/cakephp-codesniffer` | 5.3.2 | コードの書き方が CakePHP のルールどおりかをチェックする。 | `composer cs-check`、`composer cs-fix`（設定は `phpcs.xml`） |
+| `phpstan/phpstan` | 2.3.7 | プログラムのミスを、動かす前に見つける（レベル 8）。 | `composer stan`、`composer check`、GitHub の自動チェック（設定は `phpstan.neon`） |
 | `phpunit/phpunit` | 11.5.57 | 自動チェック（テスト）を動かす道具。 | `composer test`（設定は `phpunit.xml.dist`。G チーム） |
 | `josegonzalez/dotenv` | 4.0.0 | `.env` ファイルの設定を読みこむ部品。 | 入ってはいるが、今は使っていない（`config/bootstrap.php` に読みこむ処理がない） |
 
@@ -182,7 +183,6 @@ GitHub Actions の中で使っている、他の人が作った部品（アク�
 | `shivammathur/setup-php` | v2 | 決まったバージョンの PHP を用意する（8.4 と 8.5 で試す）。 | `ci.yml` |
 | `ramsey/composer-install` | v4 | `composer install` を実行する。 | `ci.yml` |
 | `actions/stale` | v10 | 長いあいだ動きのない Issue・プルリクエストに印を付けて、自動で閉じる。 | `stale.yml` |
-| PHPStan | 2.1 | プログラムのミスを、動かす前に見つける（レベル 8）。`setup-php` で入れている。 | `ci.yml`（設定は `phpstan.neon`） |
 | cs2pr | — | 書き方チェックの結果を、プルリクエストの画面に表示する。`setup-php` で入れている。 | `ci.yml` |
 
 > `main-source-branch-check.yml` は、外部のアクションを使わずに、GitHub に最初からある機能だけで動いています。
@@ -209,7 +209,6 @@ GitHub Actions の中で使っている、他の人が作った部品（アク�
 
 | 道具 | 設定ファイル | 今の状態 |
 | --- | --- | --- |
-| PHPStan | `phpstan.neon` | Composer では入れていない。GitHub の自動チェック（6）でだけ動く。 |
 | Psalm | `psalm.xml` | 入れていない。どこでも動いていない（CakePHP のひな形に最初から入っていた設定）。 |
 
 ### `composer.json` の `suggest` に書いてあるもの（入れていない）
@@ -222,4 +221,3 @@ CakePHP のひな形が「こういう部品もあるよ」とおすすめして
 | `cakephp/repl` | コマンド画面で、PHP を 1 行ずつためせるようにする。 |
 | `dereuromark/cakephp-ide-helper` | Bake で作ったファイルの説明コメントを、コードに合わせて自動で直す。 |
 | `markstory/asset_compress` | CSS や JavaScript のファイルをまとめて、小さくする。 |
-| `phpstan/phpstan` | 6 の PHPStan を、自分のパソコンでも使えるようにする。 |

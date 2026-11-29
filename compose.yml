@@ -14,7 +14,7 @@
 #       docker compose down                      止める
 #       docker compose logs -f web               アプリのログを見る（Ctrl + C で終わる）
 #       docker compose exec web bin/cake ...     bin/cake のコマンドを箱の中で動かす
-#       docker compose exec web composer check   テストと書き方チェック
+#       docker compose exec web composer check   書き方チェック・PHPStan・テスト
 #
 #   ★ポート番号（「自分のパソコン側:箱の中側」の、左の番号）
 #     XAMPP と同時に動かしてもぶつからないように、XAMPP とはちがう番号にしてある。

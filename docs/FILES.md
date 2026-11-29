@@ -459,7 +459,7 @@ PowerShell で `docker compose exec web composer test` を実行すると動き�
 
 | ファイル | 何をするもの？ | 担当 |
 | --- | --- | --- |
-| `workflows/ci.yml` | プルリクエストを出したときに、自動チェック（テスト）とコードの書き方チェックを GitHub が代わりにやってくれる設定。 | A |
+| `workflows/ci.yml` | プルリクエストを出したときに、自動チェック（テスト）とコードの書き方チェック、PHPStan（動かす前にミスを探す道具）を、GitHub が代わりにやってくれる設定。 | A |
 | `workflows/stale.yml` | 長いあいだ放置されている Issue やプルリクエストを、自動で閉じる設定。 | A |
 | `dependabot.yml` | 使っている部品に新しいバージョンが出たら、自動で「更新しませんか？」とプルリクエストを作ってくれる設定。 | A |
 | `ISSUE_TEMPLATE.md` | Issue（「ここがおかしい」「こうしてほしい」の報告）を書くときの見本。 | A |

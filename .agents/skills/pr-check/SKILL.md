@@ -54,10 +54,13 @@ cd C:\xampp\htdocs\anabuki2026
 docker compose exec web composer check
 ```
 
-GitHub の CI と同じ内容。エラーが出たら、どのファイルの何行目で、何がダメなのかを日本語で説明する。
+書き方チェック（`cs-check`）・PHPStan（`stan`）・テスト（`test`）を、この順に実行する。GitHub の CI と同じ 3 つ。
+途中で 1 つ失敗すると、そこで止まって、うしろのチェックは動かない。直したら、もう一度最初から動かす。
+エラーが出たら、どのファイルの何行目で、何がダメなのかを日本語で説明する。
 書き方のエラーだけなら、`docker compose exec web composer cs-fix` で自動で直せることを伝える（実行する前に聞く）。
 
 `service "web" is not running` と出たら、`docker compose up -d` を実行してよいか聞いてから、もう一度動かす。
+`phpstan: not found` のように、PHPStan が見つからないと出たら、部品が古い。`docker compose exec web composer install` を実行してよいか聞いてから、もう一度動かす。
 `.env がありません` と出たら、README「4-6」を案内する（`.env` は AI が作らない）。
 
 ## 5. 結果を伝える
