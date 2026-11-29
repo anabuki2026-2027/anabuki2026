@@ -9,6 +9,9 @@
  * 【くわしく】docs/FILES.md
  */
 
+use Cake\Datasource\EntityInterface;
+use Cake\Utility\Hash;
+
 /**
  * @var \App\View\AppView $this
  * @var string $label ボタンの文字（必須）。「非公開にする」「削除する」のように、押すと何が起きるかが分かる文字にする
@@ -84,7 +87,7 @@ if (!in_array($variantName, ['primary', 'secondary', 'danger'], true)) {
 }
 
 $dataValues = isset($data) && is_array($data) ? $data : [];
-$targetEntity = isset($entity) && $entity instanceof \Cake\Datasource\EntityInterface ? $entity : null;
+$targetEntity = isset($entity) && $entity instanceof EntityInterface ? $entity : null;
 $processingText = isset($processingLabel) && is_string($processingLabel) && trim($processingLabel) !== ''
     ? $processingLabel : '処理中…';
 $ariaLabelText = isset($ariaLabel) && is_string($ariaLabel) && trim($ariaLabel) !== '' ? $ariaLabel : null;
@@ -106,7 +109,7 @@ $ariaLabelText = isset($ariaLabel) && is_string($ariaLabel) && trim($ariaLabel) 
     'valueSources' => ['context'],
     'class' => 'update-button',
 ]) ?>
-    <?php foreach (\Cake\Utility\Hash::flatten($dataValues) as $dataName => $dataValue) : ?>
+    <?php foreach (Hash::flatten($dataValues) as $dataName => $dataValue) : ?>
         <?= $this->Form->hidden((string)$dataName, [
             'value' => is_scalar($dataValue) ? (string)$dataValue : '',
             'id' => false,
