@@ -55,6 +55,7 @@
  * | data-async-form                   | <form>           | 画面内通信で送るフォーム。JavaScript がなくても普通に送れる  |
  * | data-error-prefix="report-12"     | data-async-form  | 項目ごとのエラーの場所の id の先頭（FormHelper の idPrefix） |
  * | data-form-message                 | フォームの中     | モーダルの中のフォームで、全体へのメッセージを入れる場所     |
+ * | data-async-target="map-results"   | data-async-form  | 成功したら中身を入れかえる場所の id（async_region.php）      |
  * 項目ごとのエラーの場所の id は「（data-error-prefix）-（項目名）-error」。data-error-prefix がないときは
  * 「（項目名）-error」。項目名の「.」と「_」は「-」にする（FormHelper の id と同じ。例：user_name → user-name-error）。
  *
@@ -83,6 +84,19 @@
  *     通知の data-toast-target を使って、最初のエラーの入力欄へのリンクを付ける
  *   ・ログインが切れた（401）：エラーの通知に data-toast-action で「ログインする」のリンクを付ける。
  *     リンク先は data-login-url の値（NOTICE-003「認証切れ」）。モーダルの中なら、data-form-message にも文言を入れる
+ *   ・ほかの操作と重なった（409。競合）：入力はそのまま残し、エラーの通知で文言を出す（モーダルの中なら
+ *     data-form-message）。自動で送り直さない。最新の内容を見るには再読み込みが要るので、
+ *     通知の data-toast-action の文字を「再読み込み」、href を今のページの URL（location.href）にする
+ *     （API-004「競合」。D チームが 409 で返す。合意前）
+ *
+ * 【画面側の共通通信処理（API-005）】
+ * ・読む通信（method="get" のフォーム。地図の再検索など）も data-async-form で同じように扱う。違うところ：
+ *   フォームの内容は URL の「?」のあと（クエリ文字列）に付けて送る。CSRF のトークンは付かない（読むだけなので要らない）。
+ *   失敗したときの文言は、NoticeMessages.php の表の「読む」の列を使う。
+ *   アドレス欄の URL を書きかえるかどうかは、各画面の部品に書く（現在地など、URL に入れない値があるため）。
+ * ・data-async-target のあるフォームは、成功したら、その場所の中身を最新の内容に入れかえる。読み込み中・失敗の表示と、
+ *   続けて操作したときの扱いは templates/element/async_region.php を見る。
+ * ・data-async-target のないフォームは、各画面の部品に書いたとおりに表示を更新する（お気に入りのボタンなど）。
  */
 ?>
 <div
