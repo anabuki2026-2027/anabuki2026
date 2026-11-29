@@ -3,8 +3,9 @@ declare(strict_types=1);
 
 /*
  * 【このファイルは？】
- * 通知に出す共通の文言（通信の失敗、ログイン切れなど 8 種類）を 1 か所にまとめたもの。
+ * 通知に出す共通の文言（通信の失敗、ログイン切れ、ほかの操作との競合など 9 種類）を 1 か所にまとめたもの。
  * 設計書 COM-002 の NOTICE-003（処理状態と通知の共通連携）、C チーム決定事項 6 にあたる。
+ * 競合の文言は、COM-003 の API-004（データ更新処理）で足した（案。G チームへの共有はこれから）。
  *
  * 【担当】C チーム
  * 【くわしく】docs/FILES.md
@@ -35,6 +36,7 @@ namespace App\View;
  * | ログインが切れた（401）                      | SESSION_EXPIRED   | SESSION_EXPIRED |
  * | 権限がない（403）                            | FORBIDDEN         | FORBIDDEN     |
  * | 画面が古い（CSRF エラー）                    | CSRF              | ―             |
+ * | ほかの操作と重なった（409。競合）            | CONFLICT          | ―             |
  * | サーバーのエラー（5xx）                      | UNEXPECTED        | LOAD_FAILED   |
  * | 応答はあるが、形が読めない                   | UNKNOWN_RESULT    | LOAD_FAILED   |
  * | 応答がない（通信の失敗・時間切れ）           | UNKNOWN_RESULT    | NETWORK       |
@@ -77,6 +79,13 @@ final class NoticeMessages
     public const CSRF = '画面を開いてから時間がたったため、送信できませんでした。再読み込みしてからお試しください。';
 
     /**
+     * ほかの操作と重なった（409。画面を開いたあとに、ほかの人や別の画面が同じデータを更新していた）。
+     * 保存はしていない。最新の内容を見てから、やり直してもらう（API-004「競合」）。
+     * 送った更新日時の比べ方は src/View/Helper/UpdateFormHelper.php を見る。
+     */
+    public const CONFLICT = 'ほかの操作で内容が変わっていたため、保存できませんでした。最新の内容を確認してから、もう一度お試しください。';
+
+    /**
      * 読み込みに失敗した（読む処理でサーバーのエラー、または応答が読めない）。
      */
     public const LOAD_FAILED = '読み込めませんでした。もう一度お試しください。';
@@ -102,6 +111,7 @@ final class NoticeMessages
             'forbidden' => self::FORBIDDEN,
             'invalid' => self::INVALID,
             'csrf' => self::CSRF,
+            'conflict' => self::CONFLICT,
             'load-failed' => self::LOAD_FAILED,
             'unexpected' => self::UNEXPECTED,
         ];
