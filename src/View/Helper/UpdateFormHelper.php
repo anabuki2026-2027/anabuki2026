@@ -70,6 +70,12 @@ use DateTimeInterface;
  *     名前の先頭に「_」を付けて、テーブルの項目と区別している。
  * 更新日時は秒までなので、1 秒の中で 2 回保存されたときは見分けられない（MariaDB の DATETIME が秒までのため）。
  * 見分けたいときは、版の番号（1 ずつ増やす数）の項目を足す方法がある（F チームと相談）。
+ *
+ * 下の 2 行は、PHPStan（プログラムのミスを調べる道具）に型を伝えるためのもの。
+ * 1 行目はどの画面（View）で使う道具か、2 行目は $helpers で読み込んだ Form を $this->Form で使えることを伝える。
+ *
+ * @extends \Cake\View\Helper<\Cake\View\View>
+ * @property \Cake\View\Helper\FormHelper $Form
  */
 class UpdateFormHelper extends Helper
 {
@@ -86,7 +92,7 @@ class UpdateFormHelper extends Helper
     /**
      * この道具の中で使う、ほかの道具。
      *
-     * @var array<array-key, mixed>
+     * @var array<int|string, string|array<string, mixed>>
      */
     protected array $helpers = ['Form'];
 
