@@ -32,6 +32,10 @@
  * ページの下の「評価種別タブ切替」でタブを押し、URL の tab と、選ばれているタブ・出ている中身が合っているかを見る。
  * 2 つ目の例は中身を渡していないので、タブの選ばれ方だけを見る（同じページに 2 つあるので id が重なるが、確認用なのでよい）。
  *
+ * 【口コミ領域への直接表示（DTL-020）の確認】
+ * http://localhost:8765/pages/component_preview#reviews を開くと、「みんなの評価」の見出しの位置まで移動する。
+ * 「評価種別タブ切替」のタブを押したときも、読み込み直したあとに同じ見出しの位置へ移動する。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -227,6 +231,7 @@ $mapPreviews = [
 
 <h2>評価種別タブ切替（DTL-015）</h2>
 <p>タブを押すと、URL に ?tab= が付いて読み込み直し、選んだタブの中身が出ます。</p>
+<?php $this->start('previewReviews'); ?>
 <?= $this->element('review_tabs', [
     'counts' => ['expert' => 2, 'general' => 4],
     'panels' => [
@@ -234,6 +239,8 @@ $mapPreviews = [
         'general' => '<p>一般口コミの一覧がここに出ます。（確認用）</p>',
     ],
 ]) ?>
+<?php $this->end(); ?>
+<?= $this->element('facility_reviews', ['content' => $this->fetch('previewReviews'), 'headingLevel' => 3]) ?>
 <p>専門家評価が 0 件で、一般口コミが 1 件以上のとき（URL に tab がなければ、一般口コミが選ばれる）</p>
 <?= $this->element('review_tabs', [
     'counts' => ['expert' => 0, 'general' => 4],
