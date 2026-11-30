@@ -110,6 +110,10 @@ $this->append('modals', $this->element('modal', [
     タブ（RLS-007）：URL に ?tab= がないときは、専門家評価を開きます（件数は 2 件・4 件の例）。
     タブを押すと ?tab=general#reviews のようにページを読み直して、選んだタブを開きます。
 </p>
+<p>
+    カテゴリの絞り込み（RLS-008）：一般口コミのタブの中にあります。押すと ?tab=general&amp;category=owner#reviews のように
+    ページを読み直します。タブを切り替えても、選んだカテゴリは URL に残ります。
+</p>
 <?php
 // 確認用。ふつうは D チームの Controller が $activeTab として渡す。
 $previewTab = ReviewTabs::resolveActive($this->getRequest()->getQuery('tab'), 2, 4);
@@ -127,7 +131,8 @@ $previewTab = ReviewTabs::resolveActive($this->getRequest()->getQuery('tab'), 2,
     ]) . $this->element('review_tab_panel', [
         'type' => 'general',
         'active' => $previewTab,
-        'content' => '<p>（一般口コミの一覧の場所：RLS-008・RLS-010）</p>',
+        'content' => $this->element('review_category_filter')
+            . '<p>（一般口コミのカードの一覧の場所：RLS-010）</p>',
     ]),
     'post' => '<p>（投稿の案内の場所：RLS-016）</p>',
 ]) ?>
