@@ -114,9 +114,14 @@ $this->append('modals', $this->element('modal', [
     カテゴリの絞り込み（RLS-008）：一般口コミのタブの中にあります。押すと ?tab=general&amp;category=owner#reviews のように
     ページを読み直します。タブを切り替えても、選んだカテゴリは URL に残ります。
 </p>
+<p>
+    0 件の表示（RLS-009）：どちらのタブも 0 件の例です。カテゴリを選ぶと「絞り込みに一致しない」の表示になります。
+    URL に previewError=1 を付けると、読み込めなかったときの表示になります。
+</p>
 <?php
-// 確認用。ふつうは D チームの Controller が $activeTab として渡す。
+// 確認用。ふつうは D チームの Controller が $activeTab と、読み込めなかったかどうかを渡す。
 $previewTab = ReviewTabs::resolveActive($this->getRequest()->getQuery('tab'), 2, 4);
+$previewFailed = $this->getRequest()->getQuery('previewError') === '1';
 ?>
 <?= $this->element('review_section', [
     'summary' => '<p>（評価概要の場所：RLS-003〜006）</p>',
@@ -127,12 +132,16 @@ $previewTab = ReviewTabs::resolveActive($this->getRequest()->getQuery('tab'), 2,
     'list' => $this->element('review_tab_panel', [
         'type' => 'expert',
         'active' => $previewTab,
-        'content' => '<p>（専門家評価の一覧の場所：RLS-011）</p>',
+        'content' => $this->element('review_empty', ['type' => 'expert', 'failed' => $previewFailed]),
     ]) . $this->element('review_tab_panel', [
         'type' => 'general',
         'active' => $previewTab,
         'content' => $this->element('review_category_filter')
-            . '<p>（一般口コミのカードの一覧の場所：RLS-010）</p>',
+            . $this->element('review_empty', [
+                'type' => 'general',
+                'failed' => $previewFailed,
+                'post' => '<a href="#reviews">（投稿の案内の場所：RLS-016）</a>',
+            ]),
     ]),
     'post' => '<p>（投稿の案内の場所：RLS-016）</p>',
 ]) ?>
