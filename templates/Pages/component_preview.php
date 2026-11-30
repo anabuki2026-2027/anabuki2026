@@ -108,8 +108,7 @@ $this->append('modals', $this->element('modal', [
     <a href="#reviews">口コミ領域へ移動する（直接表示の確認）</a>
 </p>
 <p>
-    タブ（RLS-007）：URL に ?tab= がないときは、専門家評価を開きます。ただし、この見本は専門家評価が 0 件なので、
-    一般口コミを開きます（C チーム決定事項 9）。
+    タブ（RLS-007）：URL に ?tab= がないときは、専門家評価を開きます（C チーム決定事項 9）。
     タブを押すと ?tab=general#reviews のようにページを読み直して、選んだタブを開きます。
 </p>
 <p>
@@ -122,7 +121,11 @@ $this->append('modals', $this->element('modal', [
     「通報する」は、#351 でモーダルとつなぐまで隠れています。
 </p>
 <p>
-    0 件の表示（RLS-009）：専門家評価のタブは 0 件の例です。一般口コミで「犬アレルギー」を選ぶと「絞り込みに一致しない」の表示に、
+    専門家評価のカード（RLS-011）：見本の 2 件を表示します。「佐藤 あおい」さんの評価は、本人の評価の例です。
+    「田中 けん」さんの評価は、設備の点数がない（未評価）例です。
+</p>
+<p>
+    0 件の表示（RLS-009）：一般口コミで「犬アレルギー」を選ぶと「絞り込みに一致しない」の表示に、
     URL に previewEmpty=1 を付けると未投稿の表示に、previewError=1 を付けると読み込めなかったときの表示になります。
 </p>
 <?php
@@ -157,13 +160,48 @@ $previewGeneralReviews = [
         'created' => new DateTimeImmutable('2026-10-15 09:00:00', new DateTimeZone('UTC')),
     ],
 ];
+// 確認用の専門家評価（仮のデータ）。「佐藤 あおい」さんは、ログインしている本人の評価の例。
+$previewExpertReviews = [
+    [
+        'id' => 8001,
+        'nickname' => '佐藤 あおい',
+        'certification' => '認定2級',
+        'scores' => ['safety' => 5, 'comfort' => 4, 'cleanliness' => 5, 'facilities' => 4, 'service' => 4],
+        'overall' => 4.4,
+        'body' => '通路が広く、大型犬でも他の席の犬と距離を取りやすい配置です。水の器は入口近くにあり、到着してすぐ休ませられます。',
+        'modified' => new DateTimeImmutable('2026-10-19 02:00:00', new DateTimeZone('UTC')),
+    ],
+    [
+        'id' => 8002,
+        'nickname' => '田中 けん',
+        'certification' => '認定1級',
+        // 設備の点数がない例（「未評価」と表示する）
+        'scores' => ['safety' => 4, 'comfort' => 4, 'cleanliness' => 5, 'service' => 5],
+        'overall' => 4.5,
+        'body' => '床が滑りにくく、シニア犬でも歩きやすい店内です。エレベーターがないため、2階席を希望する場合は事前確認を。',
+        'modified' => new DateTimeImmutable('2026-10-18 06:00:00', new DateTimeZone('UTC')),
+    ],
+];
 // 新しい順（ふつうは B チームが取り出すときに並べる）
 usort($previewGeneralReviews, fn(array $a, array $b): int => $b['created'] <=> $a['created']);
 $previewRequest = $this->getRequest();
 $previewFailed = $previewRequest->getQuery('previewError') === '1';
 if ($previewRequest->getQuery('previewEmpty') === '1') {
     $previewGeneralReviews = [];
+    $previewExpertReviews = [];
 }
+$previewExpertCards = [];
+foreach ($previewExpertReviews as $previewReview) {
+    $previewExpertCards[] = $this->element('expert_review_card', [
+        'review' => $previewReview,
+        'isOwn' => $previewReview['id'] === 8001,
+        'editUrl' => '/expert-review?id=1001',
+        'canReport' => $previewReview['id'] !== 8001,
+    ]);
+}
+$previewExpertContent = $previewFailed || $previewExpertCards === []
+    ? $this->element('review_empty', ['type' => 'expert', 'failed' => $previewFailed])
+    : $this->element('review_card_list', ['label' => '専門家評価', 'cards' => $previewExpertCards]);
 // カテゴリの絞り込み（ふつうは B チームが取り出すときに絞り込む）
 $previewCategory = $previewRequest->getQuery('category');
 $previewShownReviews = array_values(array_filter(
@@ -189,18 +227,22 @@ $previewGeneralContent = $previewFailed || $previewCards === []
     : $this->element('review_card_list', ['label' => '一般口コミ', 'cards' => $previewCards]);
 
 // 確認用。ふつうは D チームの Controller が $activeTab と、読み込めなかったかどうかを渡す。
-$previewTab = ReviewTabs::resolveActive($previewRequest->getQuery('tab'), 0, count($previewGeneralReviews));
+$previewTab = ReviewTabs::resolveActive(
+    $previewRequest->getQuery('tab'),
+    count($previewExpertReviews),
+    count($previewGeneralReviews),
+);
 ?>
 <?= $this->element('review_section', [
     'summary' => '<p>（評価概要の場所：RLS-003〜006）</p>',
     'tabs' => $this->element('review_tabs', [
         'active' => $previewTab,
-        'counts' => ['expert' => 0, 'general' => count($previewGeneralReviews)],
+        'counts' => ['expert' => count($previewExpertReviews), 'general' => count($previewGeneralReviews)],
     ]),
     'list' => $this->element('review_tab_panel', [
         'type' => 'expert',
         'active' => $previewTab,
-        'content' => $this->element('review_empty', ['type' => 'expert', 'failed' => $previewFailed]),
+        'content' => $previewExpertContent,
     ]) . $this->element('review_tab_panel', [
         'type' => 'general',
         'active' => $previewTab,
