@@ -38,8 +38,8 @@ $errorCode = isset($code) ? (int)$code : ErrorMessages::FALLBACK_SERVER;
 $receipt = isset($receiptNumber) ? trim((string)$receiptNumber) : '';
 $pageTitle = trim($this->fetch('title'));
 
-// 復帰操作（トップページへ・前の画面へ戻る・ログインなど）。SYS-008（エラーからの復帰）で
-// templates/Error/ の各ファイルから $this->start('errorActions') ... $this->end() で入れる。
+// 復帰操作（トップページへ・前の画面へ戻る・ログインなど。SYS-008「配置場所」のとおり説明の下に出す）。
+// templates/Error/ の各ファイルが、templates/element/error_actions.php で作って errorActions に入れる。
 $actions = trim($this->fetch('errorActions'));
 ?>
 <!DOCTYPE html>
