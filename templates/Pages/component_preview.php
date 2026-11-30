@@ -27,6 +27,7 @@
  */
 
 use App\View\NoticeMessages;
+use App\View\ReviewCategories;
 use App\View\ReviewTabs;
 
 // 確認用の Flash。ふつうは Controller（D チーム）が書くが、ここでは確認のために画面のファイルから入れている。
@@ -107,7 +108,8 @@ $this->append('modals', $this->element('modal', [
     <a href="#reviews">口コミ領域へ移動する（直接表示の確認）</a>
 </p>
 <p>
-    タブ（RLS-007）：URL に ?tab= がないときは、専門家評価を開きます（件数は 2 件・4 件の例）。
+    タブ（RLS-007）：URL に ?tab= がないときは、専門家評価を開きます。ただし、この見本は専門家評価が 0 件なので、
+    一般口コミを開きます（C チーム決定事項 9）。
     タブを押すと ?tab=general#reviews のようにページを読み直して、選んだタブを開きます。
 </p>
 <p>
@@ -115,19 +117,85 @@ $this->append('modals', $this->element('modal', [
     ページを読み直します。タブを切り替えても、選んだカテゴリは URL に残ります。
 </p>
 <p>
-    0 件の表示（RLS-009）：どちらのタブも 0 件の例です。カテゴリを選ぶと「絞り込みに一致しない」の表示になります。
-    URL に previewError=1 を付けると、読み込めなかったときの表示になります。
+    一般口コミのカード（RLS-010）：見本の 3 件を表示します。「ゆき」さんの口コミは、ログインしている本人の投稿の例です
+    （「あなたの口コミ」と「編集する」）。「たかし」さんの口コミは、更新ありの例です。
+    「通報する」は、#351 でモーダルとつなぐまで隠れています。
+</p>
+<p>
+    0 件の表示（RLS-009）：専門家評価のタブは 0 件の例です。一般口コミで「犬アレルギー」を選ぶと「絞り込みに一致しない」の表示に、
+    URL に previewEmpty=1 を付けると未投稿の表示に、previewError=1 を付けると読み込めなかったときの表示になります。
 </p>
 <?php
+// 確認用の一般口コミ（仮のデータ）。ふつうは B チームが取り出し、D チームの Controller が渡す。
+$previewGeneralReviews = [
+    [
+        'id' => 9001,
+        'nickname' => 'ゆき',
+        'category' => 'owner',
+        'rating' => 5,
+        'body' => "スタッフの方がすぐに水を用意してくれて、こむぎも落ち着いて過ごせました。\nテラス席は日陰が多く、夏でも安心です。",
+        'created' => new DateTimeImmutable('2026-10-18 03:00:00', new DateTimeZone('UTC')),
+        'is_edited' => false,
+        'dog' => ['breed' => 'トイプードル', 'size' => '小型犬'],
+    ],
+    [
+        'id' => 9002,
+        'nickname' => 'たかし',
+        'category' => 'non_owner',
+        'rating' => 4,
+        'body' => '犬連れの方が多めですが、席の間隔が広くて気になりませんでした。',
+        'created' => new DateTimeImmutable('2026-09-17 05:30:00', new DateTimeZone('UTC')),
+        'modified' => new DateTimeImmutable('2026-09-20 01:00:00', new DateTimeZone('UTC')),
+        'dog' => null,
+    ],
+    [
+        'id' => 9003,
+        'nickname' => 'ken_w',
+        'category' => 'owner',
+        'rating' => 1,
+        'body' => '混雑していて、入口で少し待ちました。',
+        'created' => new DateTimeImmutable('2026-10-15 09:00:00', new DateTimeZone('UTC')),
+    ],
+];
+// 新しい順（ふつうは B チームが取り出すときに並べる）
+usort($previewGeneralReviews, fn(array $a, array $b): int => $b['created'] <=> $a['created']);
+$previewRequest = $this->getRequest();
+$previewFailed = $previewRequest->getQuery('previewError') === '1';
+if ($previewRequest->getQuery('previewEmpty') === '1') {
+    $previewGeneralReviews = [];
+}
+// カテゴリの絞り込み（ふつうは B チームが取り出すときに絞り込む）
+$previewCategory = $previewRequest->getQuery('category');
+$previewShownReviews = array_values(array_filter(
+    $previewGeneralReviews,
+    fn(array $review): bool => !ReviewCategories::isValid($previewCategory) || $review['category'] === $previewCategory,
+));
+$previewCards = [];
+foreach ($previewShownReviews as $previewReview) {
+    $previewCards[] = $this->element('review_card', [
+        'review' => $previewReview,
+        // 本人かどうか、通報できるかどうかは、ふつうは D チームが判定して渡す
+        'isOwn' => $previewReview['id'] === 9001,
+        'editUrl' => '/review?id=1001',
+        'canReport' => $previewReview['id'] !== 9001,
+    ]);
+}
+$previewGeneralContent = $previewFailed || $previewCards === []
+    ? $this->element('review_empty', [
+        'type' => 'general',
+        'failed' => $previewFailed,
+        'post' => '<a href="#reviews">（投稿の案内の場所：RLS-016）</a>',
+    ])
+    : $this->element('review_card_list', ['label' => '一般口コミ', 'cards' => $previewCards]);
+
 // 確認用。ふつうは D チームの Controller が $activeTab と、読み込めなかったかどうかを渡す。
-$previewTab = ReviewTabs::resolveActive($this->getRequest()->getQuery('tab'), 2, 4);
-$previewFailed = $this->getRequest()->getQuery('previewError') === '1';
+$previewTab = ReviewTabs::resolveActive($previewRequest->getQuery('tab'), 0, count($previewGeneralReviews));
 ?>
 <?= $this->element('review_section', [
     'summary' => '<p>（評価概要の場所：RLS-003〜006）</p>',
     'tabs' => $this->element('review_tabs', [
         'active' => $previewTab,
-        'counts' => ['expert' => 2, 'general' => 4],
+        'counts' => ['expert' => 0, 'general' => count($previewGeneralReviews)],
     ]),
     'list' => $this->element('review_tab_panel', [
         'type' => 'expert',
@@ -136,12 +204,7 @@ $previewFailed = $this->getRequest()->getQuery('previewError') === '1';
     ]) . $this->element('review_tab_panel', [
         'type' => 'general',
         'active' => $previewTab,
-        'content' => $this->element('review_category_filter')
-            . $this->element('review_empty', [
-                'type' => 'general',
-                'failed' => $previewFailed,
-                'post' => '<a href="#reviews">（投稿の案内の場所：RLS-016）</a>',
-            ]),
+        'content' => $this->element('review_category_filter') . $previewGeneralContent,
     ]),
     'post' => '<p>（投稿の案内の場所：RLS-016）</p>',
 ]) ?>
