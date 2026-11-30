@@ -1,6 +1,6 @@
 # 【このファイルは？】
-# プルリクエストを出したときに、自動チェック（テスト）とコードの書き方チェックを
-# GitHub が代わりにやってくれる設定。
+# プルリクエストを出したときに、自動チェック（テスト）とコードの書き方チェック、
+# PHPStan（動かす前にミスを探す道具）を、GitHub が代わりにやってくれる設定。
 #
 # 【担当】A チーム
 # 【くわしく】docs/FILES.md
@@ -28,10 +28,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # 本番（Xserver）と同じ PHP 8.4 で、composer.lock の版の部品を入れて試す
+          - php-version: '8.4'
+            dependencies: 'locked'
           - php-version: '8.4'
             dependencies: 'lowest'
-          - php-version: '8.5'
-            dependencies: 'highest'
           - php-version: '8.5'
             dependencies: 'highest'
 
@@ -73,7 +74,7 @@ jobs:
         php-version: '8.4'
         extensions: mbstring, intl
         coverage: none
-        tools: cs2pr, phpstan:2.1
+        tools: cs2pr
 
     - name: Composer install
       uses: ramsey/composer-install@v4
@@ -81,8 +82,9 @@ jobs:
     - name: Run PHP CodeSniffer
       run: vendor/bin/phpcs --report=checkstyle | cs2pr
 
+    # PHPStan は composer.lock で版を決めて入れている（手元の composer check と同じ版）
     - name: Run phpstan
       if: always()
-      run: phpstan
+      run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       env:
         SECURITY_SALT: f76f1c8475585c46c6acd3ddcb8f5e0f15de524637bb4080a08c4afe7cfc9144
