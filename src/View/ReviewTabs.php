@@ -16,7 +16,7 @@ namespace App\View;
  * 口コミ領域のタブ。
  *
  * 使う場所：
- * - 画面（C チーム）：templates/element/review_tabs.php と review_tab_panel.php が、名前・順番・id に使う。
+ * - 画面（C チーム）：templates/element/review_tabs.php と review_tab_panel.php が、名前・順番・id・最初のタブに使う。
  * - Controller（D チーム）：URL の tab の値から、最初に開くタブ（$activeTab）を決めるときに resolveActive() を使う。
  *   例：$activeTab = ReviewTabs::resolveActive($this->request->getQuery('tab'), $expertCount, $generalCount);
  * - テスト（G チーム）：最初に開くタブの確認（決定事項 9）に使う。
@@ -87,24 +87,25 @@ final class ReviewTabs
     }
 
     /**
-     * タブの id（例：reviews-tab-expert）。口コミ領域は 1 ページに 1 つなので、固定の名前にしている。
+     * タブの id（例：review-tab-expert）。口コミ領域は 1 ページに 1 つなので、固定の名前にしている。
+     * 名前は DTL-015 で作ったタブ（review_tabs.php）と同じ。
      *
      * @param string $type expert か general
      * @return string タブの id
      */
     public static function tabId(string $type): string
     {
-        return 'reviews-tab-' . $type;
+        return 'review-tab-' . $type;
     }
 
     /**
-     * タブに対応する一覧（パネル）の id（例：reviews-panel-expert）。
+     * タブに対応する一覧（パネル）の id（例：review-panel-expert）。
      *
      * @param string $type expert か general
      * @return string パネルの id
      */
     public static function panelId(string $type): string
     {
-        return 'reviews-panel-' . $type;
+        return 'review-panel-' . $type;
     }
 }
