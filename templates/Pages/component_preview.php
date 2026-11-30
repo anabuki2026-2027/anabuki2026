@@ -11,6 +11,9 @@
  * 1. http://localhost:8765/pages/component_preview を開く。
  * 2. F12で開発者ツールのConsoleを開き「document.getElementById('modal-preview').showModal()」を実行（モーダル表示）。
  *
+ * 【検索結果に戻る（DTL-001）の確認】
+ * ページの下の「検索結果に戻る」の例のリンクを押してから、「検索結果に戻る」にマウスを乗せて、行き先の URL を見る。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -99,3 +102,38 @@ $this->append('modals', $this->element('modal', [
         'failed' => '現在地を確認できませんでした。地域を選んで探してください。',
     ],
 ]) ?>
+
+<h2>検索結果に戻る（DTL-001）</h2>
+<p>下のリンクで、このページの URL に検索の条件（back[...]）を付けて開き直すと、「検索結果に戻る」の行き先が変わります。</p>
+<ul>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview') ?>">条件なし</a>
+        （直接来たとき。行き先は /search）
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query(['back' => [
+            'q' => 'カフェ',
+            'categories' => ['cafe'],
+            'sort' => 'recommended',
+            'page' => '2',
+        ]])) ?>">リストの 2 ページ目から来たとき</a>
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query(['back' => [
+            'view' => 'map',
+            'range' => '10',
+            'lat' => '35.659',
+            'lng' => '139.700',
+            'zoom' => '14',
+        ]])) ?>">地図から来たとき</a>
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query(['back' => [
+            'q' => 'カフェ',
+            'userId' => '123',
+            'next' => 'https://example.com/',
+        ]])) ?>">決めていない名前の条件が付いているとき</a>
+        （q だけが残る）
+    </li>
+</ul>
+<?= $this->element('back_to_search') ?>
