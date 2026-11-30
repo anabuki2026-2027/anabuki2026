@@ -126,6 +126,11 @@ $this->append('modals', $this->element('modal', [
     document.getElementById('report-9002').showModal() や document.getElementById('report-expert-8002').showModal() で開けます）。
 </p>
 <p>
+    投稿の案内（RLS-016）：口コミ領域の一番下にあります（0 件のときは、0 件の表示の中にも出ます）。
+    未ログインは「ログインして口コミを投稿する」です。previewLogin=1 でログイン中、さらに previewExpert=1 で専門家、
+    previewPosted=1 で投稿済み（編集の案内）、previewClosed=1 で投稿できない施設の表示になります。
+</p>
+<p>
     専門家評価のカード（RLS-011）：見本の 2 件を表示します。「佐藤 あおい」さんの評価は、本人の評価の例です。
     「田中 けん」さんの評価は、設備の点数がない（未評価）例です。
 </p>
@@ -196,6 +201,15 @@ if ($previewRequest->getQuery('previewLogin') === '1') {
     $this->setRequest($previewRequest->withAttribute('identity', ['id' => 1, 'nickname' => 'ゆき']));
 }
 $previewFailed = $previewRequest->getQuery('previewError') === '1';
+// 投稿の案内に渡す値（ふつうは D チームが判定して渡す）
+$previewPostOptions = [
+    'facilityId' => 1001,
+    'isExpert' => $previewRequest->getQuery('previewExpert') === '1',
+    'hasReview' => $previewRequest->getQuery('previewPosted') === '1',
+    'hasExpertReview' => $previewRequest->getQuery('previewPosted') === '1',
+    'closedReason' => $previewRequest->getQuery('previewClosed') === '1'
+        ? '休業中のため、新しい口コミは受け付けていません。' : null,
+];
 if ($previewRequest->getQuery('previewEmpty') === '1') {
     $previewGeneralReviews = [];
     $previewExpertReviews = [];
@@ -232,7 +246,7 @@ $previewGeneralContent = $previewFailed || $previewCards === []
     ? $this->element('review_empty', [
         'type' => 'general',
         'failed' => $previewFailed,
-        'post' => '<a href="#reviews">（投稿の案内の場所：RLS-016）</a>',
+        'post' => $this->element('review_post_link', ['variant' => 'compact'] + $previewPostOptions),
     ])
     : $this->element('review_card_list', ['label' => '一般口コミ', 'cards' => $previewCards]);
 
@@ -258,5 +272,5 @@ $previewTab = ReviewTabs::resolveActive(
         'active' => $previewTab,
         'content' => $this->element('review_category_filter') . $previewGeneralContent,
     ]),
-    'post' => '<p>（投稿の案内の場所：RLS-016）</p>',
+    'post' => $this->element('review_post_link', $previewPostOptions),
 ]) ?>
