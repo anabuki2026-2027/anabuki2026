@@ -14,6 +14,9 @@
  * 【検索結果に戻る（DTL-001）の確認】
  * ページの下の「検索結果に戻る」の例のリンクを押してから、「検索結果に戻る」にマウスを乗せて、行き先の URL を見る。
  *
+ * 【施設の代表画像（DTL-006）の確認】
+ * ページの下の「施設の代表画像」で、写真・既定の写真・画像なし・読み込み失敗・カード用の 5 つの表示を見る。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -137,3 +140,24 @@ $this->append('modals', $this->element('modal', [
     </li>
 </ul>
 <?= $this->element('back_to_search') ?>
+
+<h2>施設の代表画像（DTL-006）</h2>
+<p>施設の写真の代わりに、CakePHP のロゴを使っています。代替画像（facility-fallback.svg）は E チームが用意するまで表示されません。</p>
+<h3>施設の写真</h3>
+<?= $this->element('facility_image', [
+    'name' => 'こもれびカフェ',
+    'src' => 'cake-logo.png',
+    'alt' => '店内のソファー席（確認用）',
+]) ?>
+<h3>運営が用意した既定の写真（「写真はイメージです」が出る）</h3>
+<?= $this->element('facility_image', [
+    'name' => 'こもれびカフェ',
+    'src' => 'cake-logo.png',
+    'stock' => true,
+]) ?>
+<h3>画像がないとき（共通の代替画像）</h3>
+<?= $this->element('facility_image', ['name' => 'こもれびカフェ', 'src' => null]) ?>
+<h3>読み込みに失敗したとき（E チームの JavaScript ができるまでは、代替テキストが出る）</h3>
+<?= $this->element('facility_image', ['name' => 'こもれびカフェ', 'src' => '/img/not-found.png']) ?>
+<h3>カード用（loading="lazy"）</h3>
+<?= $this->element('facility_image', ['name' => 'こもれびカフェ', 'src' => 'cake-logo.png', 'variant' => 'card']) ?>
