@@ -11,6 +11,31 @@
  * 1. http://localhost:8765/pages/component_preview を開く。
  * 2. F12で開発者ツールのConsoleを開き「document.getElementById('modal-preview').showModal()」を実行（モーダル表示）。
  *
+ * 【検索結果に戻る（DTL-001）の確認】
+ * ページの下の「検索結果に戻る」の例のリンクを押してから、「検索結果に戻る」にマウスを乗せて、行き先の URL を見る。
+ *
+ * 【施設の代表画像（DTL-006）の確認】
+ * ページの下の「施設の代表画像」で、写真・既定の写真・画像なし・読み込み失敗・カード用の 5 つの表示を見る。
+ *
+ * 【電話問い合わせ（DTL-007）の確認】
+ * ページの下の「電話問い合わせ」で、有効・携帯・未登録・不正の 4 つを、主要操作と基本情報の 2 つの形で見る。
+ * 有効な番号だけが tel: のリンクになり、未登録と不正な番号は「問い合わせ先未登録」になる。
+ *
+ * 【外部地図を開く（DTL-008）の確認】
+ * ページの下の「外部地図を開く」で、正しい座標・座標なし・不正な座標・座標も住所もない、の 4 つを見る。
+ * 正しい座標のときだけリンクになり、押すと新しい画面で地図が開く。
+ *
+ * 【周辺地図表示（DTL-014）の確認】
+ * ページの下の「周辺地図表示」で、地図の代わりの表示（住所と外部の地図へのリンク）と、座標がないときに何も出ないことを見る。
+ *
+ * 【評価種別タブ切替（DTL-015）の確認】
+ * ページの下の「評価種別タブ切替」でタブを押し、URL の tab と、選ばれているタブ・出ている中身が合っているかを見る。
+ * 2 つ目の例は中身を渡していないので、タブの選ばれ方だけを見る（同じページに 2 つあるので id が重なるが、確認用なのでよい）。
+ *
+ * 【口コミ領域への直接表示（DTL-020）の確認】
+ * http://localhost:8765/pages/component_preview#reviews を開くと、「みんなの評価」の見出しの位置まで移動する。
+ * 「評価種別タブ切替」のタブを押したときも、読み込み直したあとに同じ見出しの位置へ移動する。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -98,4 +123,126 @@ $this->append('modals', $this->element('modal', [
         'denied' => '位置情報の利用が許可されていません。ブラウザーの設定で許可するか、地域を選んで探してください。',
         'failed' => '現在地を確認できませんでした。地域を選んで探してください。',
     ],
+]) ?>
+
+<h2>検索結果に戻る（DTL-001）</h2>
+<p>下のリンクで、このページの URL に検索の条件（back[...]）を付けて開き直すと、「検索結果に戻る」の行き先が変わります。</p>
+<ul>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview') ?>">条件なし</a>
+        （直接来たとき。行き先は /search）
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query(['back' => [
+            'q' => 'カフェ',
+            'categories' => ['cafe'],
+            'sort' => 'recommended',
+            'page' => '2',
+        ]])) ?>">リストの 2 ページ目から来たとき</a>
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query(['back' => [
+            'view' => 'map',
+            'range' => '10',
+            'lat' => '35.659',
+            'lng' => '139.700',
+            'zoom' => '14',
+        ]])) ?>">地図から来たとき</a>
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query(['back' => [
+            'q' => 'カフェ',
+            'userId' => '123',
+            'next' => 'https://example.com/',
+        ]])) ?>">決めていない名前の条件が付いているとき</a>
+        （q だけが残る）
+    </li>
+</ul>
+<?= $this->element('back_to_search') ?>
+
+<h2>施設の代表画像（DTL-006）</h2>
+<p>施設の写真の代わりに、CakePHP のロゴを使っています。代替画像（facility-fallback.svg）は E チームが用意するまで表示されません。</p>
+<h3>施設の写真</h3>
+<?= $this->element('facility_image', [
+    'name' => 'こもれびカフェ',
+    'src' => 'cake-logo.png',
+    'alt' => '店内のソファー席（確認用）',
+]) ?>
+<h3>運営が用意した既定の写真（「写真はイメージです」が出る）</h3>
+<?= $this->element('facility_image', [
+    'name' => 'こもれびカフェ',
+    'src' => 'cake-logo.png',
+    'stock' => true,
+]) ?>
+<h3>画像がないとき（共通の代替画像）</h3>
+<?= $this->element('facility_image', ['name' => 'こもれびカフェ', 'src' => null]) ?>
+<h3>読み込みに失敗したとき（E チームの JavaScript ができるまでは、代替テキストが出る）</h3>
+<?= $this->element('facility_image', ['name' => 'こもれびカフェ', 'src' => '/img/not-found.png']) ?>
+<h3>カード用（loading="lazy"）</h3>
+<?= $this->element('facility_image', ['name' => 'こもれびカフェ', 'src' => 'cake-logo.png', 'variant' => 'card']) ?>
+
+<h2>電話問い合わせ（DTL-007）</h2>
+<p>「番号をコピー」のボタンは、E チームの JavaScript ができるまで隠れたままです。</p>
+<?php
+$phonePreviews = [
+    '有効な番号' => '03-0000-1001',
+    '携帯電話の番号' => '090-1234-5678',
+    '未登録' => null,
+    '不正な番号（けたが足りない）' => '03-0000',
+];
+?>
+<?php foreach ($phonePreviews as $phoneCase => $phoneValue) : ?>
+    <h3><?= h($phoneCase) ?></h3>
+    <?= $this->element('facility_phone', ['phone' => $phoneValue]) ?>
+    <dl>
+        <dt>電話番号</dt>
+        <dd><?= $this->element('facility_phone', ['phone' => $phoneValue, 'variant' => 'info']) ?></dd>
+    </dl>
+<?php endforeach; ?>
+
+<h2>外部地図を開く（DTL-008）</h2>
+<?php
+$mapPreviews = [
+    '正しい座標' => ['lat' => '35.659000', 'lng' => '139.700000'],
+    '座標なし（住所だけを出す）' => ['lat' => null, 'lng' => null],
+    '不正な座標（日本の範囲の外。住所だけを出す）' => ['lat' => '135.0', 'lng' => '35.0'],
+    '座標も住所もない（何も出さない）' => ['lat' => null, 'lng' => null, 'address' => null],
+];
+?>
+<?php foreach ($mapPreviews as $mapCase => $mapValues) : ?>
+    <h3><?= h($mapCase) ?></h3>
+    <?= $this->element('facility_map_link', $mapValues + [
+        'address' => '東京都渋谷区サンプル町 1-2-3（架空の住所）',
+        'access' => '渋谷駅から徒歩8分',
+    ]) ?>
+<?php endforeach; ?>
+
+<h2>周辺地図表示（DTL-014）</h2>
+<p>E チームの JavaScript ができるまでは、地図の代わりに、住所と外部の地図へのリンクが出ます。</p>
+<?= $this->element('facility_map', [
+    'name' => 'こもれびカフェ',
+    'lat' => '35.659000',
+    'lng' => '139.700000',
+    'address' => '東京都渋谷区サンプル町 1-2-3（架空の住所）',
+    'headingLevel' => 3,
+]) ?>
+<p>座標がないときは、何も出ません（この下に何も出なければ正しい）。</p>
+<?= $this->element('facility_map', ['name' => 'こもれびカフェ', 'lat' => null, 'lng' => null, 'headingLevel' => 3]) ?>
+
+<h2>評価種別タブ切替（DTL-015）</h2>
+<p>タブを押すと、URL に ?tab= が付いて読み込み直し、選んだタブの中身が出ます。</p>
+<?php $this->start('previewReviews'); ?>
+<?= $this->element('review_tabs', [
+    'counts' => ['expert' => 2, 'general' => 4],
+    'panels' => [
+        'expert' => '<p>専門家評価の一覧がここに出ます。（確認用）</p>',
+        'general' => '<p>一般口コミの一覧がここに出ます。（確認用）</p>',
+    ],
+]) ?>
+<?php $this->end(); ?>
+<?= $this->element('facility_reviews', ['content' => $this->fetch('previewReviews'), 'headingLevel' => 3]) ?>
+<p>専門家評価が 0 件で、一般口コミが 1 件以上のとき（URL に tab がなければ、一般口コミが選ばれる）</p>
+<?= $this->element('review_tabs', [
+    'counts' => ['expert' => 0, 'general' => 4],
+    'panels' => ['expert' => null, 'general' => null],
 ]) ?>
