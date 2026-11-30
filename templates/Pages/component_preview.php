@@ -17,6 +17,10 @@
  * 【施設の代表画像（DTL-006）の確認】
  * ページの下の「施設の代表画像」で、写真・既定の写真・画像なし・読み込み失敗・カード用の 5 つの表示を見る。
  *
+ * 【電話問い合わせ（DTL-007）の確認】
+ * ページの下の「電話問い合わせ」で、有効・携帯・未登録・不正の 4 つを、主要操作と基本情報の 2 つの形で見る。
+ * 有効な番号だけが tel: のリンクになり、未登録と不正な番号は「問い合わせ先未登録」になる。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -161,3 +165,22 @@ $this->append('modals', $this->element('modal', [
 <?= $this->element('facility_image', ['name' => 'こもれびカフェ', 'src' => '/img/not-found.png']) ?>
 <h3>カード用（loading="lazy"）</h3>
 <?= $this->element('facility_image', ['name' => 'こもれびカフェ', 'src' => 'cake-logo.png', 'variant' => 'card']) ?>
+
+<h2>電話問い合わせ（DTL-007）</h2>
+<p>「番号をコピー」のボタンは、E チームの JavaScript ができるまで隠れたままです。</p>
+<?php
+$phonePreviews = [
+    '有効な番号' => '03-0000-1001',
+    '携帯電話の番号' => '090-1234-5678',
+    '未登録' => null,
+    '不正な番号（けたが足りない）' => '03-0000',
+];
+?>
+<?php foreach ($phonePreviews as $phoneCase => $phoneValue) : ?>
+    <h3><?= h($phoneCase) ?></h3>
+    <?= $this->element('facility_phone', ['phone' => $phoneValue]) ?>
+    <dl>
+        <dt>電話番号</dt>
+        <dd><?= $this->element('facility_phone', ['phone' => $phoneValue, 'variant' => 'info']) ?></dd>
+    </dl>
+<?php endforeach; ?>
