@@ -25,8 +25,8 @@
  *
  *    <?= $this->element('review_section', [
  *        'summary' => $this->element('review_summary', [...]),   // RLS-003〜006（部品の名前は仮）
- *        'tabs' => $this->element('review_tabs', [...]),         // RLS-007・#344（部品の名前は仮）
- *        'list' => $this->element('review_list', [...]),         // RLS-008〜011（部品の名前は仮）
+ *        'tabs' => $this->element('review_tabs', [...]),         // RLS-007（使い方は review_tabs.php）
+ *        'list' => $this->element('review_tab_panel', [...]) . … // RLS-007〜011（タブの数だけ並べる）
  *        'post' => $this->element('review_post_link', [...]),    // RLS-016・#353（部品の名前は仮）
  *    ]) ?>
  *

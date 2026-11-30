@@ -27,6 +27,7 @@
  */
 
 use App\View\NoticeMessages;
+use App\View\ReviewTabs;
 
 // 確認用の Flash。ふつうは Controller（D チーム）が書くが、ここでは確認のために画面のファイルから入れている。
 // レイアウト（templates/layout/default.php）は、このファイルのあとに作られるので、ここで入れた Flash がそのまま出る。
@@ -102,12 +103,31 @@ $this->append('modals', $this->element('modal', [
 
 <h2>口コミセクション（RLS-001）</h2>
 <p>
-    施設詳細の口コミ領域の外枠です。中の 4 つの場所には、仮の文字を入れています。
+    施設詳細の口コミ領域の外枠です。中の場所には、仮の文字を入れています。
     <a href="#reviews">口コミ領域へ移動する（直接表示の確認）</a>
 </p>
+<p>
+    タブ（RLS-007）：URL に ?tab= がないときは、専門家評価を開きます（件数は 2 件・4 件の例）。
+    タブを押すと ?tab=general#reviews のようにページを読み直して、選んだタブを開きます。
+</p>
+<?php
+// 確認用。ふつうは D チームの Controller が $activeTab として渡す。
+$previewTab = ReviewTabs::resolveActive($this->getRequest()->getQuery('tab'), 2, 4);
+?>
 <?= $this->element('review_section', [
     'summary' => '<p>（評価概要の場所：RLS-003〜006）</p>',
-    'tabs' => '<p>（種別の切り替えの場所：RLS-007）</p>',
-    'list' => '<p>（一覧の場所：RLS-008〜011）</p>',
+    'tabs' => $this->element('review_tabs', [
+        'active' => $previewTab,
+        'counts' => ['expert' => 2, 'general' => 4],
+    ]),
+    'list' => $this->element('review_tab_panel', [
+        'type' => 'expert',
+        'active' => $previewTab,
+        'content' => '<p>（専門家評価の一覧の場所：RLS-011）</p>',
+    ]) . $this->element('review_tab_panel', [
+        'type' => 'general',
+        'active' => $previewTab,
+        'content' => '<p>（一般口コミの一覧の場所：RLS-008・RLS-010）</p>',
+    ]),
     'post' => '<p>（投稿の案内の場所：RLS-016）</p>',
 ]) ?>
