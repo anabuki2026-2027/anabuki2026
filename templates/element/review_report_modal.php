@@ -11,6 +11,9 @@
 /**
  * @var \App\View\AppView $this
  * @var int|string $reviewId 通報する口コミ・専門家評価の id（1 以上の整数）。モーダルの id は report-（この値）になる
+ * @var string|null $reviewType 通報するものの種類。general（一般口コミ。省略したとき）か expert（専門家評価）。
+ *   一般口コミと専門家評価は別の表で、id の番号が重なりうるので、expert のときはモーダルの id を
+ *   report-expert-（id）にし、送る値の review_type で区別する（値の名前は仮。D チームと決める）
  * @var array|string $url 通報を送る先（D チームと決める）。CakePHP の URL の配列か文字列
  * @var string|null $author 投稿した人のニックネーム（通報対象の確認に使う）
  * @var string|null $excerpt 口コミの本文（通報対象の確認に使う）。先頭の 80 文字だけを表示する
@@ -60,6 +63,10 @@ if (!preg_match('/\A[1-9][0-9]*\z/', $reviewIdText)) {
 if (!isset($url) || (!is_string($url) && !is_array($url)) || $url === '' || $url === []) {
     throw new InvalidArgumentException('口コミ通報モーダルの url（通報を送る先）を指定してください。');
 }
+$reviewTypeValue = $reviewType ?? 'general';
+if ($reviewTypeValue !== 'general' && $reviewTypeValue !== 'expert') {
+    throw new InvalidArgumentException('口コミ通報モーダルの reviewType には、general か expert を指定してください。');
+}
 
 // 補足の最大の文字数（案。チーム横断 提案事項 8「補足は 200 文字まで」。B チームの入力チェックと同じ値にする）
 $commentMaxLength = 200;
@@ -100,7 +107,8 @@ foreach ($fieldErrors as $field => $messages) {
 }
 
 // id。ページに通報モーダルがいくつ並んでも重ならないように、すべて report-（口コミの id）で始める。
-$modalId = 'report-' . $reviewIdText;
+// 専門家評価は report-expert-（評価の id）にする（一般口コミと番号が重なっても、id が重ならないように）。
+$modalId = ($reviewTypeValue === 'expert' ? 'report-expert-' : 'report-') . $reviewIdText;
 $formId = $modalId . '-form';
 $messageId = $modalId . '-message';
 $reasonErrorId = $modalId . '-reason-error';
@@ -143,6 +151,7 @@ $errorText = fn(array $messages): string => implode('<br>', array_map('h', $mess
         'data-error-prefix' => $modalId,
     ]) ?>
         <?= $this->Form->hidden('review_id', ['value' => $reviewIdText]) ?>
+        <?= $this->Form->hidden('review_type', ['value' => $reviewTypeValue]) ?>
 
         <!-- フォーム全体へのメッセージ。E チームの JavaScript が、送信できなかった理由をここに入れる -->
         <p class="report-form__message" id="<?= h($messageId) ?>" role="alert"

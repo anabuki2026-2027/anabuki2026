@@ -26,7 +26,9 @@ use App\View\ReviewCategories;
  *     公開してよいのは犬種と体格だけ（チーム横断 提案事項 10 節）。名前・性格・画像は渡さない
  * @var bool|null $isOwn ログインしている人の投稿なら true（D チームが判定して渡す。RLS-010「本人表示」）
  * @var array|string|null $editUrl 本人の投稿の編集のリンク先（案：/review?id={施設ID}。SCR-013）
- * @var bool|null $canReport 「通報する」を出すなら true（D チームが判定して渡す。自分の投稿は false）
+ * @var bool|null $canReport 「通報する」を出すなら true（D チームが判定して渡す。自分の投稿は false）。
+ *   未ログインの人にも true を渡す（「通報する」がログイン画面への案内になる。review_report_action.php）
+ * @var array|string|null $reportUrl 通報を送る先。省略すると review_report_action.php の仮の値
  * @var array<string, string>|null $categories カテゴリの名前（値 => 名前）。省略すると ReviewCategories::LABELS
  */
 
@@ -52,7 +54,8 @@ use App\View\ReviewCategories;
  * ・本人の投稿かどうか、通報できるかどうかは、この部品では判定しない（D チームの判定を 2 か所に作らないため）。
  * ・本文は h() で囲み、改行はそのまま改行として表示する（チーム横断 提案事項 7 節「改行は可」）。長くても省略しない。
  * ・本人の投稿には「あなたの口コミ」の印を付け、編集のリンクを出す。通報は出さない（RLS-010「操作」）。
- * ・「通報する」は、#351（RLS-014）でモーダルとつなぐまで、hidden で隠している（押しても開くモーダルがまだないため）。
+ * ・「通報する」と通報モーダルは review_report_action.php が作る（RLS-014）。ログイン中はモーダルを開くボタン、
+ *   未ログインはログイン画面へのリンクになる。
  */
 
 $field = function (string $key) use ($review): mixed {
@@ -125,9 +128,6 @@ $editLink = $isOwnReview && isset($editUrl) && (is_string($editUrl) || is_array(
     ? $editUrl : null;
 $showReport = !$isOwnReview && isset($canReport) && $canReport === true;
 
-// 通報モーダルの id（review_report_modal.php と同じ report-（口コミの id））
-$reportModalId = 'report-' . $reviewIdText;
-
 /*
  * E チームにお願いすること（見た目。RLS-010 の E の担当「口コミカードと操作導線」。モック 12-detail-general.png）：
  *   ・review-card（カード）、review-card--own（本人の投稿。ほかのカードと見分けられるように）
@@ -186,17 +186,13 @@ $reportModalId = 'report-' . $reviewIdText;
                     </a>
                 <?php endif; ?>
                 <?php if ($showReport) : ?>
-                    <?php // #351 でモーダルとつなぐまで隠しておく（開くモーダルがまだないため） ?>
-                    <button
-                        type="button"
-                        class="review-card__action review-card__action--report"
-                        aria-haspopup="dialog"
-                        aria-controls="<?= h($reportModalId) ?>"
-                        data-modal-open="<?= h($reportModalId) ?>"
-                        hidden
-                    >
-                        通報する<span class="visually-hidden">：<?= h($authorName) ?> さんの口コミ</span>
-                    </button>
+                    <?= $this->element('review_report_action', [
+                        'reviewId' => $reviewIdText,
+                        'reviewType' => 'general',
+                        'author' => $authorName,
+                        'excerpt' => $body,
+                        'url' => $reportUrl ?? null,
+                    ]) ?>
                 <?php endif; ?>
             </div>
         <?php endif; ?>

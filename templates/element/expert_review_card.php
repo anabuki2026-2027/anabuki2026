@@ -25,7 +25,9 @@ use App\View\ExpertViewpoints;
  *   - modified：評価日（最終更新日。チーム横断 提案事項 7 節「評価日は最終更新日」）。ないときは created
  * @var bool|null $isOwn ログインしている人の評価なら true（D チームが判定して渡す。RLS-011「本人表示」）
  * @var array|string|null $editUrl 本人の評価の編集のリンク先（案：/expert-review?id={施設ID}。SCR-015、X-18）
- * @var bool|null $canReport 「通報する」を出すなら true（D チームが判定して渡す。自分の評価は false）
+ * @var bool|null $canReport 「通報する」を出すなら true（D チームが判定して渡す。自分の評価は false）。
+ *   未ログインの人にも true を渡す（「通報する」がログイン画面への案内になる。review_report_action.php）
+ * @var array|string|null $reportUrl 通報を送る先。省略すると review_report_action.php の仮の値
  */
 
 /*
@@ -51,7 +53,7 @@ use App\View\ExpertViewpoints;
  * ・5 観点は ExpertViewpoints の順番で出す。点数がない観点は「未評価」と出し、0 と出さない。
  * ・総合値と点数は、渡された値を表示するだけ。計算はしない（B チームの担当）。
  * ・専門家どうしの評価（モック 39 の「有識者どうしの評価」）は、初回公開に含めないので出さない（RLS-012・013）。
- * ・「通報する」は、#351（RLS-014）でモーダルとつなぐまで、hidden で隠している（review_card.php と同じ）。
+ * ・「通報する」と通報モーダルは review_report_action.php が作る（RLS-014。review_card.php と同じ）。
  */
 
 $field = function (string $key) use ($review): mixed {
@@ -107,11 +109,10 @@ $editLink = $isOwnReview && isset($editUrl) && (is_string($editUrl) || is_array(
     ? $editUrl : null;
 $showReport = !$isOwnReview && isset($canReport) && $canReport === true;
 
-// カードと通報モーダルの id。一般口コミと専門家評価は別の表になる見込みで、同じ番号の id がありうるので、
-// 一般口コミ（review-（id）・report-（id））と重ならないよう expert を入れる。
-// 通報モーダル（review_report_modal.php）を report-expert-（id）で作れるようにするのは #351。
+// カードの id。一般口コミと専門家評価は別の表になる見込みで、同じ番号の id がありうるので、
+// 一般口コミ（review-（id））と重ならないよう expert を入れる。
+// 通報モーダルも同じ理由で report-expert-（id）になる（review_report_action.php に reviewType で expert を渡す）。
 $cardId = 'expert-review-' . $reviewIdText;
-$reportModalId = 'report-expert-' . $reviewIdText;
 
 /*
  * E チームにお願いすること（見た目。RLS-011 の E の担当「一般口コミと識別できる専門家評価カード」。
@@ -176,17 +177,13 @@ $reportModalId = 'report-expert-' . $reviewIdText;
                     </a>
                 <?php endif; ?>
                 <?php if ($showReport) : ?>
-                    <?php // #351 でモーダルとつなぐまで隠しておく（開くモーダルがまだないため） ?>
-                    <button
-                        type="button"
-                        class="review-card__action review-card__action--report"
-                        aria-haspopup="dialog"
-                        aria-controls="<?= h($reportModalId) ?>"
-                        data-modal-open="<?= h($reportModalId) ?>"
-                        hidden
-                    >
-                        通報する<span class="visually-hidden">：<?= h($authorName) ?> さんの専門家評価</span>
-                    </button>
+                    <?= $this->element('review_report_action', [
+                        'reviewId' => $reviewIdText,
+                        'reviewType' => 'expert',
+                        'author' => $authorName,
+                        'excerpt' => $body,
+                        'url' => $reportUrl ?? null,
+                    ]) ?>
                 <?php endif; ?>
             </div>
         <?php endif; ?>

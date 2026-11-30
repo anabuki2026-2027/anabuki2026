@@ -118,7 +118,12 @@ $this->append('modals', $this->element('modal', [
 <p>
     一般口コミのカード（RLS-010）：見本の 3 件を表示します。「ゆき」さんの口コミは、ログインしている本人の投稿の例です
     （「あなたの口コミ」と「編集する」）。「たかし」さんの口コミは、更新ありの例です。
-    「通報する」は、#351 でモーダルとつなぐまで隠れています。
+</p>
+<p>
+    通報（RLS-014）：未ログインのときは、「通報する」がログイン画面へのリンクになります。
+    URL に previewLogin=1 を付けると、仮のログイン状態になり、「通報する」は通報モーダルを開くボタンになります
+    （E チームの JavaScript ができるまでは hidden で隠れています。モーダルは Console で
+    document.getElementById('report-9002').showModal() や document.getElementById('report-expert-8002').showModal() で開けます）。
 </p>
 <p>
     専門家評価のカード（RLS-011）：見本の 2 件を表示します。「佐藤 あおい」さんの評価は、本人の評価の例です。
@@ -185,6 +190,11 @@ $previewExpertReviews = [
 // 新しい順（ふつうは B チームが取り出すときに並べる）
 usort($previewGeneralReviews, fn(array $a, array $b): int => $b['created'] <=> $a['created']);
 $previewRequest = $this->getRequest();
+// 確認用の仮のログイン状態（previewLogin=1 のときだけ）。ふつうはログインの仕組み（D チーム）が identity を入れる。
+// ヘッダー（レイアウト）も、このあとに作られるので、ログイン中の表示になる。
+if ($previewRequest->getQuery('previewLogin') === '1') {
+    $this->setRequest($previewRequest->withAttribute('identity', ['id' => 1, 'nickname' => 'ゆき']));
+}
 $previewFailed = $previewRequest->getQuery('previewError') === '1';
 if ($previewRequest->getQuery('previewEmpty') === '1') {
     $previewGeneralReviews = [];
