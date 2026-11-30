@@ -30,10 +30,13 @@
  *
  * 【評価種別タブ切替（DTL-015）の確認】
  * ページの下の「評価種別タブ切替」でタブを押し、URL の tab と、選ばれているタブ・出ている中身が合っているかを見る。
- * 2 つ目の例は中身を渡していないので、タブの選ばれ方だけを見る（同じページに 2 つあるので id が重なるが、確認用なのでよい）。
+ * 2 つ目の例は中身を渡していないので、タブの選ばれ方だけを見る。
+ * 上の「口コミセクション（RLS-001）」にも同じタブと「みんなの評価」があるので、このページではタブ・中身・#reviews の
+ * id が重なる（確認用なのでよい。本番の施設詳細では、口コミ領域は 1 つだけ置く）。
  *
  * 【口コミ領域への直接表示（DTL-020）の確認】
- * http://localhost:8765/pages/component_preview#reviews を開くと、「みんなの評価」の見出しの位置まで移動する。
+ * http://localhost:8765/pages/component_preview#reviews を開くと、最初の「みんなの評価」の見出し
+ * （「口コミセクション（RLS-001）」の中）の位置まで移動する。
  * 「評価種別タブ切替」のタブを押したときも、読み込み直したあとに同じ見出しの位置へ移動する。
  *
  * 【通知の確認（NOTICE-001〜005）】
@@ -52,6 +55,8 @@
  */
 
 use App\View\NoticeMessages;
+use App\View\ReviewCategories;
+use App\View\ReviewTabs;
 
 // 確認用の Flash。ふつうは Controller（D チーム）が書くが、ここでは確認のために画面のファイルから入れている。
 // レイアウト（templates/layout/default.php）は、このファイルのあとに作られるので、ここで入れた Flash がそのまま出る。
@@ -123,6 +128,181 @@ $this->append('modals', $this->element('modal', [
         'denied' => '位置情報の利用が許可されていません。ブラウザーの設定で許可するか、地域を選んで探してください。',
         'failed' => '現在地を確認できませんでした。地域を選んで探してください。',
     ],
+]) ?>
+
+<h2>口コミセクション（RLS-001）</h2>
+<p>
+    施設詳細の口コミ領域です。外わく（見出し「みんなの評価」と #reviews）は facility_reviews.php（DTL-020）を使っています。
+    評価概要の場所には、仮の文字を入れています。
+    <a href="#reviews">口コミ領域へ移動する（直接表示の確認）</a>
+</p>
+<p>
+    タブ（RLS-007）：URL に ?tab= がないときは、専門家評価を開きます（C チーム決定事項 9）。
+    タブを押すと ?tab=general#reviews のようにページを読み直して、選んだタブを開きます。
+</p>
+<p>
+    カテゴリの絞り込み（RLS-008）：一般口コミのタブの中にあります。押すと ?tab=general&amp;category=owner#reviews のように
+    ページを読み直します。タブを切り替えても、選んだカテゴリは URL に残ります。
+</p>
+<p>
+    一般口コミのカード（RLS-010）：見本の 3 件を表示します。「ゆき」さんの口コミは、ログインしている本人の投稿の例です
+    （「あなたの口コミ」と「編集する」）。「たかし」さんの口コミは、更新ありの例です。
+</p>
+<p>
+    通報（RLS-014）：未ログインのときは、「通報する」がログイン画面へのリンクになります。
+    URL に previewLogin=1 を付けると、仮のログイン状態になり、「通報する」は通報モーダルを開くボタンになります
+    （E チームの JavaScript ができるまでは hidden で隠れています。モーダルは Console で
+    document.getElementById('report-9002').showModal() や document.getElementById('report-expert-8002').showModal() で開けます）。
+</p>
+<p>
+    投稿の案内（RLS-016）：口コミ領域の一番下にあります（0 件のときは、0 件の表示の中にも出ます）。
+    未ログインは「ログインして口コミを投稿する」です。previewLogin=1 でログイン中、さらに previewExpert=1 で専門家、
+    previewPosted=1 で投稿済み（編集の案内）、previewClosed=1 で投稿できない施設の表示になります。
+</p>
+<p>
+    専門家評価のカード（RLS-011）：見本の 2 件を表示します。「佐藤 あおい」さんの評価は、本人の評価の例です。
+    「田中 けん」さんの評価は、設備の点数がない（未評価）例です。
+</p>
+<p>
+    0 件の表示（RLS-009）：一般口コミで「犬アレルギー」を選ぶと「絞り込みに一致しない」の表示に、
+    URL に previewEmpty=1 を付けると未投稿の表示に、previewError=1 を付けると読み込めなかったときの表示になります。
+</p>
+<?php
+// 確認用の一般口コミ（仮のデータ）。ふつうは B チームが取り出し、D チームの Controller が渡す。
+$previewGeneralReviews = [
+    [
+        'id' => 9001,
+        'nickname' => 'ゆき',
+        'category' => 'owner',
+        'rating' => 5,
+        'body' => "スタッフの方がすぐに水を用意してくれて、こむぎも落ち着いて過ごせました。\nテラス席は日陰が多く、夏でも安心です。",
+        'created' => new DateTimeImmutable('2026-10-18 03:00:00', new DateTimeZone('UTC')),
+        'is_edited' => false,
+        'dog' => ['breed' => 'トイプードル', 'size' => '小型犬'],
+    ],
+    [
+        'id' => 9002,
+        'nickname' => 'たかし',
+        'category' => 'non_owner',
+        'rating' => 4,
+        'body' => '犬連れの方が多めですが、席の間隔が広くて気になりませんでした。',
+        'created' => new DateTimeImmutable('2026-09-17 05:30:00', new DateTimeZone('UTC')),
+        'modified' => new DateTimeImmutable('2026-09-20 01:00:00', new DateTimeZone('UTC')),
+        'dog' => null,
+    ],
+    [
+        'id' => 9003,
+        'nickname' => 'ken_w',
+        'category' => 'owner',
+        'rating' => 1,
+        'body' => '混雑していて、入口で少し待ちました。',
+        'created' => new DateTimeImmutable('2026-10-15 09:00:00', new DateTimeZone('UTC')),
+    ],
+];
+// 確認用の専門家評価（仮のデータ）。「佐藤 あおい」さんは、ログインしている本人の評価の例。
+$previewExpertReviews = [
+    [
+        'id' => 8001,
+        'nickname' => '佐藤 あおい',
+        'certification' => '認定2級',
+        'scores' => ['safety' => 5, 'comfort' => 4, 'cleanliness' => 5, 'facilities' => 4, 'service' => 4],
+        'overall' => 4.4,
+        'body' => '通路が広く、大型犬でも他の席の犬と距離を取りやすい配置です。水の器は入口近くにあり、到着してすぐ休ませられます。',
+        'modified' => new DateTimeImmutable('2026-10-19 02:00:00', new DateTimeZone('UTC')),
+    ],
+    [
+        'id' => 8002,
+        'nickname' => '田中 けん',
+        'certification' => '認定1級',
+        // 設備の点数がない例（「未評価」と表示する）
+        'scores' => ['safety' => 4, 'comfort' => 4, 'cleanliness' => 5, 'service' => 5],
+        'overall' => 4.5,
+        'body' => '床が滑りにくく、シニア犬でも歩きやすい店内です。エレベーターがないため、2階席を希望する場合は事前確認を。',
+        'modified' => new DateTimeImmutable('2026-10-18 06:00:00', new DateTimeZone('UTC')),
+    ],
+];
+// 新しい順（ふつうは B チームが取り出すときに並べる）
+usort($previewGeneralReviews, fn(array $a, array $b): int => $b['created'] <=> $a['created']);
+$previewRequest = $this->getRequest();
+// 確認用の仮のログイン状態（previewLogin=1 のときだけ）。ふつうはログインの仕組み（D チーム）が identity を入れる。
+// ヘッダー（レイアウト）も、このあとに作られるので、ログイン中の表示になる。
+if ($previewRequest->getQuery('previewLogin') === '1') {
+    $this->setRequest($previewRequest->withAttribute('identity', ['id' => 1, 'nickname' => 'ゆき']));
+}
+$previewFailed = $previewRequest->getQuery('previewError') === '1';
+// 投稿の案内に渡す値（ふつうは D チームが判定して渡す）
+$previewPostOptions = [
+    'facilityId' => 1001,
+    'isExpert' => $previewRequest->getQuery('previewExpert') === '1',
+    'hasReview' => $previewRequest->getQuery('previewPosted') === '1',
+    'hasExpertReview' => $previewRequest->getQuery('previewPosted') === '1',
+    'closedReason' => $previewRequest->getQuery('previewClosed') === '1'
+        ? '休業中のため、新しい口コミは受け付けていません。' : null,
+];
+if ($previewRequest->getQuery('previewEmpty') === '1') {
+    $previewGeneralReviews = [];
+    $previewExpertReviews = [];
+}
+$previewExpertCards = [];
+foreach ($previewExpertReviews as $previewReview) {
+    $previewExpertCards[] = $this->element('expert_review_card', [
+        'review' => $previewReview,
+        'isOwn' => $previewReview['id'] === 8001,
+        'editUrl' => '/expert-review?id=1001',
+        'canReport' => $previewReview['id'] !== 8001,
+    ]);
+}
+$previewExpertContent = $previewFailed || $previewExpertCards === []
+    ? $this->element('review_empty', ['type' => 'expert', 'failed' => $previewFailed])
+    : $this->element('review_card_list', ['label' => '専門家評価', 'cards' => $previewExpertCards]);
+// カテゴリの絞り込み（ふつうは B チームが取り出すときに絞り込む）
+$previewCategory = $previewRequest->getQuery('category');
+$previewShownReviews = array_values(array_filter(
+    $previewGeneralReviews,
+    fn(array $review): bool => !ReviewCategories::isValid($previewCategory) || $review['category'] === $previewCategory,
+));
+$previewCards = [];
+foreach ($previewShownReviews as $previewReview) {
+    $previewCards[] = $this->element('review_card', [
+        'review' => $previewReview,
+        // 本人かどうか、通報できるかどうかは、ふつうは D チームが判定して渡す
+        'isOwn' => $previewReview['id'] === 9001,
+        'editUrl' => '/review?id=1001',
+        'canReport' => $previewReview['id'] !== 9001,
+    ]);
+}
+$previewGeneralContent = $previewFailed || $previewCards === []
+    ? $this->element('review_empty', [
+        'type' => 'general',
+        'failed' => $previewFailed,
+        'post' => $this->element('review_post_link', ['variant' => 'compact'] + $previewPostOptions),
+    ])
+    : $this->element('review_card_list', ['label' => '一般口コミ', 'cards' => $previewCards]);
+
+// 確認用。ふつうは D チームの Controller が $activeTab と、読み込めなかったかどうかを渡す。
+$previewTab = ReviewTabs::resolveActive(
+    $previewRequest->getQuery('tab'),
+    count($previewExpertReviews),
+    count($previewGeneralReviews),
+);
+?>
+<?= $this->element('review_section', [
+    'headingLevel' => 3,
+    'summary' => '<p>（評価概要の場所：RLS-003〜006）</p>',
+    'tabs' => $this->element('review_tabs', [
+        'active' => $previewTab,
+        'counts' => ['expert' => count($previewExpertReviews), 'general' => count($previewGeneralReviews)],
+    ]),
+    'list' => $this->element('review_tab_panel', [
+        'type' => 'expert',
+        'active' => $previewTab,
+        'content' => $previewExpertContent,
+    ]) . $this->element('review_tab_panel', [
+        'type' => 'general',
+        'active' => $previewTab,
+        'content' => $this->element('review_category_filter') . $previewGeneralContent,
+    ]),
+    'post' => $this->element('review_post_link', $previewPostOptions),
 ]) ?>
 
 <h2>検索結果に戻る（DTL-001）</h2>
