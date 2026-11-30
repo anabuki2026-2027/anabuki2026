@@ -72,6 +72,8 @@ $actions = trim($this->fetch('errorActions'));
     ?>
     <main class="error-page__main" id="main-content" data-error-code="<?= h((string)$errorCode) ?>">
         <div class="error-page__body">
+            <?php // エラーの番号（例：Error 404）。問い合わせのときに伝えやすくする。 ?>
+            <p class="error-page__code"><?= h(ErrorMessages::CODE_LABEL . ' ' . $errorCode) ?></p>
             <?php // 見出し（<h1>）と説明。templates/Error/error400.php・error500.php が入れる。 ?>
             <?= $this->fetch('content') ?>
         </div>

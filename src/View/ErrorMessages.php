@@ -81,6 +81,12 @@ final class ErrorMessages
     ];
 
     /**
+     * 見出しの上に、エラーの番号と一緒に出す文字（例：「Error 404」）。
+     * 番号を見て状態を見分けられるようにする（SYS-002「表示区分」）。
+     */
+    public const CODE_LABEL = 'Error';
+
+    /**
      * 受付番号の見出し（SYS-004「エラー番号」）。
      */
     public const RECEIPT_LABEL = '受付番号';
