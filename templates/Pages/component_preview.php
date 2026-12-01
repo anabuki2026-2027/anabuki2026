@@ -70,6 +70,12 @@
  *   F12 で開発者ツールの Console を開き「document.getElementById('expert-review-discard').showModal()」で見る。
  *   「入力に戻る」で閉じ、「破棄して戻る」で /facilities/1 へ移動する。
  *
+ * 【専門家評価の投稿完了表示（EXP-011）の確認】
+ * ページの下の「専門家評価の投稿完了表示」のリンクで、公開中・確認待ち・結果が分からない、と、投稿・更新を切り替えて見る。
+ * ・公開中・確認待ちでは「公開状態」が出る。確認待ちでは「施設の詳細画面にはまだ出ない」ことが書かれている。
+ * ・結果が分からないときは、公開状態の代わりに、確認の方法の案内が出る（「もう一度投稿してください」は出ない）。
+ * ・本番では完了の見出しへフォーカスが移るが、このページでは移さない（autofocus を false にしている）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -506,3 +512,34 @@ $mapPreviews = [
 <h2>専門家評価の投稿キャンセル（EXP-008）</h2>
 <p>入力があるかを調べるフォームには、上の「5 観点評価入力」のフォームを指定しています。</p>
 <?= $this->element('expert_review_cancel', ['facilityId' => 1, 'formId' => 'preview-expert-viewpoints']) ?>
+
+<h2>専門家評価の投稿完了表示（EXP-011）</h2>
+<?php
+$previewCompleteStatus = $this->getRequest()->getQuery('expertComplete');
+if (!in_array($previewCompleteStatus, ['published', 'pending', 'unknown'], true)) {
+    $previewCompleteStatus = 'published';
+}
+$previewCompleteUpdate = $this->getRequest()->getQuery('expertUpdate') === '1';
+$previewCompleteLinks = [
+    '公開中' => ['expertComplete' => 'published'],
+    '確認待ち' => ['expertComplete' => 'pending'],
+    '結果が分からない' => ['expertComplete' => 'unknown'],
+    '公開中（更新）' => ['expertComplete' => 'published', 'expertUpdate' => '1'],
+];
+?>
+<ul>
+    <?php foreach ($previewCompleteLinks as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)) ?>">
+                <?= h($previewLinkLabel) ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('expert_review_complete', [
+    'facilityName' => 'こもれびカフェ',
+    'status' => $previewCompleteStatus,
+    'isUpdate' => $previewCompleteUpdate,
+    'actions' => '<p>（ここに、施設詳細とマイページへのリンクが入ります。EXP-012）</p>',
+    'autofocus' => false,
+]) ?>
