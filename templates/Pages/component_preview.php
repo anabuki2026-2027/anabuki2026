@@ -129,6 +129,13 @@
  * ・E チームの JavaScript ができるまでは、プレビューは出ず、「保存する前にここで確認できません」の代わりの表示が出る。
  * ・「この写真を保存する」を押すと、このページに送られるだけで、保存はされない（ブラウザーの必須の確認は見られる）。
  *
+ * 【利用者側公開画面確認（SHOP-013）の確認】
+ * ページの下の「利用者側公開画面確認」のリンクで、公開・休業・下書き・非公開を切り替えて見る。
+ * ・「公開ページを確認」は /facilities/1 へのリンクで、押すと新しいタブで開く（施設詳細の画面はまだないので 404 になる）。
+ * ・画面上部（header）だけ、休業では「休業中です。…」、下書き・非公開では「公開されていません。…」の案内が出る。
+ *   公開のときと、ダッシュボード・各編集画面（inline）では、案内は出ない。
+ * ・「（新しい画面で開きます）」は読み上げ用。E チームの CSS ができると、画面からは消える。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -735,3 +742,31 @@ $previewPhotoLinks = [
     ] : [],
 ]) ?>
 <?= $this->Form->end() ?>
+
+<h2>利用者側公開画面確認（SHOP-013）</h2>
+<?php
+$previewPublicStatus = $this->getRequest()->getQuery('publicStatus');
+if (!in_array($previewPublicStatus, ['public', 'closed', 'draft', 'private'], true)) {
+    $previewPublicStatus = 'public';
+}
+$previewPublicLinks = ['公開' => 'public', '休業' => 'closed', '下書き' => 'draft', '非公開' => 'private'];
+?>
+<ul>
+    <?php foreach ($previewPublicLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'publicStatus' => $previewLinkValue,
+            ])) ?>#preview-public-link"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<div id="preview-public-link">
+    <h3>画面上部（header）</h3>
+    <?= $this->element('shop_public_page_link', ['facilityId' => 1, 'status' => $previewPublicStatus]) ?>
+    <h3>ダッシュボード・各編集画面（inline）</h3>
+    <?= $this->element('shop_public_page_link', [
+        'facilityId' => 1,
+        'status' => $previewPublicStatus,
+        'variant' => 'inline',
+    ]) ?>
+</div>
