@@ -200,6 +200,17 @@
  *   ラジオボタンに aria-invalid="true" が付く。
  * ・何も選ばずに「この素材を保存する」を押すと、ブラウザーが「選んでください」と止める（required）。
  *
+ * 【公開ページ・登録内容確認（FAC-012）の確認】
+ * ページのいちばん下の「公開ページ・登録内容確認（FAC-012）」で、公開状態ごとのリンクを並べて見る。
+ * ・新規登録：リンクはなく、「施設を保存すると、ここから登録内容を確認できます。…」だけが出る。
+ * ・下書き・非公開：「登録内容を確認」で、リンク先は /admin/facilities/preview/1（D チームが作る確認用の入口の案）。
+ *   説明に「下書き（非公開）のため、利用者には表示されていません。…」が出る。
+ * ・公開・休業：「公開ページを確認」で、リンク先は /facilities/1。休業では「休業中として表示されます。…」が出る。
+ * ・どのリンクも新しい画面で開く（target="_blank" rel="noopener"）。まだ画面がないので 404 になる。
+ * ・「未保存の変更は確認画面に反映されません。…」は hidden で隠れている（E チームの JavaScript で、入力を変えたら出る）。
+ * ・「確認画面の上部の帯」の下書き・非公開のリンクで、帯の文を切り替えて見る。下書きでは「下書きの確認（公開されていません）」と
+ *   「最後に保存した日時：2026年12月1日 14:30」、非公開では「非公開の施設の確認（公開されていません）」が出る（日時はない）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -1094,3 +1105,50 @@ $previewStockValues = match ($previewStockCase) {
     ] : [],
 ]) ?>
 <?= $this->Form->end() ?>
+
+<h2 id="preview-admin-preview">公開ページ・登録内容確認（FAC-012）</h2>
+<p>
+    運営管理者の施設登録・編集画面（SCR-017）の、各入力領域の保存のボタンの横に置くリンクです。
+    公開状態ごとの見え方を並べています（施設詳細と確認画面はまだないので、押すと 404 になります）。
+</p>
+<?php
+$previewAdminPreviewCases = [
+    'new' => ['新規登録（まだ保存していない）', null, null],
+    'draft' => ['下書き', 1, FacilityStatuses::DRAFT],
+    'public' => ['公開', 1, FacilityStatuses::PUBLIC],
+    'closed' => ['休業', 1, FacilityStatuses::CLOSED],
+    'private' => ['非公開', 1, FacilityStatuses::PRIVATE],
+];
+?>
+<?php foreach ($previewAdminPreviewCases as $previewArea => [$previewCaseLabel, $previewCaseId, $previewCaseStatus]) : ?>
+    <h3><?= h($previewCaseLabel) ?></h3>
+    <form class="preview-admin-preview-form" action="#preview-admin-preview">
+        <p>
+            <label>
+                施設名（確認用。書きかえると、E チームの JavaScript で未保存の注意が出る予定）
+                <input type="text" name="preview_name_<?= h($previewArea) ?>" value="こもれびカフェ">
+            </label>
+        </p>
+        <button type="submit">保存する</button>
+        <?= $this->element('facility_admin_preview_link', [
+            'facilityId' => $previewCaseId,
+            'status' => $previewCaseStatus,
+            'area' => $previewArea,
+        ]) ?>
+    </form>
+<?php endforeach; ?>
+
+<h3>確認画面の上部の帯</h3>
+<?php
+$previewDraftBanner = $this->getRequest()->getQuery('draftBanner') === 'private'
+    ? FacilityStatuses::PRIVATE
+    : FacilityStatuses::DRAFT;
+?>
+<ul>
+    <li><a href="<?= $this->Url->build('/pages/component_preview?draftBanner=draft') ?>#preview-admin-preview">下書き</a></li>
+    <li><a href="<?= $this->Url->build('/pages/component_preview?draftBanner=private') ?>#preview-admin-preview">非公開</a></li>
+</ul>
+<?= $this->element('facility_draft_banner', [
+    'status' => $previewDraftBanner,
+    'savedAt' => $previewDraftBanner === FacilityStatuses::DRAFT ? '2026-12-01 14:30:00' : null,
+]) ?>
