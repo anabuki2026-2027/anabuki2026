@@ -76,6 +76,13 @@
  * ・結果が分からないときは、公開状態の代わりに、確認の方法の案内が出る（「もう一度投稿してください」は出ない）。
  * ・本番では完了の見出しへフォーカスが移るが、このページでは移さない（autofocus を false にしている）。
  *
+ * 【専門家評価の投稿完了後の遷移（EXP-012）の確認】
+ * 上の「専門家評価の投稿完了表示」の中の 2 つのリンクを、公開状態を切り替えて見る。
+ * ・公開中：「施設の詳細で専門家評価を見る」（/facilities/1?tab=expert#reviews）が先、マイページが後。
+ * ・確認待ち：「マイページで受付状態を確認する」が先。施設詳細のリンクは「施設の詳細画面に戻る」で、#reviews が付かない。
+ * ・結果が分からない：マイページで確認するリンクが先、施設の詳細画面で確認するリンクが後。
+ * 施設詳細とマイページの画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -540,6 +547,9 @@ $previewCompleteLinks = [
     'facilityName' => 'こもれびカフェ',
     'status' => $previewCompleteStatus,
     'isUpdate' => $previewCompleteUpdate,
-    'actions' => '<p>（ここに、施設詳細とマイページへのリンクが入ります。EXP-012）</p>',
+    'actions' => $this->element('expert_review_next_links', [
+        'facilityId' => 1,
+        'status' => $previewCompleteStatus,
+    ]),
     'autofocus' => false,
 ]) ?>

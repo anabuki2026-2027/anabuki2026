@@ -35,7 +35,10 @@
  *            'facilityName' => $facility->name,
  *            'status' => $status,
  *            'isUpdate' => $isUpdate,
- *            'actions' => （投稿完了後の遷移のリンク。EXP-012）,
+ *            'actions' => $this->element('expert_review_next_links', [   // 投稿完了後の遷移（EXP-012）
+ *                'facilityId' => $facility->id,
+ *                'status' => $status,
+ *            ]),
  *        ]) ?>
  *    <?php else : ?>
  *        （フォーム）
