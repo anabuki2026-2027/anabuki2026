@@ -83,6 +83,16 @@
  * ・結果が分からない：マイページで確認するリンクが先、施設の詳細画面で確認するリンクが後。
  * 施設詳細とマイページの画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
  *
+ * 【店頭用QRコード生成・保存（SHOP-004）の確認】
+ * ページの下の「店頭用QRコード」のリンクで、公開・休業・下書き・非公開・施設 ID なし、を切り替えて見る。
+ * ・「施設のページの URL」が http://localhost:8765/facilities/1 の完全な URL になっている。
+ *   localhost で開いているので、「開発用のパソコンの中でしか開けません」の注意が出る。
+ * ・休業では休業中の注意、下書き・非公開では「公開されていません」の注意が出る。公開では状態の注意は出ない。
+ * ・施設 ID なしでは、「施設 ID」と読み取れないときの案内が出ない。
+ * ・E チームの JavaScript ができるまでは、QR コードと「PNG 画像を保存」は隠れたままで、
+ *   「QR コードを表示できませんでした。」の代わりの表示が出る。QR コードにする URL は、
+ *   F12 の開発者ツールで data-qr-url を見る（「施設のページの URL」と同じ値になっている）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -552,4 +562,34 @@ $previewCompleteLinks = [
         'status' => $previewCompleteStatus,
     ]),
     'autofocus' => false,
+]) ?>
+
+<h2>店頭用QRコード（SHOP-004）</h2>
+<?php
+$previewQrCases = [
+    '公開' => ['shopQr' => 'public'],
+    '休業' => ['shopQr' => 'closed'],
+    '下書き' => ['shopQr' => 'draft'],
+    '非公開' => ['shopQr' => 'private'],
+    '公開（施設 ID なし）' => ['shopQr' => 'public', 'shopQrNoCode' => '1'],
+];
+$previewQrStatus = $this->getRequest()->getQuery('shopQr');
+if (!in_array($previewQrStatus, ['public', 'closed', 'draft', 'private'], true)) {
+    $previewQrStatus = 'public';
+}
+?>
+<ul>
+    <?php foreach ($previewQrCases as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)) ?>#shop-qr">
+                <?= h($previewLinkLabel) ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('shop_qr_code', [
+    'facilityId' => 1,
+    'facilityName' => 'こもれびカフェ',
+    'status' => $previewQrStatus,
+    'publicCode' => $this->getRequest()->getQuery('shopQrNoCode') === '1' ? null : 'K7M2QX',
 ]) ?>
