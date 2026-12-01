@@ -136,20 +136,25 @@
  *   公開のときと、ダッシュボード・各編集画面（inline）では、案内は出ない。
  * ・「（新しい画面で開きます）」は読み上げ用。E チームの CSS ができると、画面からは消える。
  *
- * 【施設基本情報・営業時間入力（FAC-002・FAC-003）の確認】
- * ページの下の「施設基本情報・営業時間入力（FAC-002・FAC-003）」のリンクで、編集・編集（年中無休）・新規登録・
+ * 【施設登録・編集画面の入力（FAC-002～FAC-004）の確認】
+ * ページの下の「施設登録・編集画面の入力（FAC-002～FAC-004）」のリンクで、編集・編集（年中無休）・新規登録・
  * エラーありを切り替えて見る。
  * ・編集：施設 ID に「K7M2QX」と「変更できません」の案内が出る（入力欄ではなく、文字だけ）。
  *   施設名・カテゴリ・紹介文に前の入力が入っていて、公開状態は「休業」が選ばれている。
  *   営業時間は「確認済み」、10:00～18:00、定休日は「定休日あり」で水曜日が選ばれている。
+ *   所在地は東京都・渋谷区・道玄坂…、緯度 35.658034・経度 139.701636 で、「地図で確認」のリンクが出る
+ *   （押すと Google マップが新しい画面で開き、渋谷駅の近くにピンが立つ）。電話番号・予算・アクセスも入っている。
  * ・編集（年中無休）：営業時間は「確認済み」、08:00～22:00、定休日は「年中無休」で、曜日はどれも選ばれていない。
+ *   都道府県は、数（20）で渡しても「長野県」が選ばれ、緯度・経度は 36.348・138.597 になっている。
  * ・新規登録：施設 ID は「登録すると、自動で発行されます。…」になり、ほかは空で、公開状態は「下書き」、
  *   営業時間は「未確認」が選ばれ、定休日の「定休日あり」「年中無休」はどちらも選ばれていない。
- * ・エラーあり：施設名・公開状態・閉店時刻・定休日の種類の下にエラーが出て、aria-invalid="true" が付く。
- *   選んだ値（公開、確認済み、年中無休と月曜日）は、そのまま残っている。
+ *   都道府県は「選んでください」で、「地図で確認」の代わりに「緯度・経度を正しく入れて保存すると…」の案内が出る。
+ * ・エラーあり：施設名・公開状態・閉店時刻・定休日の種類・都道府県・市区町村・経度の下にエラーが出て、
+ *   aria-invalid="true" が付く。選んだ値（公開、確認済み、年中無休と月曜日）は、そのまま残っている。
+ *   都道府県は正しくない値（99）を渡しているので「選んでください」になり、経度が範囲の外なので「地図で確認」は出ない。
  * ・公開状態の選択肢は、下書き・公開・休業・非公開の 4 つ（削除はない）。下に、それぞれの見え方の説明が出る。
  * ・営業時間の「確認済み」「未確認」の下にも、利用者からの見え方の説明が出る。
- * ・この例を出している間は、上の SHOP-008 の基本情報と営業時間は出ない（id が重なるため）。
+ * ・この例を出している間は、上の SHOP-008・SHOP-009 の入力欄は出ない（id が重なるため）。
  *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
@@ -712,9 +717,11 @@ $previewCategories = [
     'shop' => 'ショップ',
     'park' => '公園',
 ];
-// FAC-002・FAC-003 の例を出しているときは、id が重なるので、ここでは基本情報と営業時間を出さない。
+// 施設登録・編集画面（FAC-002～FAC-004）の例を出しているときは、id が重なるので、ここでは入力欄を出さない。
 $previewAdminCase = $this->getRequest()->getQuery('facilityAdmin');
 $previewAdminCase = in_array($previewAdminCase, ['edit', 'everyday', 'add', 'error'], true) ? $previewAdminCase : null;
+$previewAdminNote = 'いまは下の「施設登録・編集画面の入力（FAC-002～FAC-004）」の例を出しているので、'
+    . 'ここには出していません。';
 ?>
 <?= $this->Form->create(null, ['id' => 'preview-facility-info']) ?>
 <?php if ($previewAdminCase === null) : ?>
@@ -728,17 +735,18 @@ $previewAdminCase = in_array($previewAdminCase, ['edit', 'everyday', 'add', 'err
         'errors' => $previewFacilityErrors,
     ]) ?>
 <?php else : ?>
-    <p>
-        いまは下の「施設基本情報・営業時間入力（FAC-002・FAC-003）」の例を出しているので、
-        基本情報と営業時間はここに出していません。
-    </p>
+    <p><?= h($previewAdminNote) ?></p>
 <?php endif; ?>
 <h2>連絡先・アクセス・バリアフリー入力（SHOP-009）</h2>
 <p>上の SHOP-008 と同じフォームの中に続けて置いています（本番の施設管理画面と同じ並び）。</p>
-<?= $this->element('facility_contact_inputs', [
-    'values' => $previewFacilityValues,
-    'errors' => $previewFacilityErrors,
-]) ?>
+<?php if ($previewAdminCase === null) : ?>
+    <?= $this->element('facility_contact_inputs', [
+        'values' => $previewFacilityValues,
+        'errors' => $previewFacilityErrors,
+    ]) ?>
+<?php else : ?>
+    <p><?= h($previewAdminNote) ?></p>
+<?php endif; ?>
 <?= $this->Form->end() ?>
 
 <h2>施設写真選択・アップロード（SHOP-012）</h2>
@@ -801,10 +809,11 @@ $previewPublicLinks = ['公開' => 'public', '休業' => 'closed', '下書き' =
     ]) ?>
 </div>
 
-<h2>施設基本情報・営業時間入力（FAC-002・FAC-003）</h2>
+<h2>施設登録・編集画面の入力（FAC-002～FAC-004）</h2>
 <p>
-    運営管理者の施設登録・編集画面（SCR-017）の基本情報と営業時間です。上の SHOP-008 の例と id が重なるので、
-    下のリンクで選んだときだけ出します。確認用のため、保存のボタンは置いていません。
+    運営管理者の施設登録・編集画面（SCR-017）の基本情報・営業時間・所在地と連絡先です。
+    上の SHOP-008・SHOP-009 の例と id が重なるので、下のリンクで選んだときだけ出します。
+    確認用のため、保存のボタンは置いていません。
 </p>
 <?php
 $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyday', '新規登録' => 'add', 'エラーあり' => 'error'];
@@ -832,6 +841,28 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
             'close_time' => '',
             BusinessHours::CLOSED_TYPE_FIELD => BusinessHours::NONE,
             'closed_days' => ['mon'],
+            'prefecture' => '99',
+            'city' => '',
+            'address_line' => '道玄坂1-2-3',
+            'latitude' => '35.658034',
+            'longitude' => '200',
+            'phone' => '03-0000-1001',
+        ],
+        'everyday' => [
+            'name' => '森のよりみちロッジ',
+            'category' => 'hotel',
+            'description' => '森に囲まれた、愛犬と泊まれるロッジです。',
+            'status' => FacilityStatuses::PUBLIC,
+            BusinessHours::STATUS_FIELD => BusinessHours::CONFIRMED,
+            'open_time' => '08:00',
+            'close_time' => '22:00',
+            BusinessHours::CLOSED_TYPE_FIELD => BusinessHours::NONE,
+            'closed_days' => [],
+            'prefecture' => 20,
+            'city' => '北佐久郡軽井沢町',
+            'address_line' => '軽井沢1000',
+            'latitude' => 36.348,
+            'longitude' => 138.597,
         ],
         default => [
             'name' => 'こもれびカフェ',
@@ -839,12 +870,18 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
             'description' => "緑を眺める窓辺で、愛犬とゆっくりひと休み。\r\n広めの通路と落ち着いた席があります。",
             'status' => FacilityStatuses::CLOSED,
             BusinessHours::STATUS_FIELD => BusinessHours::CONFIRMED,
-            'open_time' => $previewAdminCase === 'everyday' ? '08:00' : '10:00',
-            'close_time' => $previewAdminCase === 'everyday' ? '22:00' : '18:00',
-            BusinessHours::CLOSED_TYPE_FIELD => $previewAdminCase === 'everyday'
-                ? BusinessHours::NONE
-                : BusinessHours::WEEKLY,
-            'closed_days' => $previewAdminCase === 'everyday' ? [] : ['wed'],
+            'open_time' => '10:00',
+            'close_time' => '18:00',
+            BusinessHours::CLOSED_TYPE_FIELD => BusinessHours::WEEKLY,
+            'closed_days' => ['wed'],
+            'prefecture' => '13',
+            'city' => '渋谷区',
+            'address_line' => '道玄坂1-2-3 こもれびビル1階',
+            'latitude' => '35.658034',
+            'longitude' => '139.701636',
+            'phone' => '03-0000-1001',
+            'budget' => '1,000～1,500円',
+            'access' => '渋谷駅から徒歩8分',
         ],
     };
     $previewAdminErrors = $previewAdminCase === 'error' ? [
@@ -852,6 +889,9 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
         'status' => '公開に必要な項目がそろっていないため、公開にできません。下書きで保存してください。（確認用）',
         'close_time' => '「確認済み」のときは、閉店時刻を入力してください。（確認用）',
         BusinessHours::CLOSED_TYPE_FIELD => '「年中無休」のときは、定休日の曜日を選ばないでください。（確認用）',
+        'prefecture' => '都道府県を選んでください。（確認用）',
+        'city' => '市区町村を入力してください。（確認用）',
+        'longitude' => '経度は 122～154 の数で入力してください。（確認用）',
     ] : [];
     ?>
     <?= $this->Form->create(null, ['id' => 'preview-admin-facility']) ?>
@@ -863,6 +903,11 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
         'errors' => $previewAdminErrors,
     ]) ?>
     <?= $this->element('facility_hours_inputs', [
+        'variant' => 'admin',
+        'values' => $previewAdminValues,
+        'errors' => $previewAdminErrors,
+    ]) ?>
+    <?= $this->element('facility_contact_inputs', [
         'variant' => 'admin',
         'values' => $previewAdminValues,
         'errors' => $previewAdminErrors,
