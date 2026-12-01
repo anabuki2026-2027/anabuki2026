@@ -162,6 +162,16 @@
  * ・営業時間の「確認済み」「未確認」の下にも、利用者からの見え方の説明が出る。
  * ・この例を出している間は、上の SHOP-008・SHOP-009 の入力欄は出ない（id が重なるため）。
  *
+ * 【犬の同伴条件入力（FAC-007）の確認】
+ * ページのいちばん下の「犬の同伴条件入力（FAC-007）」のリンクで、入力あり・新規登録・エラーありを切り替えて見る。
+ * ・犬の体格（小型犬・中型犬・大型犬）と利用できる場所（店内・テラス席・個室）は「対応・条件付き・非対応・未確認」、
+ *   犬用の設備（ドッグラン・水飲み場・足洗い場・ドッグメニュー）は「あり・なし・未確認」から選べる。
+ * ・入力あり（何も付けないとき）：小型犬・中型犬は対応、大型犬は条件付き、店内・テラス席は対応、個室は非対応、
+ *   ドッグランはなし、水飲み場・ドッグメニューはあり。足洗い場は正しくない値を渡しているので「未確認」。
+ * ・新規登録：すべて「未確認」が選ばれている（「非対応」「なし」にはならない）。
+ * ・エラーありでは、「犬の体格」の説明の下にまとまり全体のエラー、店内とドッグランの下に項目のエラーが出て、
+ *   その 2 つに aria-invalid="true" が付く。ドッグランは、設備にない値（条件付き）を渡しているので「未確認」。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -179,6 +189,7 @@
 
 use App\View\BarrierFree;
 use App\View\BusinessHours;
+use App\View\DogConditions;
 use App\View\FacilityStatuses;
 use App\View\NoticeMessages;
 use App\View\ReviewCategories;
@@ -938,3 +949,57 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
     ]) ?>
     <?= $this->Form->end() ?>
 <?php endif; ?>
+
+<h2>犬の同伴条件入力（FAC-007）</h2>
+<p>
+    運営管理者の施設登録・編集画面（SCR-017）の犬の同伴条件です。基本情報とは別の「保存する」で保存する（FAC-009）ので、
+    別のフォームにしています。確認用のため、保存のボタンは置いていません。
+</p>
+<?php
+$previewDogCase = $this->getRequest()->getQuery('dog');
+$previewDogLinks = ['入力あり' => 'filled', '新規登録' => 'empty', 'エラーあり' => 'error'];
+$previewDogValues = match ($previewDogCase) {
+    'empty' => [],
+    'error' => [
+        DogConditions::sizeField('small') => DogConditions::NO,
+        DogConditions::sizeField('medium') => DogConditions::NO,
+        DogConditions::sizeField('large') => DogConditions::NO,
+        DogConditions::placeField('indoor') => DogConditions::YES,
+        // 設備に「条件付き」はないので、未確認になる
+        DogConditions::amenityField('dog_run') => DogConditions::CONDITIONAL,
+    ],
+    default => [
+        DogConditions::sizeField('small') => DogConditions::YES,
+        DogConditions::sizeField('medium') => DogConditions::YES,
+        DogConditions::sizeField('large') => DogConditions::CONDITIONAL,
+        DogConditions::placeField('indoor') => DogConditions::YES,
+        DogConditions::placeField('terrace') => DogConditions::YES,
+        DogConditions::placeField('private_room') => DogConditions::NO,
+        DogConditions::amenityField('dog_run') => DogConditions::NO,
+        DogConditions::amenityField('water_bowl') => DogConditions::YES,
+        DogConditions::amenityField('dog_menu') => DogConditions::YES,
+        // 正しくない値（maybe）は未確認になる
+        DogConditions::amenityField('foot_wash') => 'maybe',
+    ],
+};
+$previewDogErrors = $previewDogCase === 'error' ? [
+    'dog_sizes' => 'すべての体格が「非対応」のときは、場所を「対応」にできません。（確認用）',
+    DogConditions::placeField('indoor') => '体格がすべて「非対応」なので、選び直してください。（確認用）',
+    DogConditions::amenityField('dog_run') => 'ドッグランは「あり」「なし」「未確認」から選んでください。（確認用）',
+] : [];
+?>
+<ul>
+    <?php foreach ($previewDogLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'dog' => $previewLinkValue,
+            ])) ?>#preview-dog-conditions"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->Form->create(null, ['id' => 'preview-dog-conditions']) ?>
+<?= $this->element('facility_dog_conditions_inputs', [
+    'values' => $previewDogValues,
+    'errors' => $previewDogErrors,
+]) ?>
+<?= $this->Form->end() ?>
