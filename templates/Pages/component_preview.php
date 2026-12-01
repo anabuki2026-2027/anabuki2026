@@ -177,6 +177,19 @@
  *   リードも選択肢にない値なので「未確認」。施設ルール・注意事項は、送った文がそのまま残っている
  *   （注意事項は 306 文字で、画面の上限より長いが、送られた値として残す。文字数は「306 / 300 文字」）。
  *
+ * 【既定写真素材選択（FAC-010）の確認】
+ * ページのいちばん下の「既定写真素材選択（FAC-010）」のリンクで、5 つの場合を切り替えて見る。
+ * ・素材（カフェ・レストラン・宿泊施設・公園・犬と人）が、ラジオボタンで 1 つだけ選べる。
+ *   素材の画像は、E チームが webroot/img/stock/ に用意するまで出ない（名前だけが出る）。
+ * ・まだ選んでいない：どれも選ばれておらず、大きなプレビューは隠れている（hidden）。施設のカテゴリはカフェなので、
+ *   カフェが先頭で「おすすめ」が付く。
+ * ・選んである（カフェ）：カフェが選ばれ、大きなプレビューに「選んでいる素材：カフェ」が出る。
+ * ・カテゴリが公園：公園が先頭で「おすすめ」が付く。
+ * ・施設の写真がある：素材は出ず、「施設の写真が登録されているので、素材は選べません。…」だけが出る。保存のボタンもない。
+ * ・エラーあり：ファイルの場所（../../config/app_local.php）を渡しても、どれも選ばれない。素材の下にエラーが出て、
+ *   ラジオボタンに aria-invalid="true" が付く。
+ * ・何も選ばずに「この素材を保存する」を押すと、ブラウザーが「選んでください」と止める（required）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -200,6 +213,7 @@ use App\View\NoticeMessages;
 use App\View\ReviewCategories;
 use App\View\ReviewTabs;
 use App\View\ShopSections;
+use App\View\StockPhotos;
 
 // 確認用の Flash。ふつうは Controller（D チーム）が書くが、ここでは確認のために画面のファイルから入れている。
 // レイアウト（templates/layout/default.php）は、このファイルのあとに作られるので、ここで入れた Flash がそのまま出る。
@@ -1016,5 +1030,46 @@ $previewDogErrors = $previewDogCase === 'error' ? [
 <?= $this->element('facility_dog_conditions_inputs', [
     'values' => $previewDogValues,
     'errors' => $previewDogErrors,
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>既定写真素材選択（FAC-010）</h2>
+<p>
+    運営管理者の施設登録・編集画面（SCR-017）の写真の欄です。素材の画像は E チームが用意するまで表示されません。
+    「この素材を保存する」を押すと、このページに送られるだけで、保存はされません。
+</p>
+<?php
+$previewStockCase = $this->getRequest()->getQuery('stock');
+$previewStockLinks = [
+    'まだ選んでいない' => 'none',
+    '選んである（カフェ）' => 'selected',
+    'カテゴリが公園' => 'park',
+    '施設の写真がある' => 'photo',
+    'エラーあり' => 'error',
+];
+$previewStockValues = match ($previewStockCase) {
+    'selected' => [StockPhotos::FIELD => 'cafe'],
+    // 選択肢にない ID（ファイルの場所）は、どれも選ばない
+    'error' => [StockPhotos::FIELD => '../../config/app_local.php'],
+    default => [],
+};
+?>
+<ul>
+    <?php foreach ($previewStockLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'stock' => $previewLinkValue,
+            ])) ?>#preview-stock-photo"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->Form->create(null, ['id' => 'preview-stock-photo']) ?>
+<?= $this->element('facility_stock_photo_select', [
+    'hasPhoto' => $previewStockCase === 'photo',
+    'category' => $previewStockCase === 'park' ? 'park' : 'cafe',
+    'values' => $previewStockValues,
+    'errors' => $previewStockCase === 'error' ? [
+        StockPhotos::FIELD => '選んだ素材は使えません。一覧から選び直してください。（確認用）',
+    ] : [],
 ]) ?>
 <?= $this->Form->end() ?>
