@@ -1,9 +1,10 @@
 <?php
 /*
  * 【このファイルは？】
- * 犬の同伴条件（犬の体格、利用できる場所、犬用の設備）の入力欄。項目ごとに「対応・条件付き・非対応・未確認」
- * （設備は「あり・なし・未確認」）を選ぶ。項目ごとと、まとまりごとの入力エラーも表示する。
- * 設計書 SCR-017 の FAC-007（犬の体格・利用可能場所・設備入力）にあたる。
+ * 犬の同伴条件（犬の体格、利用できる場所、犬用の設備、リード条件、施設ルール・注意事項）の入力欄。
+ * 項目ごとに「対応・条件付き・非対応・未確認」（設備は「あり・なし・未確認」）を選ぶ。
+ * 項目ごとと、まとまりごとの入力エラーも表示する。
+ * 設計書 SCR-017 の FAC-007（犬の体格・利用可能場所・設備入力）と FAC-008（リード条件・施設ルール・注意事項入力）にあたる。
  *
  * 【担当】C チーム
  * 【くわしく】docs/FILES.md
@@ -27,7 +28,7 @@ use App\View\DogConditions;
  *    設計書では、同伴条件は基本情報とは別の「保存する」で保存する（FAC-009）。そのため、別のフォームに置く。
  *    <?= $this->Form->create($facility) ?>
  *        <?= $this->element('facility_dog_conditions_inputs') ?>
- *        （この下に、リード条件・施設ルール・注意事項（FAC-008）の欄と、同伴条件の保存のボタン（FAC-009））
+ *        （この下に、同伴条件の保存のボタン（FAC-009））
  *    <?= $this->Form->end() ?>
  *
  * values と errors を渡すのは、確認用のページなど、Entity がないときだけでよい。
@@ -37,6 +38,9 @@ use App\View\DogConditions;
  * | 犬の体格 3 つ      | dog_size_small など              | yes（対応）・conditional（条件付き）・no（非対応）・unknown（未確認） |
  * | 利用できる場所 3 つ | dog_place_indoor など            | 同上                                           |
  * | 犬用の設備 4 つ    | dog_amenity_dog_run など         | yes（あり）・no（なし）・unknown（未確認）     |
+ * | リード条件         | leash_rule                       | always（常に着用）・indoor（店内は着用）・not_required（不要）・unknown（未確認） |
+ * | 施設ルール         | facility_rules                   | 任意、300 文字以内。改行は可、URL と HTML は不可 |
+ * | 注意事項           | cautions                         | 同上                                           |
  * ・名前と値は仮。B・F チームと決まったら、DogConditions の定数を書きかえる。
  * ・項目の値（small、terrace など）は、検索の条件（sizes[]・amenities[]）と同じ値にしている（FAC-007「検索連携」）。
  * ・値がないとき（まだ入力していないとき）と、正しくない値のときは、「未確認」を選んだ状態で出す。
@@ -47,6 +51,14 @@ use App\View\DogConditions;
  * ・状態の値が正しいか、組み合わせに矛盾がないかは、必ず B チームの入力チェックで確かめる（FAC-007「エラー時」）。
  *   項目 1 つのエラーは、その項目の名前（dog_size_small など）に入れると、その項目の下に出る。
  *   まとまり全体のエラー（矛盾など）は、dog_sizes・dog_places・dog_amenities（仮）に入れると、まとまりの説明の下に出る。
+ * ・リード条件は、モックの 3 つに「未確認」を足している。値がないとき・正しくない値のときは「未確認」にする
+ *   （「不要」を、確かめないまま選んだことにしないため）。
+ * ・施設ルールと注意事項の使い分けは、チーム横断 提案事項の案（施設ルールは利用者が守ること、
+ *   注意事項は知っておくとよいこと。改行は可、URL と HTML は不可）。入力欄の上の案内にも書いている。
+ *   URL が入っていないかは、画面では止めない（止めきれない）ので、B チームの入力チェックで確かめる（FAC-008「エラー時」）。
+ *   画面に出すときは h() で囲むので、HTML が入っても、そのまま文字として出る。
+ * ・施設ルール・注意事項の改行は、ブラウザーが「\r\n」（2 文字）で送る。画面は改行を 1 文字で数えるので、
+ *   B チームの入力チェックでも、改行を「\n」にそろえてから数えてもらう（facility_basic_inputs.php の紹介文と同じ）。
  *
  * 【まだ決まっていないこと】
  * ・どの組み合わせを矛盾とするか（例：体格が 3 つとも「非対応」なのに、場所が「対応」）。B チームと決める（SCR-017 No.7）。
@@ -144,6 +156,51 @@ foreach ($groups as $groupKey => $group) {
     ];
 }
 
+// リード条件（FAC-008）。正しくない値・値がないときは「未確認」にする。
+$leashSource = $sourceValue(DogConditions::LEASH_FIELD);
+$leashMessages = $errorsFor(DogConditions::LEASH_FIELD);
+$leash = [
+    'id' => 'facility-dog-leash',
+    'errorId' => 'facility-dog-leash-error',
+    'errors' => $leashMessages,
+    'errorHtml' => implode('<br>', array_map('h', $leashMessages)),
+    'value' => DogConditions::isValidLeash($leashSource) ? $leashSource : DogConditions::UNKNOWN,
+];
+
+// 施設ルール・注意事項（FAC-008）。名前（仮）・画面の名前・案内（チーム横断 提案事項の使い分けの案）。
+$textFields = [
+    'rules' => [
+        'name' => DogConditions::RULES_FIELD,
+        'label' => '施設ルール',
+        'hint' => 'お客様に守ってもらうことを書きます。例：椅子やソファに乗せないでください。',
+    ],
+    'cautions' => [
+        'name' => DogConditions::CAUTIONS_FIELD,
+        'label' => '注意事項',
+        'hint' => '知っておくと安心なことを書きます。例：犬用の敷物をお持ちください。',
+    ],
+];
+$textItems = [];
+foreach ($textFields as $key => $field) {
+    $messages = $errorsFor($field['name']);
+    $currentValue = $sourceValue($field['name']);
+    $value = is_scalar($currentValue) ? (string)$currentValue : '';
+    $inputId = 'facility-dog-' . $key;
+    $textItems[] = $field + [
+        'id' => $inputId,
+        'hintId' => $inputId . '-hint',
+        'countId' => $inputId . '-count',
+        'errorId' => $inputId . '-error',
+        'errors' => $messages,
+        'errorHtml' => implode('<br>', array_map('h', $messages)),
+        'value' => $value,
+        // 改行は 1 文字として数える（facility_basic_inputs.php の紹介文と同じ）
+        'length' => mb_strlen(str_replace("\r\n", "\n", $value)),
+    ];
+}
+$textMax = DogConditions::TEXT_MAX;
+$textRuleId = 'facility-dog-text-rule';
+
 /*
  * E チームにお願いすること：
  * 【見た目】モック 24-shop-cond.png の「犬の同伴条件」（ボタンの並びではなく、選択欄の並びにしている）
@@ -153,7 +210,13 @@ foreach ($groups as $groupKey => $group) {
  *     まとまりとまとまりの間に区切りの線（モックと同じ）
  *   ・facility-dog__row（項目の並び。広い画面では横に 3～4 つ、狭い画面では縦に並べる）
  *   ・項目 1 つの見た目は facility_basic_inputs.php と同じ facility-field（__label、__input、__error）
- * JavaScript はいらない。
+ *   ・facility-dog__leash（リード条件の場所。モックの「リード」。選択欄は半分くらいの幅）
+ *   ・facility-dog__texts（施設ルールと注意事項のまとまり）、__text-rule（2 つに共通の書き方の案内）
+ *   ・施設ルール・注意事項の欄は facility-field（__label、__hint、__input、__count、__error）。
+ *     文字数（facility-field__count）は facility_basic_inputs.php の紹介文と同じ見た目
+ * 【JavaScript】施設ルール・注意事項の文字数を、入力に合わせて数え直す
+ *   ・紹介文（facility_basic_inputs.php）、専門家コメント（expert_comment_input.php）と同じ目印
+ *     （data-char-count-input、data-char-count-current、data-char-count-max）なので、同じ処理で動く。改行は 1 文字
  */
 ?>
 <section class="facility-dog" aria-labelledby="facility-dog-title">
@@ -190,4 +253,48 @@ foreach ($groups as $groupKey => $group) {
             </div>
         </fieldset>
     <?php endforeach; ?>
+
+    <div class="facility-dog__leash facility-field">
+        <label class="facility-field__label" for="<?= h($leash['id']) ?>">リード</label>
+        <?= $this->Form->select(DogConditions::LEASH_FIELD, DogConditions::LEASHES, [
+            'id' => $leash['id'],
+            'class' => 'facility-field__input',
+            'value' => $leash['value'],
+            'aria-describedby' => 'facility-dog-lead ' . $leash['errorId'],
+            'aria-invalid' => $leash['errors'] !== [] ? 'true' : null,
+        ]) ?>
+        <p class="facility-field__error" id="<?= h($leash['errorId']) ?>"><?= $leash['errorHtml'] ?></p>
+    </div>
+
+    <div class="facility-dog__texts">
+        <p class="facility-dog__text-rule" id="<?= h($textRuleId) ?>">
+            施設ルールと注意事項は、どちらも任意です。<?= h($textMax) ?> 文字以内で、改行は使えます。
+            URL や HTML は書けません。施設の詳細画面に、そのまま表示されます。
+        </p>
+        <?php foreach ($textItems as $item) : ?>
+            <div class="facility-field">
+                <label class="facility-field__label" for="<?= h($item['id']) ?>"><?= h($item['label']) ?>（任意）</label>
+                <p class="facility-field__hint" id="<?= h($item['hintId']) ?>"><?= h($item['hint']) ?></p>
+                <?= $this->Form->textarea($item['name'], [
+                    'id' => $item['id'],
+                    'class' => 'facility-field__input',
+                    'value' => $item['value'],
+                    'rows' => 4,
+                    'maxlength' => $textMax,
+                    'aria-describedby' => implode(' ', [
+                        $item['hintId'],
+                        $textRuleId,
+                        $item['countId'],
+                        $item['errorId'],
+                    ]),
+                    'aria-invalid' => $item['errors'] !== [] ? 'true' : null,
+                    'data-char-count-input' => $item['countId'],
+                ]) ?>
+                <p class="facility-field__count" id="<?= h($item['countId']) ?>" data-char-count-max="<?= h($textMax) ?>">
+                    <span data-char-count-current><?= h($item['length']) ?></span> / <?= h($textMax) ?> 文字
+                </p>
+                <p class="facility-field__error" id="<?= h($item['errorId']) ?>"><?= $item['errorHtml'] ?></p>
+            </div>
+        <?php endforeach; ?>
+    </div>
 </section>

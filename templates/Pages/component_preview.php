@@ -162,15 +162,20 @@
  * ・営業時間の「確認済み」「未確認」の下にも、利用者からの見え方の説明が出る。
  * ・この例を出している間は、上の SHOP-008・SHOP-009 の入力欄は出ない（id が重なるため）。
  *
- * 【犬の同伴条件入力（FAC-007）の確認】
- * ページのいちばん下の「犬の同伴条件入力（FAC-007）」のリンクで、入力あり・新規登録・エラーありを切り替えて見る。
+ * 【犬の同伴条件入力（FAC-007・FAC-008）の確認】
+ * ページのいちばん下の「犬の同伴条件入力（FAC-007・FAC-008）」のリンクで、入力あり・新規登録・エラーありを切り替えて見る。
  * ・犬の体格（小型犬・中型犬・大型犬）と利用できる場所（店内・テラス席・個室）は「対応・条件付き・非対応・未確認」、
- *   犬用の設備（ドッグラン・水飲み場・足洗い場・ドッグメニュー）は「あり・なし・未確認」から選べる。
+ *   犬用の設備（ドッグラン・水飲み場・足洗い場・ドッグメニュー）は「あり・なし・未確認」、
+ *   リードは「常に着用・店内は着用・不要・未確認」から選べる。
  * ・入力あり（何も付けないとき）：小型犬・中型犬は対応、大型犬は条件付き、店内・テラス席は対応、個室は非対応、
  *   ドッグランはなし、水飲み場・ドッグメニューはあり。足洗い場は正しくない値を渡しているので「未確認」。
- * ・新規登録：すべて「未確認」が選ばれている（「非対応」「なし」にはならない）。
- * ・エラーありでは、「犬の体格」の説明の下にまとまり全体のエラー、店内とドッグランの下に項目のエラーが出て、
- *   その 2 つに aria-invalid="true" が付く。ドッグランは、設備にない値（条件付き）を渡しているので「未確認」。
+ *   リードは「店内は着用」。施設ルールは 2 行で、文字数は「36 / 300 文字」（改行を 1 文字として数える）。
+ *   注意事項の <b> は太字にならず、そのまま文字で出る。
+ * ・新規登録：すべて「未確認」が選ばれている（「非対応」「なし」「不要」にはならない）。施設ルール・注意事項は空で「0 / 300 文字」。
+ * ・エラーありでは、「犬の体格」の説明の下にまとまり全体のエラー、店内・ドッグラン・リード・施設ルール・注意事項の下に
+ *   項目のエラーが出て、aria-invalid="true" が付く。ドッグランは、設備にない値（条件付き）を渡しているので「未確認」、
+ *   リードも選択肢にない値なので「未確認」。施設ルール・注意事項は、送った文がそのまま残っている
+ *   （注意事項は 306 文字で、画面の上限より長いが、送られた値として残す。文字数は「306 / 300 文字」）。
  *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
@@ -950,7 +955,7 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
     <?= $this->Form->end() ?>
 <?php endif; ?>
 
-<h2>犬の同伴条件入力（FAC-007）</h2>
+<h2>犬の同伴条件入力（FAC-007・FAC-008）</h2>
 <p>
     運営管理者の施設登録・編集画面（SCR-017）の犬の同伴条件です。基本情報とは別の「保存する」で保存する（FAC-009）ので、
     別のフォームにしています。確認用のため、保存のボタンは置いていません。
@@ -967,6 +972,10 @@ $previewDogValues = match ($previewDogCase) {
         DogConditions::placeField('indoor') => DogConditions::YES,
         // 設備に「条件付き」はないので、未確認になる
         DogConditions::amenityField('dog_run') => DogConditions::CONDITIONAL,
+        // 選択肢にない値は、未確認になる
+        DogConditions::LEASH_FIELD => 'sometimes',
+        DogConditions::RULES_FIELD => '詳しくは https://example.com を見てください。',
+        DogConditions::CAUTIONS_FIELD => str_repeat('長い注意事項です。', 34),
     ],
     default => [
         DogConditions::sizeField('small') => DogConditions::YES,
@@ -980,12 +989,18 @@ $previewDogValues = match ($previewDogCase) {
         DogConditions::amenityField('dog_menu') => DogConditions::YES,
         // 正しくない値（maybe）は未確認になる
         DogConditions::amenityField('foot_wash') => 'maybe',
+        DogConditions::LEASH_FIELD => 'indoor',
+        DogConditions::RULES_FIELD => "椅子やソファに乗せないでください。\r\n混雑時はリードを短く持ってください。",
+        DogConditions::CAUTIONS_FIELD => '犬用の敷物をお持ちください。<b>排泄物</b>は飼い主が処理してください。',
     ],
 };
 $previewDogErrors = $previewDogCase === 'error' ? [
     'dog_sizes' => 'すべての体格が「非対応」のときは、場所を「対応」にできません。（確認用）',
     DogConditions::placeField('indoor') => '体格がすべて「非対応」なので、選び直してください。（確認用）',
     DogConditions::amenityField('dog_run') => 'ドッグランは「あり」「なし」「未確認」から選んでください。（確認用）',
+    DogConditions::LEASH_FIELD => 'リードは、選択肢から選んでください。（確認用）',
+    DogConditions::RULES_FIELD => '施設ルールに URL は書けません。（確認用）',
+    DogConditions::CAUTIONS_FIELD => '注意事項は 300 文字以内で入力してください。（確認用）',
 ] : [];
 ?>
 <ul>
