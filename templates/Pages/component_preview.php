@@ -63,6 +63,13 @@
  * ・文字を入力しても、E チームの JavaScript ができるまでは、文字数は変わらない。
  * id が重なるので、例は 1 つだけにしている。
  *
+ * 【専門家評価の投稿キャンセル（EXP-008）の確認】
+ * ・ページの下の「専門家評価の投稿キャンセル」の「キャンセル」は、施設詳細（/facilities/1）へのリンクになっている。
+ *   施設詳細の画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ * ・入力があるときの確認は、E チームの JavaScript ができるまで出ない。確認用モーダルの見た目は、
+ *   F12 で開発者ツールの Console を開き「document.getElementById('expert-review-discard').showModal()」で見る。
+ *   「入力に戻る」で閉じ、「破棄して戻る」で /facilities/1 へ移動する。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -495,3 +502,7 @@ $mapPreviews = [
     'errors' => ['custom' => '確認できない断定が含まれていないか、見直してください。（確認用）'],
 ]) ?>
 <?= $this->Form->end() ?>
+
+<h2>専門家評価の投稿キャンセル（EXP-008）</h2>
+<p>入力があるかを調べるフォームには、上の「5 観点評価入力」のフォームを指定しています。</p>
+<?= $this->element('expert_review_cancel', ['facilityId' => 1, 'formId' => 'preview-expert-viewpoints']) ?>
