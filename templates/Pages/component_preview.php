@@ -120,6 +120,15 @@
  * ・電話番号とエレベーターの下にエラーが出て、aria-invalid="true" が付いている。
  * ・URL に facilityEmpty=1 を付けると、文字の項目は空、バリアフリーは 3 つとも「未確認」になる。
  *
+ * 【施設写真選択・アップロード（SHOP-012）の確認】
+ * ページの下の「施設写真選択・アップロード」のリンクで、写真あり・既定の写真・写真なし・エラーありを切り替えて見る。
+ * ・「今の写真」に、渡した写真が出る。写真なしでは共通の画像と「まだ写真が登録されていません」、
+ *   既定の写真では「写真はイメージです」と「運営が用意した写真」の文が出る。
+ * ・ファイルの欄では、PNG・JPEG・WebP だけを選べる（accept）。
+ * ・エラーありでは、ファイルの欄と権利の確認の下にエラーが出て、aria-invalid="true" が付き、権利の確認はチェックされたまま。
+ * ・E チームの JavaScript ができるまでは、プレビューは出ず、「保存する前にここで確認できません」の代わりの表示が出る。
+ * ・「この写真を保存する」を押すと、このページに送られるだけで、保存はされない（ブラウザーの必須の確認は見られる）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -692,5 +701,37 @@ $previewFacilityErrors = $previewFacilityValues === [] ? [] : [
 <?= $this->element('facility_contact_inputs', [
     'values' => $previewFacilityValues,
     'errors' => $previewFacilityErrors,
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>施設写真選択・アップロード（SHOP-012）</h2>
+<?php
+$previewPhotoCase = $this->getRequest()->getQuery('photo');
+$previewPhotoLinks = [
+    '写真あり' => ['photo' => 'photo'],
+    '既定の写真' => ['photo' => 'stock'],
+    '写真なし' => ['photo' => 'none'],
+    'エラーあり' => ['photo' => 'error'],
+];
+?>
+<ul>
+    <?php foreach ($previewPhotoLinks as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)) ?>#preview-facility-photo">
+                <?= h($previewLinkLabel) ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->Form->create(null, ['type' => 'file', 'id' => 'preview-facility-photo']) ?>
+<?= $this->element('facility_photo_upload', [
+    'facilityName' => 'こもれびカフェ',
+    'currentSrc' => $previewPhotoCase === 'none' ? null : 'cake-logo.png',
+    'currentIsStock' => $previewPhotoCase === 'stock',
+    'values' => $previewPhotoCase === 'error' ? ['image_rights' => '1'] : [],
+    'errors' => $previewPhotoCase === 'error' ? [
+        'image_file' => ['mimeType' => 'PNG・JPEG・WebP の画像を選んでください。写真をもう一度選んでください。（確認用）'],
+        'image_rights' => '権利の確認のエラーの例です。（確認用）',
+    ] : [],
 ]) ?>
 <?= $this->Form->end() ?>
