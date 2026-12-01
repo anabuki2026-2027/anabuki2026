@@ -39,6 +39,11 @@
  * （「口コミセクション（RLS-001）」の中）の位置まで移動する。
  * 「評価種別タブ切替」のタブを押したときも、読み込み直したあとに同じ見出しの位置へ移動する。
  *
+ * 【専門家評価の投稿フロー表示（EXP-003）の確認】
+ * ページの下の「専門家評価の投稿フロー表示」で、入力中と投稿完了の 2 つを見る。
+ * 入力中は「専門家評価入力」、投稿完了は「投稿完了」に aria-current="step" が付き、その前の工程が「（完了）」になる。
+ * 「（完了）」などの文字は読み上げ用なので、E チームの CSS ができると画面からは消える。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -426,3 +431,9 @@ $mapPreviews = [
     'counts' => ['expert' => 0, 'general' => 4],
     'panels' => ['expert' => null, 'general' => null],
 ]) ?>
+
+<h2>専門家評価の投稿フロー表示（EXP-003）</h2>
+<h3>専門家評価の入力中</h3>
+<?= $this->element('expert_review_flow') ?>
+<h3>投稿完了の表示</h3>
+<?= $this->element('expert_review_flow', ['current' => 'complete']) ?>
