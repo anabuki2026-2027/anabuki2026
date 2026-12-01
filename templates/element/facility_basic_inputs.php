@@ -26,7 +26,8 @@
  *    <?= $this->Form->create($facility) ?>
  *        <?= $this->element('facility_basic_inputs', ['categories' => $categories]) ?>
  *        <?= $this->element('facility_hours_inputs') ?>
- *        （この下に、連絡先・アクセス・バリアフリーの入力欄（SHOP-009）と、保存のボタン（SHOP-010））
+ *        <?= $this->element('facility_contact_inputs') ?>
+ *        （この下に、保存のボタン（SHOP-010））
  *    <?= $this->Form->end() ?>
  *
  * values と errors を渡すのは、確認用のページなど、Entity がないときだけでよい（expert_comment_input.php と同じ）。

@@ -112,6 +112,14 @@
  * ・URL に facilityEmpty=1 を付けると、新しい施設のように、すべて空・未選択になる（カテゴリは「選んでください」）。
  * id が重なるので、例は 1 つだけにしている。
  *
+ * 【連絡先・アクセス・バリアフリー入力（SHOP-009）の確認】
+ * ページの下の「連絡先・アクセス・バリアフリー入力」で、次のことを見る（上の SHOP-008 と同じフォームの続き）。
+ * ・電話番号が 03-0000-1001、予算が 1,000～1,500円、アクセスは空になっている。どれも「（任意）」と文字数の案内が出る。
+ * ・バリアフリーは、車いす対応トイレが「あり」、エレベーターが「なし」、補助犬向け案内が「未確認」
+ *   （渡した値が正しくないので、未確認になる）。
+ * ・電話番号とエレベーターの下にエラーが出て、aria-invalid="true" が付いている。
+ * ・URL に facilityEmpty=1 を付けると、文字の項目は空、バリアフリーは 3 つとも「未確認」になる。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -648,10 +656,18 @@ $previewFacilityValues = $this->getRequest()->getQuery('facilityEmpty') === '1' 
     'open_time' => '10:00:00',
     'close_time' => '18:00',
     'closed_days' => ['wed', 'holiday'],
+    'phone' => '03-0000-1001',
+    'budget' => '1,000～1,500円',
+    'access' => '',
+    'barrier_free_toilet' => 'yes',
+    'barrier_free_elevator' => 'no',
+    'barrier_free_assistance_dog' => 'maybe',
 ];
 $previewFacilityErrors = $previewFacilityValues === [] ? [] : [
     'name' => ['maxLength' => '施設名は 40 文字以内で入力してください。（確認用）'],
     'closed_days' => '定休日の曜日を選び直してください。（確認用）',
+    'phone' => '電話番号は、半角の数字とハイフンで入力してください。（確認用）',
+    'barrier_free_elevator' => 'エレベーターは「あり」「なし」「未確認」から選んでください。（確認用）',
 ];
 ?>
 <?= $this->Form->create(null, ['id' => 'preview-facility-info']) ?>
@@ -668,6 +684,12 @@ $previewFacilityErrors = $previewFacilityValues === [] ? [] : [
     'errors' => $previewFacilityErrors,
 ]) ?>
 <?= $this->element('facility_hours_inputs', [
+    'values' => $previewFacilityValues,
+    'errors' => $previewFacilityErrors,
+]) ?>
+<h2>連絡先・アクセス・バリアフリー入力（SHOP-009）</h2>
+<p>上の SHOP-008 と同じフォームの中に続けて置いています（本番の施設管理画面と同じ並び）。</p>
+<?= $this->element('facility_contact_inputs', [
     'values' => $previewFacilityValues,
     'errors' => $previewFacilityErrors,
 ]) ?>
