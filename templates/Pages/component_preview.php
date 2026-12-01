@@ -104,6 +104,14 @@
  * ・「届いた評価」に 6 件、「運営からのお知らせ」に 2 件が出る。
  * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
  *
+ * 【施設基本情報・営業時間入力（SHOP-008）の確認】
+ * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
+ * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
+ * ・開店時刻が 10:00、閉店時刻が 18:00、定休日は水曜日だけが選ばれている。
+ * ・施設名と定休日の下にエラーが出て、施設名の入力欄に aria-invalid="true" が付いている。
+ * ・URL に facilityEmpty=1 を付けると、新しい施設のように、すべて空・未選択になる（カテゴリは「選んでください」）。
+ * id が重なるので、例は 1 つだけにしている。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -629,3 +637,38 @@ if (!in_array($previewQrStatus, ['public', 'closed', 'draft', 'private'], true))
         'counts' => [ShopSections::REVIEWS => 6, ShopSections::NOTICES => 2, ShopSections::PHOTOS => 0],
     ]) ?>
 </div>
+
+<h2>施設基本情報・営業時間入力（SHOP-008）</h2>
+<p>確認用のため、保存のボタンは置いていません。前の入力とエラーは、values と errors で渡しています。</p>
+<?php
+$previewFacilityValues = $this->getRequest()->getQuery('facilityEmpty') === '1' ? [] : [
+    'name' => 'こもれびカフェ',
+    'category' => 'cafe',
+    'description' => "緑を眺める窓辺で、愛犬とゆっくりひと休み。\r\n広めの通路と落ち着いた席があります。",
+    'open_time' => '10:00:00',
+    'close_time' => '18:00',
+    'closed_days' => ['wed', 'holiday'],
+];
+$previewFacilityErrors = $previewFacilityValues === [] ? [] : [
+    'name' => ['maxLength' => '施設名は 40 文字以内で入力してください。（確認用）'],
+    'closed_days' => '定休日の曜日を選び直してください。（確認用）',
+];
+?>
+<?= $this->Form->create(null, ['id' => 'preview-facility-info']) ?>
+<?= $this->element('facility_basic_inputs', [
+    'categories' => [
+        'cafe' => 'カフェ',
+        'restaurant' => 'レストラン',
+        'hotel' => '宿泊施設',
+        'leisure' => 'レジャー',
+        'shop' => 'ショップ',
+        'park' => '公園',
+    ],
+    'values' => $previewFacilityValues,
+    'errors' => $previewFacilityErrors,
+]) ?>
+<?= $this->element('facility_hours_inputs', [
+    'values' => $previewFacilityValues,
+    'errors' => $previewFacilityErrors,
+]) ?>
+<?= $this->Form->end() ?>
