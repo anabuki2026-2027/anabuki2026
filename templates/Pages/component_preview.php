@@ -93,6 +93,17 @@
  *   「QR コードを表示できませんでした。」の代わりの表示が出る。QR コードにする URL は、
  *   F12 の開発者ツールで data-qr-url を見る（「施設のページの URL」と同じ値になっている）。
  *
+ * 【管理メニュー・画面切り替え（SHOP-006）の確認】
+ * ページの下の「管理メニュー」で、次のことを見る。
+ * ・7 つの項目が、ダッシュボード、施設情報・営業時間、犬の同伴条件、写真、届いた評価、店頭用QRコード、
+ *   運営からのお知らせ、の順に並ぶ。
+ * ・各項目のリンク先が /manage/1（ダッシュボード）、/manage/1?section=info のようになっている。
+ *   施設管理の画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ * ・上の「選ぶ項目を切り替える」のリンクで項目を変えると、その項目にだけ aria-current="page" が付く。
+ *   正しくない値（section=unknown）のときは、ダッシュボードが選ばれる。
+ * ・「届いた評価」に 6 件、「運営からのお知らせ」に 2 件が出る。
+ * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -111,6 +122,7 @@
 use App\View\NoticeMessages;
 use App\View\ReviewCategories;
 use App\View\ReviewTabs;
+use App\View\ShopSections;
 
 // 確認用の Flash。ふつうは Controller（D チーム）が書くが、ここでは確認のために画面のファイルから入れている。
 // レイアウト（templates/layout/default.php）は、このファイルのあとに作られるので、ここで入れた Flash がそのまま出る。
@@ -593,3 +605,27 @@ if (!in_array($previewQrStatus, ['public', 'closed', 'draft', 'private'], true))
     'status' => $previewQrStatus,
     'publicCode' => $this->getRequest()->getQuery('shopQrNoCode') === '1' ? null : 'K7M2QX',
 ]) ?>
+
+<h2>管理メニュー（SHOP-006）</h2>
+<p>
+    本番では、URL の section の値を D チームが ShopSections::resolve() で項目に直して渡します。
+    このページでは、URL の shopSection の値で同じことをしています。
+</p>
+<?php $previewSection = ShopSections::resolve($this->getRequest()->getQuery('shopSection')); ?>
+<p>選ぶ項目を切り替える：</p>
+<ul>
+    <?php foreach (array_merge(array_keys(ShopSections::LABELS), ['unknown']) as $previewSectionKey) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'shopSection' => $previewSectionKey,
+            ])) ?>#preview-shop-menu"><?= h($previewSectionKey) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<div id="preview-shop-menu">
+    <?= $this->element('shop_menu', [
+        'facilityId' => 1,
+        'current' => $previewSection,
+        'counts' => [ShopSections::REVIEWS => 6, ShopSections::NOTICES => 2, ShopSections::PHOTOS => 0],
+    ]) ?>
+</div>
