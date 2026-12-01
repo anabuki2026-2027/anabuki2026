@@ -136,22 +136,28 @@
  *   公開のときと、ダッシュボード・各編集画面（inline）では、案内は出ない。
  * ・「（新しい画面で開きます）」は読み上げ用。E チームの CSS ができると、画面からは消える。
  *
- * 【施設登録・編集画面の入力（FAC-002～FAC-004）の確認】
- * ページの下の「施設登録・編集画面の入力（FAC-002～FAC-004）」のリンクで、編集・編集（年中無休）・新規登録・
+ * 【施設登録・編集画面の入力（FAC-002～FAC-005）の確認】
+ * ページの下の「施設登録・編集画面の入力（FAC-002～FAC-005）」のリンクで、編集・編集（年中無休）・新規登録・
  * エラーありを切り替えて見る。
  * ・編集：施設 ID に「K7M2QX」と「変更できません」の案内が出る（入力欄ではなく、文字だけ）。
  *   施設名・カテゴリ・紹介文に前の入力が入っていて、公開状態は「休業」が選ばれている。
  *   営業時間は「確認済み」、10:00～18:00、定休日は「定休日あり」で水曜日が選ばれている。
  *   所在地は東京都・渋谷区・道玄坂…、緯度 35.658034・経度 139.701636 で、「地図で確認」のリンクが出る
  *   （押すと Google マップが新しい画面で開き、渋谷駅の近くにピンが立つ）。電話番号・予算・アクセスも入っている。
+ *   バリアフリーは「あり」「なし」「未確認」、確認情報は 2026-06-10・運営で、1 年以内なので注意は出ない。
+ *   最終確認日のカレンダーでは、今日より後の日付を選べない。
  * ・編集（年中無休）：営業時間は「確認済み」、08:00～22:00、定休日は「年中無休」で、曜日はどれも選ばれていない。
  *   都道府県は、数（20）で渡しても「長野県」が選ばれ、緯度・経度は 36.348・138.597 になっている。
+ *   バリアフリーの確認情報は 2025-10-01・施設で、「最終確認から 1 年以上たっています。…」の注意が出る。
  * ・新規登録：施設 ID は「登録すると、自動で発行されます。…」になり、ほかは空で、公開状態は「下書き」、
  *   営業時間は「未確認」が選ばれ、定休日の「定休日あり」「年中無休」はどちらも選ばれていない。
  *   都道府県は「選んでください」で、「地図で確認」の代わりに「緯度・経度を正しく入れて保存すると…」の案内が出る。
- * ・エラーあり：施設名・公開状態・閉店時刻・定休日の種類・都道府県・市区町村・経度の下にエラーが出て、
- *   aria-invalid="true" が付く。選んだ値（公開、確認済み、年中無休と月曜日）は、そのまま残っている。
+ *   バリアフリーは 3 つとも「未確認」、確認情報は空（確認者は「選んでください」）。
+ * ・エラーあり：施設名・公開状態・閉店時刻・定休日の種類・都道府県・市区町村・経度・車いす対応トイレ・
+ *   最終確認日・確認者の下にエラーが出て、aria-invalid="true" が付く。
+ *   選んだ値（公開、確認済み、年中無休と月曜日）は、そのまま残っている。
  *   都道府県は正しくない値（99）を渡しているので「選んでください」になり、経度が範囲の外なので「地図で確認」は出ない。
+ *   正しくない値（トイレの maybe、ない日付 2026-02-30、確認者の admin）は、未確認・空・「選んでください」になる。
  * ・公開状態の選択肢は、下書き・公開・休業・非公開の 4 つ（削除はない）。下に、それぞれの見え方の説明が出る。
  * ・営業時間の「確認済み」「未確認」の下にも、利用者からの見え方の説明が出る。
  * ・この例を出している間は、上の SHOP-008・SHOP-009 の入力欄は出ない（id が重なるため）。
@@ -171,6 +177,7 @@
  *   警告・エラーは、"success" を "warning"・"error" に、"status" を "alert" にかえる。
  */
 
+use App\View\BarrierFree;
 use App\View\BusinessHours;
 use App\View\FacilityStatuses;
 use App\View\NoticeMessages;
@@ -717,10 +724,10 @@ $previewCategories = [
     'shop' => 'ショップ',
     'park' => '公園',
 ];
-// 施設登録・編集画面（FAC-002～FAC-004）の例を出しているときは、id が重なるので、ここでは入力欄を出さない。
+// 施設登録・編集画面（FAC-002～FAC-005）の例を出しているときは、id が重なるので、ここでは入力欄を出さない。
 $previewAdminCase = $this->getRequest()->getQuery('facilityAdmin');
 $previewAdminCase = in_array($previewAdminCase, ['edit', 'everyday', 'add', 'error'], true) ? $previewAdminCase : null;
-$previewAdminNote = 'いまは下の「施設登録・編集画面の入力（FAC-002～FAC-004）」の例を出しているので、'
+$previewAdminNote = 'いまは下の「施設登録・編集画面の入力（FAC-002～FAC-005）」の例を出しているので、'
     . 'ここには出していません。';
 ?>
 <?= $this->Form->create(null, ['id' => 'preview-facility-info']) ?>
@@ -809,7 +816,7 @@ $previewPublicLinks = ['公開' => 'public', '休業' => 'closed', '下書き' =
     ]) ?>
 </div>
 
-<h2>施設登録・編集画面の入力（FAC-002～FAC-004）</h2>
+<h2>施設登録・編集画面の入力（FAC-002～FAC-005）</h2>
 <p>
     運営管理者の施設登録・編集画面（SCR-017）の基本情報・営業時間・所在地と連絡先です。
     上の SHOP-008・SHOP-009 の例と id が重なるので、下のリンクで選んだときだけ出します。
@@ -847,6 +854,9 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
             'latitude' => '35.658034',
             'longitude' => '200',
             'phone' => '03-0000-1001',
+            BarrierFree::fieldName('toilet') => 'maybe',
+            BarrierFree::CHECKED_ON_FIELD => '2026-02-30',
+            BarrierFree::CHECKED_BY_FIELD => 'admin',
         ],
         'everyday' => [
             'name' => '森のよりみちロッジ',
@@ -863,6 +873,12 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
             'address_line' => '軽井沢1000',
             'latitude' => 36.348,
             'longitude' => 138.597,
+            BarrierFree::fieldName('toilet') => BarrierFree::YES,
+            BarrierFree::fieldName('elevator') => BarrierFree::NO,
+            BarrierFree::fieldName('assistance_dog') => BarrierFree::YES,
+            // 1 年以上前の確認日（古い情報の注意が出る）。日付のオブジェクトでも受け取れることも見る
+            BarrierFree::CHECKED_ON_FIELD => new DateTimeImmutable('2025-10-01'),
+            BarrierFree::CHECKED_BY_FIELD => BarrierFree::CHECKED_BY_FACILITY,
         ],
         default => [
             'name' => 'こもれびカフェ',
@@ -882,6 +898,11 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
             'phone' => '03-0000-1001',
             'budget' => '1,000～1,500円',
             'access' => '渋谷駅から徒歩8分',
+            BarrierFree::fieldName('toilet') => BarrierFree::YES,
+            BarrierFree::fieldName('elevator') => BarrierFree::NO,
+            BarrierFree::fieldName('assistance_dog') => BarrierFree::UNKNOWN,
+            BarrierFree::CHECKED_ON_FIELD => '2026-06-10',
+            BarrierFree::CHECKED_BY_FIELD => BarrierFree::CHECKED_BY_OPERATOR,
         ],
     };
     $previewAdminErrors = $previewAdminCase === 'error' ? [
@@ -892,6 +913,9 @@ $previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyda
         'prefecture' => '都道府県を選んでください。（確認用）',
         'city' => '市区町村を入力してください。（確認用）',
         'longitude' => '経度は 122～154 の数で入力してください。（確認用）',
+        BarrierFree::fieldName('toilet') => '車いす対応トイレは「あり」「なし」「未確認」から選んでください。（確認用）',
+        BarrierFree::CHECKED_ON_FIELD => '最終確認日は、今日までの正しい日付で入力してください。（確認用）',
+        BarrierFree::CHECKED_BY_FIELD => '確認者は「施設」か「運営」から選んでください。（確認用）',
     ] : [];
     ?>
     <?= $this->Form->create(null, ['id' => 'preview-admin-facility']) ?>

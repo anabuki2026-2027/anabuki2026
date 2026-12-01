@@ -3,9 +3,10 @@
  * 【このファイルは？】
  * 施設の連絡先・アクセス（電話番号・予算・アクセス）と、バリアフリー情報（車いす対応トイレ、エレベーター、
  * 補助犬向け案内）の入力欄。項目ごとの入力エラーも表示する。
- * 運営管理者の画面では、住所（都道府県・市区町村・番地）と位置情報（緯度・経度）の入力欄も出す。
+ * 運営管理者の画面では、住所（都道府県・市区町村・番地）と位置情報（緯度・経度）、
+ * バリアフリーの確認情報（最終確認日・確認者の区分）の入力欄も出す。
  * 設計書 SCR-016 の SHOP-009（連絡先・アクセス・バリアフリー入力）と、
- * SCR-017 の FAC-004（連絡先・住所・アクセス・位置情報入力）にあたる。
+ * SCR-017 の FAC-004（連絡先・住所・アクセス・位置情報入力）・FAC-005（バリアフリー情報入力）にあたる。
  *
  * 【担当】C チーム
  * 【くわしく】docs/FILES.md
@@ -17,7 +18,8 @@ use App\View\FacilityLocation;
 /**
  * @var \App\View\AppView $this
  * @var string|null $variant 使う画面。shop（施設管理画面。SCR-016）か admin（運営管理者の施設登録・編集画面。SCR-017）。
- *   省略すると shop。admin では、住所と位置情報の欄も出す（FAC-004）。facility_basic_inputs.php と同じ値を渡す
+ *   省略すると shop。admin では、住所と位置情報（FAC-004）、バリアフリーの確認情報（FAC-005）の欄も出す。
+ *   facility_basic_inputs.php と同じ値を渡す
  * @var array<string, mixed>|null $values 入っている値（項目名 => 値）。省略すると、Form->create() に渡した Entity の値
  *   （入力エラーで戻ったときは、送られてきた値）を使う（SHOP-009・FAC-004「エラー時：入力内容を保持」）
  * @var array<string, mixed>|null $errors 項目ごとのエラー（項目名 => 文字、または文字の配列）。
@@ -53,6 +55,8 @@ use App\View\FacilityLocation;
  * | 予算             | budget                         | 任意、40 文字以内                        |
  * | アクセス         | access                         | 任意、60 文字以内                        |
  * | バリアフリー 3 つ | barrier_free_toilet など       | yes（あり）・no（なし）・unknown（未確認） |
+ * | 最終確認日       | barrier_free_checked_on        | admin だけ。任意。「2026-12-01」の形、今日より後は不可 |
+ * | 確認者の区分     | barrier_free_checked_by        | admin だけ。任意。facility（施設）・operator（運営） |
  * ・名前は仮。B・F チームの項目名が決まったら、下の $fields・$addressFields・$positionFields と BarrierFree を書きかえる。
  *   施設詳細では、都道府県・市区町村・番地をつなげて住所として出す（facility_map_link.php の address など）。
  * ・住所を 3 つに分けるのは、都道府県で地域の検索をするため（FAC-004「施設検索・詳細表示に必要な単位で入力する」）。
@@ -62,9 +66,17 @@ use App\View\FacilityLocation;
  *   そろっていないときに公開させない判断は D・B チーム。片方だけ入っているときは、B チームの入力チェックでエラーにする。
  * ・バリアフリーは、値がないとき（まだ入力していないとき）は「未確認」を選んだ状態で出す。
  *   「なし」は、利用者がはっきり選んだときだけにする（チーム横断 提案事項「未入力の扱い」の案）。
+ * ・バリアフリーの確認情報（最終確認日・確認者の区分）は、3 つの項目でまとめて 1 組にする案
+ *   （チーム横断 提案事項「確認の記録：最終確認日と確認者の区分（施設、運営）を残す。根拠の文章は持たない」）。
+ *   FAC-005「必要に応じて」なので任意。片方だけのときは、B チームの入力チェックでエラーにしてもらう。
+ *   施設管理画面（shop）には欄を出さない。施設管理者がバリアフリーを保存したときに、確認日を今日、確認者を「施設」に
+ *   するかは、D・B チームで決める（SCR-017 No.6）。
+ * ・最終確認日から 12 か月を超えていると、欄の中に「1 年以上たっています」の注意を出す（BarrierFree::isStale()）。
+ *   今日の日付は、日本時間で決める。
  * ・画面にも required・maxlength・min・max を付けるが、これは使いやすくするため。送る値は書きかえられるので、
- *   正しさ（必須、文字数、電話番号の形、都道府県の値、座標の範囲、状態の値）は必ず B チームの入力チェックで確かめる
- *   （SHOP-009・FAC-004 の B の担当。都道府県と座標は FacilityLocation の isValidPrefecture()・isValidPosition() が使える）。
+ *   正しさ（必須、文字数、電話番号の形、都道府県の値、座標の範囲、状態の値、確認日・確認者）は必ず
+ *   B チームの入力チェックで確かめる（SHOP-009・FAC-004・FAC-005 の B の担当。都道府県と座標は FacilityLocation の
+ *   isValidPrefecture()・isValidPosition()、確認者の区分は BarrierFree::isValidChecker() が使える）。
  *
  * 【まだ決まっていないこと】
  * ・電話番号の形（SHOP-009・FAC-004「許可する形式は実装前に確認する」）。画面では形を止めず、案内だけを出す。
@@ -249,6 +261,43 @@ $addressHintId = 'facility-address-hint';
 $positionHintId = 'facility-position-hint';
 $positionStep = '0.' . str_repeat('0', FacilityLocation::DECIMALS - 1) . '1';
 
+// バリアフリーの確認情報（admin だけ。FAC-005）。
+$checkDate = null;
+$checker = null;
+$isCheckStale = false;
+// 今日の日付（日本時間）。確認日の入力欄の上限と、古い情報の注意に使う。
+$todayText = (new DateTimeImmutable('now', new DateTimeZone('Asia/Tokyo')))->format('Y-m-d');
+if ($isAdmin) {
+    // 日付を <input type="date"> の形（「2026-12-01」）にそろえる。日付のオブジェクト（Cake\I18n\Date など）も受け取る。
+    // 形が違う値・ない日付（2026-02-30 など）は、そのまま入れるとブラウザーが空にするので、空にしておく。
+    $checkedOnSource = $sourceValue(BarrierFree::CHECKED_ON_FIELD);
+    if (is_object($checkedOnSource) && method_exists($checkedOnSource, 'format')) {
+        $checkedOnSource = $checkedOnSource->format('Y-m-d');
+    }
+    $checkedOnText = '';
+    if (is_string($checkedOnSource)) {
+        $checkedOnDate = DateTimeImmutable::createFromFormat('!Y-m-d', substr($checkedOnSource, 0, 10));
+        if ($checkedOnDate !== false && $checkedOnDate->format('Y-m-d') === substr($checkedOnSource, 0, 10)) {
+            $checkedOnText = $checkedOnDate->format('Y-m-d');
+        }
+    }
+    $checkDate = $buildItem(
+        'barrier-free-checked-on',
+        ['name' => BarrierFree::CHECKED_ON_FIELD, 'label' => '最終確認日'],
+        $checkedOnText,
+    );
+    $isCheckStale = $checkedOnText !== '' && BarrierFree::isStale($checkedOnText, $todayText);
+
+    $checkedBySource = $sourceValue(BarrierFree::CHECKED_BY_FIELD);
+    $checker = $buildItem(
+        'barrier-free-checked-by',
+        ['name' => BarrierFree::CHECKED_BY_FIELD, 'label' => '確認者'],
+        BarrierFree::isValidChecker($checkedBySource) ? $checkedBySource : '',
+    );
+}
+$checkHintId = 'facility-barrier-free-check-hint';
+$checkStaleId = 'facility-barrier-free-check-stale';
+
 /*
  * E チームにお願いすること（見た目。モック 23-shop-info.png の「電話」「そのほか」）：
  *   ・facility-contact（連絡先・アクセスの欄）と facility-barrier-free（バリアフリーの欄）。
@@ -263,6 +312,8 @@ $positionStep = '0.' . str_repeat('0', FacilityLocation::DECIMALS - 1) . '1';
  *   ・facility-position（位置情報のまとまり。fieldset）、__label（legend「位置情報」）、__hint、__row（緯度と経度を横に 2 つ）
  *   ・facility-position__check（「地図で確認」のリンクの場所。中身は facility_map_link.php）、
  *     facility-position__empty（座標がないとき・範囲の外のときの案内）
+ *   ・facility-barrier-check（バリアフリーの確認情報のまとまり。fieldset。3 つの項目の下）、__label（legend「確認情報」）、
+ *     __hint、__row（最終確認日と確認者を横に 2 つ）、__stale（1 年以上たっているときの注意。注意の色）
  * 【JavaScript】いらない。「地図で確認」のリンクは、保存済みの座標（入力エラーで戻ったときは、送った座標）で作る。
  *   入れるなら、緯度・経度を書きかえたときに、リンク先も書きかえる程度にする。
  */
@@ -407,4 +458,54 @@ $positionStep = '0.' . str_repeat('0', FacilityLocation::DECIMALS - 1) . '1';
             </div>
         <?php endforeach; ?>
     </div>
+
+    <?php if ($checkDate !== null && $checker !== null) : ?>
+        <fieldset
+            class="facility-barrier-check"
+            aria-describedby="<?= h($isCheckStale ? $checkHintId . ' ' . $checkStaleId : $checkHintId) ?>"
+        >
+            <legend class="facility-barrier-check__label">確認情報（任意）</legend>
+            <p class="facility-barrier-check__hint" id="<?= h($checkHintId) ?>">
+                上の 3 つを、いつ、だれが確かめたかを残します。確かめ直したときは、日付を新しくしてください。
+                確認から 1 年以上たつと、施設の詳細画面に、古い情報である注意が出ます。
+            </p>
+            <?php if ($isCheckStale) : ?>
+                <p class="facility-barrier-check__stale" id="<?= h($checkStaleId) ?>">
+                    最終確認から 1 年以上たっています。もう一度確かめてください。
+                </p>
+            <?php endif; ?>
+            <div class="facility-barrier-check__row">
+                <div class="facility-field">
+                    <label class="facility-field__label" for="<?= h($checkDate['id']) ?>">
+                        <?= h($checkDate['label']) ?>
+                    </label>
+                    <?= $this->Form->text($checkDate['name'], [
+                        'type' => 'date',
+                        'id' => $checkDate['id'],
+                        'class' => 'facility-field__input',
+                        'value' => $checkDate['value'],
+                        // 今日より後の日付は選べないようにする（まだ確かめていない日を、確認日にしないため）
+                        'max' => $todayText,
+                        'aria-describedby' => $checkDate['errorId'],
+                        'aria-invalid' => $checkDate['errors'] !== [] ? 'true' : null,
+                    ]) ?>
+                    <p class="facility-field__error" id="<?= h($checkDate['errorId']) ?>"><?= $checkDate['errorHtml'] ?></p>
+                </div>
+                <div class="facility-field">
+                    <label class="facility-field__label" for="<?= h($checker['id']) ?>">
+                        <?= h($checker['label']) ?>
+                    </label>
+                    <?= $this->Form->select($checker['name'], BarrierFree::CHECKERS, [
+                        'id' => $checker['id'],
+                        'class' => 'facility-field__input',
+                        'value' => $checker['value'],
+                        'empty' => '選んでください',
+                        'aria-describedby' => $checker['errorId'],
+                        'aria-invalid' => $checker['errors'] !== [] ? 'true' : null,
+                    ]) ?>
+                    <p class="facility-field__error" id="<?= h($checker['errorId']) ?>"><?= $checker['errorHtml'] ?></p>
+                </div>
+            </div>
+        </fieldset>
+    <?php endif; ?>
 </section>
