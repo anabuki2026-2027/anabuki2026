@@ -136,6 +136,15 @@
  *   公開のときと、ダッシュボード・各編集画面（inline）では、案内は出ない。
  * ・「（新しい画面で開きます）」は読み上げ用。E チームの CSS ができると、画面からは消える。
  *
+ * 【施設基本情報入力（FAC-002）の確認】
+ * ページの下の「施設基本情報入力（FAC-002）」のリンクで、編集・新規登録・エラーありを切り替えて見る。
+ * ・編集：施設 ID に「K7M2QX」と「変更できません」の案内が出る（入力欄ではなく、文字だけ）。
+ *   施設名・カテゴリ・紹介文に前の入力が入っていて、公開状態は「休業」が選ばれている。
+ * ・新規登録：施設 ID は「登録すると、自動で発行されます。…」になり、ほかは空で、公開状態は「下書き」が選ばれている。
+ * ・エラーあり：施設名と公開状態の下にエラーが出て、aria-invalid="true" が付き、公開状態は「公開」が選ばれたまま。
+ * ・公開状態の選択肢は、下書き・公開・休業・非公開の 4 つ（削除はない）。下に、それぞれの見え方の説明が出る。
+ * ・FAC-002 の例を出している間は、上の SHOP-008 の基本情報は出ない（id が重なるため）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -151,6 +160,7 @@
  *   警告・エラーは、"success" を "warning"・"error" に、"status" を "alert" にかえる。
  */
 
+use App\View\FacilityStatuses;
 use App\View\NoticeMessages;
 use App\View\ReviewCategories;
 use App\View\ReviewTabs;
@@ -686,19 +696,29 @@ $previewFacilityErrors = $previewFacilityValues === [] ? [] : [
     'barrier_free_elevator' => 'エレベーターは「あり」「なし」「未確認」から選んでください。（確認用）',
 ];
 ?>
+<?php
+$previewCategories = [
+    'cafe' => 'カフェ',
+    'restaurant' => 'レストラン',
+    'hotel' => '宿泊施設',
+    'leisure' => 'レジャー',
+    'shop' => 'ショップ',
+    'park' => '公園',
+];
+// FAC-002 の例を出しているときは、id が重なるので、ここでは基本情報を出さない。
+$previewAdminCase = $this->getRequest()->getQuery('facilityAdmin');
+$previewAdminCase = in_array($previewAdminCase, ['edit', 'add', 'error'], true) ? $previewAdminCase : null;
+?>
 <?= $this->Form->create(null, ['id' => 'preview-facility-info']) ?>
-<?= $this->element('facility_basic_inputs', [
-    'categories' => [
-        'cafe' => 'カフェ',
-        'restaurant' => 'レストラン',
-        'hotel' => '宿泊施設',
-        'leisure' => 'レジャー',
-        'shop' => 'ショップ',
-        'park' => '公園',
-    ],
-    'values' => $previewFacilityValues,
-    'errors' => $previewFacilityErrors,
-]) ?>
+<?php if ($previewAdminCase === null) : ?>
+    <?= $this->element('facility_basic_inputs', [
+        'categories' => $previewCategories,
+        'values' => $previewFacilityValues,
+        'errors' => $previewFacilityErrors,
+    ]) ?>
+<?php else : ?>
+    <p>いまは下の「施設基本情報入力（FAC-002）」の例を出しているので、基本情報はここに出していません。</p>
+<?php endif; ?>
 <?= $this->element('facility_hours_inputs', [
     'values' => $previewFacilityValues,
     'errors' => $previewFacilityErrors,
@@ -770,3 +790,53 @@ $previewPublicLinks = ['公開' => 'public', '休業' => 'closed', '下書き' =
         'variant' => 'inline',
     ]) ?>
 </div>
+
+<h2>施設基本情報入力（FAC-002）</h2>
+<p>
+    運営管理者の施設登録・編集画面（SCR-017）の基本情報です。上の SHOP-008 の例と id が重なるので、
+    下のリンクで選んだときだけ出します。確認用のため、保存のボタンは置いていません。
+</p>
+<?php
+$previewAdminLinks = ['編集' => 'edit', '新規登録' => 'add', 'エラーあり' => 'error'];
+?>
+<ul>
+    <?php foreach ($previewAdminLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'facilityAdmin' => $previewLinkValue,
+            ])) ?>#preview-admin-facility"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?php if ($previewAdminCase !== null) : ?>
+    <?php
+    $previewAdminValues = match ($previewAdminCase) {
+        'add' => [],
+        'error' => [
+            'name' => '',
+            'category' => 'cafe',
+            'description' => '緑を眺める窓辺で、愛犬とゆっくりひと休み。',
+            'status' => FacilityStatuses::PUBLIC,
+        ],
+        default => [
+            'name' => 'こもれびカフェ',
+            'category' => 'cafe',
+            'description' => "緑を眺める窓辺で、愛犬とゆっくりひと休み。\r\n広めの通路と落ち着いた席があります。",
+            'status' => FacilityStatuses::CLOSED,
+        ],
+    };
+    $previewAdminErrors = $previewAdminCase === 'error' ? [
+        'name' => ['_empty' => '施設名を入力してください。（確認用）'],
+        'status' => '公開に必要な項目がそろっていないため、公開にできません。下書きで保存してください。（確認用）',
+    ] : [];
+    ?>
+    <?= $this->Form->create(null, ['id' => 'preview-admin-facility']) ?>
+    <?= $this->element('facility_basic_inputs', [
+        'variant' => 'admin',
+        'categories' => $previewCategories,
+        'publicCode' => $previewAdminCase === 'add' ? null : 'K7M2QX',
+        'values' => $previewAdminValues,
+        'errors' => $previewAdminErrors,
+    ]) ?>
+    <?= $this->Form->end() ?>
+<?php endif; ?>
