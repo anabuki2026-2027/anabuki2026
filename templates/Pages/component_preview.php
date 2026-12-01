@@ -129,6 +129,16 @@
  * ・E チームの JavaScript ができるまでは、プレビューは出ず、「保存する前にここで確認できません」の代わりの表示が出る。
  * ・「この写真を保存する」を押すと、このページに送られるだけで、保存はされない（ブラウザーの必須の確認は見られる）。
  *
+ * 【施設写真アップロード（FAC-011）の確認】
+ * 上と同じ「施設写真選択・アップロード（SHOP-012・FAC-011）」の、「運営管理者の施設登録・編集画面（FAC-011）」の
+ * リンクで切り替えて見る（URL に photoVariant=admin が付く）。ファイルの欄・プレビュー・エラーは SHOP-012 と同じ。
+ * ・説明の文に「施設管理者のダッシュボード」と「施設から届いた写真を載せるときに使います」が出る。
+ * ・権利の確認が「施設（または撮影した人）から、この写真を掲載する許可を得ていることを確認しました（必須）」になり、
+ *   説明に「インターネットで見つけた写真や、ほかのサイトの写真は使えません」が出る。
+ * ・写真なしでは「運営が用意した素材を代表画像にすることもできます」、既定の写真では「施設の写真を保存すると、
+ *   この写真と入れかわります」が足される。
+ * ・エラーありでも、「今の写真」には登録済みの写真がそのまま出る（FAC-011「エラー時：登録済み画像を維持」）。
+ *
  * 【利用者側公開画面確認（SHOP-013）の確認】
  * ページの下の「利用者側公開画面確認」のリンクで、公開・休業・下書き・非公開を切り替えて見る。
  * ・「公開ページを確認」は /facilities/1 へのリンクで、押すと新しいタブで開く（施設詳細の画面はまだないので 404 になる）。
@@ -786,27 +796,38 @@ $previewAdminNote = 'いまは下の「施設登録・編集画面の入力（FA
 <?php endif; ?>
 <?= $this->Form->end() ?>
 
-<h2>施設写真選択・アップロード（SHOP-012）</h2>
+<h2>施設写真選択・アップロード（SHOP-012・FAC-011）</h2>
 <?php
 $previewPhotoCase = $this->getRequest()->getQuery('photo');
+$previewPhotoVariant = $this->getRequest()->getQuery('photoVariant') === 'admin' ? 'admin' : 'shop';
 $previewPhotoLinks = [
-    '写真あり' => ['photo' => 'photo'],
-    '既定の写真' => ['photo' => 'stock'],
-    '写真なし' => ['photo' => 'none'],
-    'エラーあり' => ['photo' => 'error'],
+    '写真あり' => 'photo',
+    '既定の写真' => 'stock',
+    '写真なし' => 'none',
+    'エラーあり' => 'error',
+];
+$previewPhotoVariants = [
+    'shop' => '施設管理画面（SHOP-012）',
+    'admin' => '運営管理者の施設登録・編集画面（FAC-011）',
 ];
 ?>
-<ul>
-    <?php foreach ($previewPhotoLinks as $previewLinkLabel => $previewLinkQuery) : ?>
-        <li>
-            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)) ?>#preview-facility-photo">
-                <?= h($previewLinkLabel) ?>
-            </a>
-        </li>
-    <?php endforeach; ?>
-</ul>
+<p>いま出している画面：<?= h($previewPhotoVariants[$previewPhotoVariant]) ?></p>
+<?php foreach ($previewPhotoVariants as $previewVariantValue => $previewVariantLabel) : ?>
+    <p><?= h($previewVariantLabel) ?></p>
+    <ul>
+        <?php foreach ($previewPhotoLinks as $previewLinkLabel => $previewLinkValue) : ?>
+            <li>
+                <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                    'photo' => $previewLinkValue,
+                    'photoVariant' => $previewVariantValue,
+                ])) ?>#preview-facility-photo"><?= h($previewLinkLabel) ?></a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+<?php endforeach; ?>
 <?= $this->Form->create(null, ['type' => 'file', 'id' => 'preview-facility-photo']) ?>
 <?= $this->element('facility_photo_upload', [
+    'variant' => $previewPhotoVariant,
     'facilityName' => 'こもれびカフェ',
     'currentSrc' => $previewPhotoCase === 'none' ? null : 'cake-logo.png',
     'currentIsStock' => $previewPhotoCase === 'stock',

@@ -1,9 +1,9 @@
 <?php
 /*
  * 【このファイルは？】
- * 施設管理画面の「写真」。今の代表画像と、新しい写真のファイルを選ぶ欄、保存する前のプレビュー、
- * 掲載する権利の確認、入力エラー、保存のボタンを出す。
- * 設計書 SCR-016 の SHOP-012（施設写真選択・アップロード）にあたる。
+ * 施設の「写真」。今の代表画像と、新しい写真のファイルを選ぶ欄、保存する前のプレビュー、
+ * 掲載する権利の確認、入力エラー、保存のボタンを出す。施設管理画面と、運営管理者の施設登録・編集画面で使う。
+ * 設計書 SCR-016 の SHOP-012（施設写真選択・アップロード）と、SCR-017 の FAC-011（施設写真アップロード）にあたる。
  *
  * 【担当】C チーム
  * 【くわしく】docs/FILES.md
@@ -14,6 +14,8 @@
  * @var string $facilityName 施設名（必須）。今の写真の代替テキストに使う
  * @var string|null $currentSrc 今の代表画像の場所（例：/files/facilities/abc123.webp）。ないときは null
  * @var bool|null $currentIsStock true のとき、今の代表画像は運営が用意した既定の写真（FAC-010）。省略すると false
+ * @var string|null $variant 使う画面。shop（施設管理画面。SCR-016）か admin（運営管理者の施設登録・編集画面。SCR-017）。
+ *   省略すると shop。admin では、説明の文と権利の確認の文を、運営が施設の写真を載せるときの内容にする（FAC-011）
  * @var array<string, mixed>|null $values 入っている値（項目名 => 値）。省略すると、Form->create() に渡した Entity の値
  *   （入力エラーで戻ったときは、送られてきた値）を使う。使うのは権利の確認だけ（ファイルの欄は、ブラウザーの決まりで
  *   前の選択を残せない）
@@ -34,10 +36,28 @@
  *        ]) ?>
  *    <?= $this->Form->end() ?>
  *
+ * 使い方（運営管理者の施設登録・編集画面の写真の欄。SCR-017。templates/Admin/Facilities/edit.php の予定）：
+ *
+ *    <?= $this->Form->create($facility, ['type' => 'file']) ?>
+ *        <?= $this->element('facility_photo_upload', [
+ *            'variant' => 'admin',
+ *            'facilityName' => $facility->name,
+ *            'currentSrc' => $facility->image_path,
+ *            'currentIsStock' => $facility->image_is_stock,
+ *        ]) ?>
+ *    <?= $this->Form->end() ?>
+ *    （写真がまだないときの「素材から選ぶ」は、facility_stock_photo_select.php を別のフォームで下に置く）
+ *
+ * ・写真は施設ごとに保存するので、新規登録の画面（add.php）には置かない。施設を一度保存したあとの編集の画面
+ *   （edit.php）で写真を載せる。新規登録の画面には「写真は、施設を保存したあとに登録できます」の案内を出す案。
+ * ・初回公開で載せるのは代表画像 1 枚だけ（FAC-011「初回公開範囲」）。複数の写真と並べ替えは、決まってから作る。
  * ・ファイルを送るので、フォームは必ず ['type' => 'file']（enctype="multipart/form-data"）にする。
  * ・保存のボタンはこの部品の中にある（「写真」は、施設情報のフォームとは別の画面なので）。
  * ・今の写真は、保存されている代表画像（サーバーの値）を出す。保存に失敗したときも、D チームは今の代表画像を
- *   そのまま渡す（SHOP-012「エラー時：登録済み画像を維持」）。
+ *   そのまま渡す（SHOP-012・FAC-011「エラー時：登録済み画像を維持」）。
+ * ・admin のときの権利の確認は、運営が「施設や撮影した人から、掲載の許可を得ている」ことを確かめたしるし
+ *   （FAC-011「権利確認：運営が掲載権限を確認できるようにする」）。だれがいつ確かめたかは、D・B チームが
+ *   保存のときに記録する（SCR-017 No.12「更新者、更新日時…を記録」）。
  *
  * 【送る値】
  * | 項目       | 名前（仮）    | 条件（SHOP-012）                                             |
@@ -66,6 +86,7 @@ if ($facilityNameText === '') {
 }
 $currentSrcText = isset($currentSrc) && is_string($currentSrc) ? trim($currentSrc) : '';
 $currentIsStockValue = isset($currentIsStock) && $currentIsStock === true;
+$isAdmin = isset($variant) && $variant === 'admin';
 $headingLevelValue = isset($headingLevel) && is_int($headingLevel) && $headingLevel >= 2 && $headingLevel <= 6
     ? $headingLevel
     : 3;
@@ -162,7 +183,12 @@ $this->reset('facilityPhotoFallback');
 ?>
 <div class="facility-photo">
     <p class="facility-photo__lead">
-        ここで保存した写真が、施設の詳細画面・検索結果・ダッシュボードの代表画像（1 枚）になります。
+        <?php if ($isAdmin) : ?>
+            ここで保存した写真が、施設の詳細画面・検索結果・施設管理者のダッシュボードの代表画像（1 枚）になります。
+            施設から届いた写真を載せるときに使います。
+        <?php else : ?>
+            ここで保存した写真が、施設の詳細画面・検索結果・ダッシュボードの代表画像（1 枚）になります。
+        <?php endif; ?>
     </p>
 
     <section class="facility-photo__current" aria-labelledby="facility-photo-current-title">
@@ -173,10 +199,18 @@ $this->reset('facilityPhotoFallback');
             'stock' => $currentIsStockValue,
         ]) ?>
         <?php if ($currentSrcText === '') : ?>
-            <p class="facility-photo__current-note">まだ写真が登録されていません。共通の画像が表示されています。</p>
+            <p class="facility-photo__current-note">
+                まだ写真が登録されていません。共通の画像が表示されています。
+                <?php if ($isAdmin) : ?>
+                    施設の写真が届くまでは、運営が用意した素材を代表画像にすることもできます。
+                <?php endif; ?>
+            </p>
         <?php elseif ($currentIsStockValue) : ?>
             <p class="facility-photo__current-note">
                 運営が用意した写真が表示されています（「写真はイメージです」と表示されます）。
+                <?php if ($isAdmin) : ?>
+                    施設の写真を保存すると、この写真と入れかわります。
+                <?php endif; ?>
             </p>
         <?php endif; ?>
     </section>
@@ -229,13 +263,24 @@ $this->reset('facilityPhotoFallback');
                 'aria-describedby' => $rightsNoteId . ' ' . $rightsErrorId,
                 'aria-invalid' => $rightsErrors !== [] ? 'true' : null,
             ]) ?>
-            <label class="facility-photo__rights-label" for="<?= h($rightsId) ?>">
-                この写真を掲載する権利があることを確認しました（必須）
-            </label>
-            <p class="facility-photo__rights-note" id="<?= h($rightsNoteId) ?>">
-                自分で撮影した写真か、撮影した人・権利を持つ人から掲載の許可を得た写真を選んでください。
-                人の顔がはっきり写っているときは、写っている人の同意を得てください。
-            </p>
+            <?php if ($isAdmin) : ?>
+                <label class="facility-photo__rights-label" for="<?= h($rightsId) ?>">
+                    施設（または撮影した人）から、この写真を掲載する許可を得ていることを確認しました（必須）
+                </label>
+                <p class="facility-photo__rights-note" id="<?= h($rightsNoteId) ?>">
+                    施設から届いた写真か、運営が撮影して施設が掲載を認めた写真を選んでください。
+                    インターネットで見つけた写真や、ほかのサイトの写真は使えません。
+                    人の顔がはっきり写っているときは、写っている人の同意を得ているかも確かめてください。
+                </p>
+            <?php else : ?>
+                <label class="facility-photo__rights-label" for="<?= h($rightsId) ?>">
+                    この写真を掲載する権利があることを確認しました（必須）
+                </label>
+                <p class="facility-photo__rights-note" id="<?= h($rightsNoteId) ?>">
+                    自分で撮影した写真か、撮影した人・権利を持つ人から掲載の許可を得た写真を選んでください。
+                    人の顔がはっきり写っているときは、写っている人の同意を得てください。
+                </p>
+            <?php endif; ?>
             <p class="facility-field__error" id="<?= h($rightsErrorId) ?>"><?= implode('<br>', array_map('h', $rightsErrors)) ?></p>
         </div>
 
