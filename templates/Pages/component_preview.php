@@ -44,6 +44,10 @@
  * 入力中は「専門家評価入力」、投稿完了は「投稿完了」に aria-current="step" が付き、その前の工程が「（完了）」になる。
  * 「（完了）」などの文字は読み上げ用なので、E チームの CSS ができると画面からは消える。
  *
+ * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
+ * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
+ * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -437,3 +441,20 @@ $mapPreviews = [
 <?= $this->element('expert_review_flow') ?>
 <h3>投稿完了の表示</h3>
 <?= $this->element('expert_review_flow', ['current' => 'complete']) ?>
+
+<h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
+<h3>すべての情報があるとき</h3>
+<?= $this->element('expert_review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'imageSrc' => 'cake-logo.png',
+    'reviewerName' => '佐藤 あおい',
+    'certification' => '認定2級',
+]) ?>
+<h3>画像・地域・認定がないとき</h3>
+<?= $this->element('expert_review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'reviewerName' => '佐藤 あおい',
+]) ?>
