@@ -58,7 +58,8 @@
 | **Model（モデル）** | データベースとやりとりする係。データを出し入れする。 |
 | **View（ビュー）** | 画面の係。ブラウザに表示される見た目を作る。 |
 | **Controller（コントローラー）** | まとめ役。「どのデータを使って、どの画面を出すか」を決める。 |
-| **URL** | ブラウザの上に表示されるアドレス。例：`http://localhost/anabuki2026/users` |
+| **URL** | ブラウザの上に表示されるアドレス。例：`http://localhost:8765/users` |
+| **Docker（ドッカー）** | アプリを動かすのに必要なもの（PHP・Apache・データベース）を、**コンテナ（箱）** にまとめて動かす道具。全員が同じ箱を使うので、パソコンごとのちがいが出にくい。開発のときだけ使う（公開サーバーでは使わない）。 |
 | **ライブラリ（部品）** | 他の人（世界のどこかにいるエンジニア）が作ってくれた、便利なプログラムのかたまり。 |
 | **ログ** | アプリの「日記」。エラーが起きたときの記録が残る。 |
 | **キャッシュ** | 速く動かすために、一時的にとっておくデータ。 |
@@ -79,7 +80,7 @@ Model・View・Controller の 3 つの関係は、レストランにたとえる
 
 | チーム | 担当 | 主にさわる場所 |
 | --- | --- | --- |
-| **A** | 全体の統括・管理 | `config/`、`composer.json`、`.github/`、`src/Application.php` |
+| **A** | 全体の統括・管理 | `config/`、`composer.json`、`.github/`、`src/Application.php`、`compose.yml`・`Dockerfile`・`docker/`（開発環境） |
 | **B** | Model | `src/Model/` |
 | **C** | View | `templates/`、`src/View/` |
 | **D** | Controller | `src/Controller/` |
@@ -158,7 +159,7 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | --- | --- | --- |
 | `README.md` | アプリの説明書。準備のしかたや、毎日の作業の流れが書いてある。 | A |
 | `index.php` | まちがって一番上の場所が開かれたときに、本当の玄関（`webroot/index.php`）へ案内するファイル。 | 🚫 |
-| `.htaccess` | XAMPP（Apache）への指示書。「来た人を全員 `webroot` フォルダへ案内して」と書いてある。 | 🚫 |
+| `.htaccess` | Apache への指示書。「来た人を全員 `webroot` フォルダへ案内して」と書いてある。Docker では最初から `webroot` を公開しているので、XAMPP で作業するとき（12/9 まで）や、公開サーバー（Xserver）で使う。 | 🚫 |
 | `composer.json` | このアプリが使う部品（ライブラリ）の「買い物リスト」。 | A |
 | `composer.lock` | 実際に使っている部品の「レシート」。バージョンまで正確に記録されているので、全員が同じ部品を使える。手で書きかえない（A がコマンドで更新する）。 | 🚫 |
 | `.editorconfig` | VS Code などのエディタに「字下げはスペース 4 つ」などのルールを教えるファイル。 | 🚫 |
@@ -181,7 +182,15 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | `phpstan.neon` | 「プログラムにミスがないか」を、動かす前にチェックする道具の設定。 | A |
 | `psalm.xml` | `phpstan.neon` と同じ種類の、ミスを探す道具の設定。 | A |
 | `phpunit.xml.dist` | 自動チェック（テスト）の設定。 | G |
-| `scripts/create_branches.sh` | 各チームの main（`teamA/main` 〜 `teamG/main`）を、GitHub にまとめて作るスクリプト。最初に 1 回だけ A チームが使う。 | A |
+| `compose.yml` | 開発環境（アプリ・DB・phpMyAdmin）をまとめて動かすための段取り表。`docker compose up -d` で起動する。アプリは <http://localhost:8765>、phpMyAdmin は <http://localhost:8081>、DB は `127.0.0.1:3307`。 | A |
+| `Dockerfile` | アプリを動かす箱（コンテナ）の作り方。PHP 8.4 + Apache に、CakePHP に必要な部品を足す。 | A |
+| `.dockerignore` | Docker の箱を作るときに、箱へ渡さないファイルのリスト。パスワードが入ったファイルを箱に入れないようにする。 | A |
+| `.env.example` | `.env` の見本。DB の名前・ユーザー・パスワード（自分のパソコンの中だけで使う開発用の値）の項目が書いてある。これをコピーして `.env` を作る。 | A |
+| `.env` | `compose.yml` が使う、自分のパソコン専用の値。`.env.example` をコピーして作る。GitHub には送らない。AI は中身を見ないので、困ったときは A チームに相談する。 | 全員 |
+| `docker/php/php.ini` | 箱の中の PHP の設定（時刻・エラーの表示・速くするための設定など）。 | A |
+| `docker/apache/000-default.conf` | 箱の中の Apache の設定。`webroot/` を公開する場所にして、`.htaccess` を使えるようにする。 | A |
+| `docker-migration-plan.pdf` | 開発環境を XAMPP から Docker に移す計画。日程（12/2 の授業から Docker で作業する）、続けるかやめるかを決める日（11/27）、リスクと対策、決めたことがまとめてある。 | A |
+| `scripts/create_branches.sh` | 各チームの main（`teamB/main` 〜 `teamG/main`）を、GitHub にまとめて作るスクリプト。最初に 1 回だけ A チームが使う。A チームは `main` を直接使うので、`teamA/main` は作らない。 | A |
 
 ---
 
@@ -266,6 +275,12 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | --- | --- | --- |
 | `AppView.php` | **すべての画面の「親」**。全部の画面で使いたい便利な道具（Helper）があれば、ここに書く。 | C |
 | `AjaxView.php` | ページ全体を読み直さずに、一部分だけを入れかえるとき（Ajax）に使う。 | 👀 |
+| `BusinessHours.php` | 施設の営業時間の状態（確認済み・未確認）と、定休日の種類（定休日あり・年中無休）の値・名前・順番を 1 か所にまとめたもの。設計書 SCR-017 の FAC-003（営業時間・定休日入力）で使う。 | C |
+| `BarrierFree.php` | 施設のバリアフリー情報の項目（車いす対応トイレ、エレベーター、補助犬向け案内）と、状態（あり・なし・未確認）、確認情報（最終確認日・確認者の区分）の値・名前・順番を 1 か所にまとめたもの。設計書 SCR-016 の SHOP-009 と、SCR-017 の FAC-005（バリアフリー情報入力）で使う。 | C |
+| `DogConditions.php` | 犬の同伴条件の項目（犬の体格、利用できる場所、犬用の設備）と、状態（対応・条件付き・非対応・未確認、あり・なし・未確認）、リード条件、施設ルール・注意事項の値・名前・順番を 1 か所にまとめたもの。設計書 SCR-017 の FAC-007（犬の体格・利用可能場所・設備入力）と FAC-008（リード条件・施設ルール・注意事項入力）で使う。 | C |
+| `FacilityLocation.php` | 施設の所在地に使う、都道府県（47 個）の値・名前・順番と、緯度・経度の有効な範囲を 1 か所にまとめたもの。設計書 SCR-017 の FAC-004（連絡先・住所・アクセス・位置情報入力）と、SCR-004 の DTL-008（外部地図を開く）で使う。 | C |
+| `StockPhotos.php` | 運営が用意した既定の写真（素材）の一覧。素材の ID・名前・画像のファイル・合うカテゴリを 1 か所にまとめたもの。設計書 SCR-017 の FAC-010（既定写真素材選択）で使う。 | C |
+| `FacilityStatuses.php` | 施設の公開状態（下書き・公開・休業・非公開）の値・名前・順番と、利用者からの見え方の説明を 1 か所にまとめたもの。設計書 SCR-017 の FAC-002（施設基本情報入力）の「公開状態」で使う。 | C |
 | `Helper/` | 画面で使い回せる便利な道具を入れるフォルダ。今は空っぽ。 | C |
 | `Cell/` | 「お知らせ欄」のように、いろいろな画面に置ける小さなパーツを入れるフォルダ。今は空っぽ。 | C |
 
@@ -332,6 +347,11 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | `flash/info.php` | お知らせメッセージの見た目。 | C・E |
 | `flash/warning.php` | 注意メッセージの見た目。 | C・E |
 | `flash/default.php` | 上のどれにもあてはまらないメッセージの見た目。 | C・E |
+| `facility_photo_upload.php` | 施設の「写真」。今の代表画像と、新しい写真のファイルを選ぶ欄、保存する前のプレビュー、掲載する権利の確認、入力エラー、保存のボタンを出す。施設管理画面と、運営管理者の施設登録・編集画面で使う。設計書 SCR-016 の SHOP-012（施設写真選択・アップロード）と、SCR-017 の FAC-011（施設写真アップロード）にあたる。 | C |
+| `facility_stock_photo_select.php` | 運営が用意した写真（素材）から、施設の代表画像を選ぶ欄。素材を画像つきで並べ、選んでいる素材の大きなプレビューと、入力エラー、保存のボタンを出す。施設の写真がまだないときだけ選べる。設計書 SCR-017 の FAC-010（既定写真素材選択）にあたる。 | C |
+| `facility_admin_preview_link.php` | 運営管理者の施設登録・編集画面の「公開ページを確認」「登録内容を確認」のリンク。各入力領域の保存のボタンの横に置く。公開・休業の施設は利用者向けの施設詳細を、下書き・非公開の施設は公開前の確認画面を、新しい画面で開く。設計書 SCR-017 の FAC-012（公開ページ・登録内容確認）にあたる。 | C |
+| `facility_draft_banner.php` | 公開前の確認画面の上部に出す帯。「下書きの確認（公開されていません）」と、保存した内容だけが出ていることを伝える。運営管理者が、下書き・非公開の施設を、利用者向けの施設詳細と同じ見た目で確かめるときに使う。設計書 SCR-017 の FAC-012（公開ページ・登録内容確認）にあたる。 | C |
+| `facility_dog_conditions_inputs.php` | 犬の同伴条件（犬の体格、利用できる場所、犬用の設備、リード条件、施設ルール・注意事項）の入力欄。項目ごとに「対応・条件付き・非対応・未確認」（設備は「あり・なし・未確認」）を選ぶ。項目ごとと、まとまりごとの入力エラーも表示する。設計書 SCR-017 の FAC-007（犬の体格・利用可能場所・設備入力）と FAC-008（リード条件・施設ルール・注意事項入力）にあたる。 | C |
 
 ### その他
 
@@ -353,7 +373,7 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | ファイル | 何をするもの？ | 担当 |
 | --- | --- | --- |
 | `index.php` | **アプリの本当の「玄関」**。どのページを開いても、まずここを通る。 | 🚫 |
-| `.htaccess` | XAMPP（Apache）への指示書。`/users/add` のような URL でも、ちゃんと玄関（`index.php`）に案内する。 | 🚫 |
+| `.htaccess` | Apache への指示書。`/users/add` のような URL でも、ちゃんと玄関（`index.php`）に案内する。Docker・公開サーバーのどちらでも使う。 | 🚫 |
 | `favicon.ico` | ブラウザのタブに出る小さなアイコン。自分たちのアイコンに変えてもよい。 | E |
 
 ### webroot/css フォルダ（見た目）
@@ -399,7 +419,7 @@ JavaScript（画面に動きをつけるプログラム）を入れるフォル�
 ## 9. tests フォルダ（自動チェック）
 
 **ひとことで：「アプリがちゃんと動くか」を、人の代わりに自動でチェックするプログラム。G チームの担当です。**
-`composer test` というコマンドで実行できます。
+PowerShell で `docker compose exec web composer test` を実行すると動きます（Docker の箱の中で動きます）。
 
 | ファイル | 何をするもの？ | 担当 |
 | --- | --- | --- |
@@ -417,25 +437,27 @@ JavaScript（画面に動きをつけるプログラム）を入れるフォル�
 
 ## 10. bin フォルダ（コマンド）
 
-**ひとことで：Git Bash（黒い画面）で CakePHP に命令するためのファイル。**
+**ひとことで：CakePHP に命令するためのファイル。Docker の箱の中で、`docker compose exec web bin/cake ○○` の形で使う。**
 
 | ファイル | 何をするもの？ | 担当 |
 | --- | --- | --- |
-| `cake` | Git Bash で `bin/cake ○○` と打つと、CakePHP に命令できる。 | 🚫 |
-| `cake.bat` | `cake` の Windows のコマンドプロンプト版。 | 🚫 |
+| `cake` | `bin/cake ○○` と打ったときに動く入り口。箱の中（Linux）では、これが動く。 | 🚫 |
+| `cake.bat` | Windows の PowerShell で `bin/cake ○○` と打ったときに動く入り口。XAMPP で作業するとき（12/9 まで）だけ使う。 | 🚫 |
 | `cake.php` | `cake` と `cake.bat` が中で使っているファイル。 | 🚫 |
 | `bash_completion.sh` | コマンドを途中まで打って Tab キーを押すと、残りを自動で入力してくれる機能。 | 🚫 |
 
-よく使う命令の例：
+よく使う命令の例（どれも PowerShell で、`cd C:\xampp\htdocs\anabuki2026` をしてから打つ）：
 
 | 打つコマンド | 何が起きる？ | 使うチーム |
 | --- | --- | --- |
-| `bin/cake bake migration CreateUsers` | 「会員の表を作る」ためのファイルを自動で作る | F |
-| `bin/cake migrations migrate` | データベースの表を最新の状態にする | 全員 |
-| `bin/cake bake model Users` | `UsersTable.php` と `User.php` を自動で作る | B |
-| `bin/cake bake controller Users` | `UsersController.php` を自動で作る | D |
-| `bin/cake bake template Users` | `templates/Users/` の画面を自動で作る | C |
-| `composer test` | 自動チェック（テスト）を実行する | G |
+| `docker compose exec web bin/cake bake migration CreateUsers` | 「会員の表を作る」ためのファイルを自動で作る | F |
+| `docker compose exec web bin/cake migrations migrate` | データベースの表を最新の状態にする | 全員 |
+| `docker compose exec web bin/cake bake model Users` | `UsersTable.php` と `User.php` を自動で作る | B |
+| `docker compose exec web bin/cake bake controller Users` | `UsersController.php` を自動で作る | D |
+| `docker compose exec web bin/cake bake template Users` | `templates/Users/` の画面を自動で作る | C |
+| `docker compose exec web composer test` | 自動チェック（テスト）を実行する | G |
+
+> 箱の中で作られたファイルも、`C:\xampp\htdocs\anabuki2026` の中にそのまま出てきます（VS Code ですぐ開けます）。
 
 > `bin/cake migrations migrate` は、F チームが表を変えたあと、**全員が自分のパソコンで実行**します。
 > 実行しないと、自分のパソコンのデータベースだけ古いままになってしまいます。
@@ -448,7 +470,7 @@ JavaScript（画面に動きをつけるプログラム）を入れるフォル�
 
 | ファイル | 何をするもの？ | 担当 |
 | --- | --- | --- |
-| `workflows/ci.yml` | プルリクエストを出したときに、自動チェック（テスト）とコードの書き方チェックを GitHub が代わりにやってくれる設定。 | A |
+| `workflows/ci.yml` | プルリクエストを出したときに、自動チェック（テスト）とコードの書き方チェック、PHPStan（動かす前にミスを探す道具）を、GitHub が代わりにやってくれる設定。 | A |
 | `workflows/stale.yml` | 長いあいだ放置されている Issue やプルリクエストを、自動で閉じる設定。 | A |
 | `dependabot.yml` | 使っている部品に新しいバージョンが出たら、自動で「更新しませんか？」とプルリクエストを作ってくれる設定。 | A |
 | `ISSUE_TEMPLATE.md` | Issue（「ここがおかしい」「こうしてほしい」の報告）を書くときの見本。 | A |
@@ -464,9 +486,9 @@ JavaScript（画面に動きをつけるプログラム）を入れるフォル�
 
 | フォルダ | 何が入っている？ | 担当 |
 | --- | --- | --- |
-| `vendor/` | `composer install` でダウンロードした部品（CakePHP 本体など）。編集しても、次の `composer install` で元に戻ってしまう。 | 🚫 |
-| `tmp/` | 一時的なファイル（キャッシュなど）。アプリの動きがおかしいときは、`tmp/cache/` の中身を消すと直ることがある。 | 🚫 |
-| `logs/` | アプリの「日記」。エラーが起きたら `error.log` を見ると、原因のヒントが書いてある。 | 👀 |
+| `vendor/` | `composer install` でダウンロードした部品（CakePHP 本体など）。編集しても、次の `composer install` で元に戻ってしまう。**アプリが使うのは Docker の保管庫の中のもの**で、Windows 側の `vendor/` は VS Code の候補表示のためだけにある。 | 🚫 |
+| `tmp/` | 一時的なファイル（キャッシュなど）。Docker では保管庫の中にあるので、Windows 側の `tmp/` は使われない。アプリの動きがおかしいときは、`docker compose exec web bin/cake cache clear_all` でキャッシュを消すと直ることがある。 | 🚫 |
+| `logs/` | アプリの「日記」。Docker では保管庫の中にあるので、`docker compose exec web cat logs/error.log` で見る。エラーの原因のヒントが書いてある。 | 👀 |
 | `.phpunit.cache/` | 自動チェックを速くするための一時ファイル。 | 🚫 |
 
 ---

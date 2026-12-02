@@ -26,6 +26,9 @@ namespace App\View;
 
 use Cake\View\View;
 
+/**
+ * @property \App\View\Helper\UpdateFormHelper $UpdateForm
+ */
 class AppView extends View
 {
     /**
@@ -33,5 +36,7 @@ class AppView extends View
      */
     public function initialize(): void
     {
+        // データ更新のフォームの道具（API-004）。使い方は src/View/Helper/UpdateFormHelper.php を見る。
+        $this->addHelper('UpdateForm');
     }
 }
