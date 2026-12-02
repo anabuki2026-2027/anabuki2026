@@ -241,8 +241,9 @@ A チームのメンバーは、`git switch main` → `git pull` で最新版を
 | `docker compose exec web composer require ○○` | 新しい部品を追加する（`composer.json` と `composer.lock` が変わる） |
 | `docker compose exec web composer cs-check` | コードの書き方がルールどおりかチェックする |
 | `docker compose exec web composer cs-fix` | 書き方のまちがいを自動で直す |
+| `docker compose exec web composer stan` | PHPStan で、プログラムのミスを動かす前に探す |
 | `docker compose exec web composer test` | 自動チェック（テスト）を実行する |
-| `docker compose exec web composer check` | 上の `test` と `cs-check` をまとめて実行する |
+| `docker compose exec web composer check` | 上の `cs-check`・`stan`・`test` をまとめて実行する（GitHub の自動チェックと同じ 3 つ） |
 | `docker compose up -d --build` | `compose.yml`・`Dockerfile` を変えたあとに、箱を作り直す |
 
 > ⚠️ `composer update` は、すべての部品のバージョンを変えてしまいます。
