@@ -37,21 +37,22 @@
 ## 自動チェックを動かしてみる
 
 まずは、もとから入っているチェックを動かしてみましょう。
+PowerShell で、`cd C:\xampp\htdocs\anabuki2026` をしてから実行します（Docker の箱の中で動きます）。
 
-```bash
-composer test
+```powershell
+docker compose exec web composer test
 ```
 
 最後に **`OK`** と緑色で出れば、全部のチェックに合格です。
 **`FAILURES!`** や **`ERRORS!`** と赤色で出たら、どこかがこわれています。
 
-> チェック用のデータベースは自動で用意される（`tmp/tests.sqlite`）ので、準備はいりません。
-> ふだん使っているデータベースのデータが消えることもありません。
+> チェック用のデータベース（SQLite）は、箱の中に自動で用意されるので、準備はいりません。
+> ふだん使っているデータベース（MariaDB）のデータが消えることもありません。
 
 1 つのファイルだけチェックしたいときは、こう書きます。
 
-```bash
-vendor/bin/phpunit tests/TestCase/Controller/UsersControllerTest.php
+```powershell
+docker compose exec web vendor/bin/phpunit tests/TestCase/Controller/UsersControllerTest.php
 ```
 
 ---
@@ -63,10 +64,10 @@ vendor/bin/phpunit tests/TestCase/Controller/UsersControllerTest.php
 B チームが `bin/cake bake model` を使うと、テストのひな形も一緒に作られます。
 ないときは、自分で作ります。
 
-```bash
-bin/cake bake test Controller Users
-bin/cake bake test Table Users
-bin/cake bake fixture Users
+```powershell
+docker compose exec web bin/cake bake test Controller Users
+docker compose exec web bin/cake bake test Table Users
+docker compose exec web bin/cake bake fixture Users
 ```
 
 ### 2. ためしのデータを書く
@@ -130,8 +131,8 @@ public function testAddWithEmptyName(): void
 
 ### 4. 合格するまで確かめる
 
-```bash
-composer test
+```powershell
+docker compose exec web composer test
 ```
 
 ---
