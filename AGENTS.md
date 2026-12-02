@@ -96,7 +96,8 @@ Codex はこのファイルを直接読みます。Claude Code は `.claude/CLAU
 | テスト | `docker compose exec web composer test` |
 | 書き方チェック | `docker compose exec web composer cs-check` |
 | 書き方を自動で直す | `docker compose exec web composer cs-fix` |
-| プルリクエストの前にまとめてチェック | `docker compose exec web composer check`（GitHub の CI と同じ内容） |
+| ミスを動かす前に探す（PHPStan） | `docker compose exec web composer stan` |
+| プルリクエストの前にまとめてチェック | `docker compose exec web composer check`（書き方チェック・PHPStan・テスト。GitHub の CI と同じ 3 つ） |
 | ファイルを自動で作る | `docker compose exec web bin/cake bake model Users` など |
 | データベースを最新にする | `docker compose exec web bin/cake migrations migrate` |
 
