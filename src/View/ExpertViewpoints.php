@@ -36,6 +36,34 @@ final class ExpertViewpoints
     ];
 
     /**
+     * 1 つの観点で選べるいちばん低い点数（EXP-006「各値は整数 1～5」）。
+     */
+    public const MIN_SCORE = 1;
+
+    /**
+     * 1 つの観点で選べるいちばん高い点数（EXP-006「各値は整数 1～5」）。
+     */
+    public const MAX_SCORE = 5;
+
+    /**
+     * 観点ごとの、1～5 点の判断の基準（観点の値 => [点数 => 基準の文]）。
+     *
+     * EXP-006「入力支援」で、入力の画面（templates/element/expert_viewpoint_inputs.php）に出す。
+     * 基準は JDLI の監修で決まる（SCR-015 No.5）ので、今は空。空の観点には、基準の表示を出さない。
+     * 決まったら、次の形で書き足す。
+     *
+     *     'safety' => [
+     *         1 => '（1 点の基準）',
+     *         2 => '（2 点の基準）',
+     *         ...
+     *         5 => '（5 点の基準）',
+     *     ],
+     *
+     * @var array<string, array<int, string>>
+     */
+    public const CRITERIA = [];
+
+    /**
      * 点数を表示の形にする。
      *
      * - 整数（1 人の評価の各観点。EXP-006 で 1〜5 の整数）：そのまま（例：4）

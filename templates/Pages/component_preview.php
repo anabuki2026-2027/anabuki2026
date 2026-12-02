@@ -39,6 +39,50 @@
  * （「口コミセクション（RLS-001）」の中）の位置まで移動する。
  * 「評価種別タブ切替」のタブを押したときも、読み込み直したあとに同じ見出しの位置へ移動する。
  *
+ * 【専門家評価の投稿フロー表示（EXP-003）の確認】
+ * ページの下の「専門家評価の投稿フロー表示」で、入力中と投稿完了の 2 つを見る。
+ * 入力中は「専門家評価入力」、投稿完了は「投稿完了」に aria-current="step" が付き、その前の工程が「（完了）」になる。
+ * 「（完了）」などの文字は読み上げ用なので、E チームの CSS ができると画面からは消える。
+ *
+ * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
+ * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
+ * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
+ *
+ * 【専門家評価の 5 観点評価入力（EXP-006）の確認】
+ * ページの下の「専門家評価の 5 観点評価入力」で、次のことを見る（送信先はないので、送らずに見る）。
+ * ・安全性は 4、設備は 2 が選ばれていて、ほかは未選択になっている。
+ * ・快適性と対応の下にエラーが出て、そのラジオボタンに aria-invalid="true" が付いている。
+ * ・Tab で観点のまとまりへ移動し、矢印キーで点数を選べる。
+ * 同じページに 2 つ置くと id とラジオボタンのまとまりが重なるので、例は 1 つだけにしている。
+ *
+ * 【専門家評価の専門家コメント入力（EXP-007）の確認】
+ * ページの下の「専門家評価の専門家コメント入力」で、次のことを見る（送信先はないので、送らずに見る）。
+ * ・書く内容の案内と注意事項が、入力欄の上に出ている。
+ * ・前の入力（2 行）が入っていて、文字数が「34 / 1000 文字」になっている（改行を 1 文字として数える）。
+ * ・入力欄の下にエラーが出て、入力欄に aria-invalid="true" が付いている。
+ * ・文字を入力しても、E チームの JavaScript ができるまでは、文字数は変わらない。
+ * id が重なるので、例は 1 つだけにしている。
+ *
+ * 【専門家評価の投稿キャンセル（EXP-008）の確認】
+ * ・ページの下の「専門家評価の投稿キャンセル」の「キャンセル」は、施設詳細（/facilities/1）へのリンクになっている。
+ *   施設詳細の画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ * ・入力があるときの確認は、E チームの JavaScript ができるまで出ない。確認用モーダルの見た目は、
+ *   F12 で開発者ツールの Console を開き「document.getElementById('expert-review-discard').showModal()」で見る。
+ *   「入力に戻る」で閉じ、「破棄して戻る」で /facilities/1 へ移動する。
+ *
+ * 【専門家評価の投稿完了表示（EXP-011）の確認】
+ * ページの下の「専門家評価の投稿完了表示」のリンクで、公開中・確認待ち・結果が分からない、と、投稿・更新を切り替えて見る。
+ * ・公開中・確認待ちでは「公開状態」が出る。確認待ちでは「施設の詳細画面にはまだ出ない」ことが書かれている。
+ * ・結果が分からないときは、公開状態の代わりに、確認の方法の案内が出る（「もう一度投稿してください」は出ない）。
+ * ・本番では完了の見出しへフォーカスが移るが、このページでは移さない（autofocus を false にしている）。
+ *
+ * 【専門家評価の投稿完了後の遷移（EXP-012）の確認】
+ * 上の「専門家評価の投稿完了表示」の中の 2 つのリンクを、公開状態を切り替えて見る。
+ * ・公開中：「施設の詳細で専門家評価を見る」（/facilities/1?tab=expert#reviews）が先、マイページが後。
+ * ・確認待ち：「マイページで受付状態を確認する」が先。施設詳細のリンクは「施設の詳細画面に戻る」で、#reviews が付かない。
+ * ・結果が分からない：マイページで確認するリンクが先、施設の詳細画面で確認するリンクが後。
+ * 施設詳細とマイページの画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -425,4 +469,87 @@ $mapPreviews = [
 <?= $this->element('review_tabs', [
     'counts' => ['expert' => 0, 'general' => 4],
     'panels' => ['expert' => null, 'general' => null],
+]) ?>
+
+<h2>専門家評価の投稿フロー表示（EXP-003）</h2>
+<h3>専門家評価の入力中</h3>
+<?= $this->element('expert_review_flow') ?>
+<h3>投稿完了の表示</h3>
+<?= $this->element('expert_review_flow', ['current' => 'complete']) ?>
+
+<h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
+<h3>すべての情報があるとき</h3>
+<?= $this->element('expert_review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'imageSrc' => 'cake-logo.png',
+    'reviewerName' => '佐藤 あおい',
+    'certification' => '認定2級',
+]) ?>
+<h3>画像・地域・認定がないとき</h3>
+<?= $this->element('expert_review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'reviewerName' => '佐藤 あおい',
+]) ?>
+
+<h2>専門家評価の 5 観点評価入力（EXP-006）</h2>
+<p>確認用のため、送信のボタンは置いていません。前の入力とエラーは、values と errors で渡しています。</p>
+<?= $this->Form->create(null, ['id' => 'preview-expert-viewpoints']) ?>
+<?= $this->element('expert_viewpoint_inputs', [
+    'values' => ['safety' => 4, 'facilities' => '2', 'service' => 9],
+    'errors' => [
+        'comfort' => ['_required' => '快適性を 1～5 から選んでください。（確認用）'],
+        'service' => '対応は 1～5 から選んでください。（確認用）',
+    ],
+    'headingLevel' => 3,
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>専門家評価の専門家コメント入力（EXP-007）</h2>
+<p>確認用のため、送信のボタンは置いていません。前の入力とエラーは、value と errors で渡しています。</p>
+<?= $this->Form->create(null, ['id' => 'preview-expert-comment']) ?>
+<?= $this->element('expert_comment_input', [
+    'value' => "入口から席までの通路に段差がありません。\r\n床がすべりやすいので注意。",
+    'errors' => ['custom' => '確認できない断定が含まれていないか、見直してください。（確認用）'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>専門家評価の投稿キャンセル（EXP-008）</h2>
+<p>入力があるかを調べるフォームには、上の「5 観点評価入力」のフォームを指定しています。</p>
+<?= $this->element('expert_review_cancel', ['facilityId' => 1, 'formId' => 'preview-expert-viewpoints']) ?>
+
+<h2>専門家評価の投稿完了表示（EXP-011）</h2>
+<?php
+$previewCompleteStatus = $this->getRequest()->getQuery('expertComplete');
+if (!in_array($previewCompleteStatus, ['published', 'pending', 'unknown'], true)) {
+    $previewCompleteStatus = 'published';
+}
+$previewCompleteUpdate = $this->getRequest()->getQuery('expertUpdate') === '1';
+$previewCompleteLinks = [
+    '公開中' => ['expertComplete' => 'published'],
+    '確認待ち' => ['expertComplete' => 'pending'],
+    '結果が分からない' => ['expertComplete' => 'unknown'],
+    '公開中（更新）' => ['expertComplete' => 'published', 'expertUpdate' => '1'],
+];
+?>
+<ul>
+    <?php foreach ($previewCompleteLinks as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)) ?>">
+                <?= h($previewLinkLabel) ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('expert_review_complete', [
+    'facilityName' => 'こもれびカフェ',
+    'status' => $previewCompleteStatus,
+    'isUpdate' => $previewCompleteUpdate,
+    'actions' => $this->element('expert_review_next_links', [
+        'facilityId' => 1,
+        'status' => $previewCompleteStatus,
+    ]),
+    'autofocus' => false,
 ]) ?>
