@@ -129,12 +129,87 @@
  * ・E チームの JavaScript ができるまでは、プレビューは出ず、「保存する前にここで確認できません」の代わりの表示が出る。
  * ・「この写真を保存する」を押すと、このページに送られるだけで、保存はされない（ブラウザーの必須の確認は見られる）。
  *
+ * 【施設写真アップロード（FAC-011）の確認】
+ * 上と同じ「施設写真選択・アップロード（SHOP-012・FAC-011）」の、「運営管理者の施設登録・編集画面（FAC-011）」の
+ * リンクで切り替えて見る（URL に photoVariant=admin が付く）。ファイルの欄・プレビュー・エラーは SHOP-012 と同じ。
+ * ・説明の文に「施設管理者のダッシュボード」と「施設から届いた写真を載せるときに使います」が出る。
+ * ・権利の確認が「施設（または撮影した人）から、この写真を掲載する許可を得ていることを確認しました（必須）」になり、
+ *   説明に「インターネットで見つけた写真や、ほかのサイトの写真は使えません」が出る。
+ * ・写真なしでは「運営が用意した素材を代表画像にすることもできます」、既定の写真では「施設の写真を保存すると、
+ *   この写真と入れかわります」が足される。
+ * ・エラーありでも、「今の写真」には登録済みの写真がそのまま出る（FAC-011「エラー時：登録済み画像を維持」）。
+ *
  * 【利用者側公開画面確認（SHOP-013）の確認】
  * ページの下の「利用者側公開画面確認」のリンクで、公開・休業・下書き・非公開を切り替えて見る。
  * ・「公開ページを確認」は /facilities/1 へのリンクで、押すと新しいタブで開く（施設詳細の画面はまだないので 404 になる）。
  * ・画面上部（header）だけ、休業では「休業中です。…」、下書き・非公開では「公開されていません。…」の案内が出る。
  *   公開のときと、ダッシュボード・各編集画面（inline）では、案内は出ない。
  * ・「（新しい画面で開きます）」は読み上げ用。E チームの CSS ができると、画面からは消える。
+ *
+ * 【施設登録・編集画面の入力（FAC-002～FAC-005）の確認】
+ * ページの下の「施設登録・編集画面の入力（FAC-002～FAC-005）」のリンクで、編集・編集（年中無休）・新規登録・
+ * エラーありを切り替えて見る。
+ * ・編集：施設 ID に「K7M2QX」と「変更できません」の案内が出る（入力欄ではなく、文字だけ）。
+ *   施設名・カテゴリ・紹介文に前の入力が入っていて、公開状態は「休業」が選ばれている。
+ *   営業時間は「確認済み」、10:00～18:00、定休日は「定休日あり」で水曜日が選ばれている。
+ *   所在地は東京都・渋谷区・道玄坂…、緯度 35.658034・経度 139.701636 で、「地図で確認」のリンクが出る
+ *   （押すと Google マップが新しい画面で開き、渋谷駅の近くにピンが立つ）。電話番号・予算・アクセスも入っている。
+ *   バリアフリーは「あり」「なし」「未確認」、確認情報は 2026-06-10・運営で、1 年以内なので注意は出ない。
+ *   最終確認日のカレンダーでは、今日より後の日付を選べない。
+ * ・編集（年中無休）：営業時間は「確認済み」、08:00～22:00、定休日は「年中無休」で、曜日はどれも選ばれていない。
+ *   都道府県は、数（20）で渡しても「長野県」が選ばれ、緯度・経度は 36.348・138.597 になっている。
+ *   バリアフリーの確認情報は 2025-10-01・施設で、「最終確認から 1 年以上たっています。…」の注意が出る。
+ * ・新規登録：施設 ID は「登録すると、自動で発行されます。…」になり、ほかは空で、公開状態は「下書き」、
+ *   営業時間は「未確認」が選ばれ、定休日の「定休日あり」「年中無休」はどちらも選ばれていない。
+ *   都道府県は「選んでください」で、「地図で確認」の代わりに「緯度・経度を正しく入れて保存すると…」の案内が出る。
+ *   バリアフリーは 3 つとも「未確認」、確認情報は空（確認者は「選んでください」）。
+ * ・エラーあり：施設名・公開状態・閉店時刻・定休日の種類・都道府県・市区町村・経度・車いす対応トイレ・
+ *   最終確認日・確認者の下にエラーが出て、aria-invalid="true" が付く。
+ *   選んだ値（公開、確認済み、年中無休と月曜日）は、そのまま残っている。
+ *   都道府県は正しくない値（99）を渡しているので「選んでください」になり、経度が範囲の外なので「地図で確認」は出ない。
+ *   正しくない値（トイレの maybe、ない日付 2026-02-30、確認者の admin）は、未確認・空・「選んでください」になる。
+ * ・公開状態の選択肢は、下書き・公開・休業・非公開の 4 つ（削除はない）。下に、それぞれの見え方の説明が出る。
+ * ・営業時間の「確認済み」「未確認」の下にも、利用者からの見え方の説明が出る。
+ * ・この例を出している間は、上の SHOP-008・SHOP-009 の入力欄は出ない（id が重なるため）。
+ *
+ * 【犬の同伴条件入力（FAC-007・FAC-008）の確認】
+ * ページのいちばん下の「犬の同伴条件入力（FAC-007・FAC-008）」のリンクで、入力あり・新規登録・エラーありを切り替えて見る。
+ * ・犬の体格（小型犬・中型犬・大型犬）と利用できる場所（店内・テラス席・個室）は「対応・条件付き・非対応・未確認」、
+ *   犬用の設備（ドッグラン・水飲み場・足洗い場・ドッグメニュー）は「あり・なし・未確認」、
+ *   リードは「常に着用・店内は着用・不要・未確認」から選べる。
+ * ・入力あり（何も付けないとき）：小型犬・中型犬は対応、大型犬は条件付き、店内・テラス席は対応、個室は非対応、
+ *   ドッグランはなし、水飲み場・ドッグメニューはあり。足洗い場は正しくない値を渡しているので「未確認」。
+ *   リードは「店内は着用」。施設ルールは 2 行で、文字数は「36 / 300 文字」（改行を 1 文字として数える）。
+ *   注意事項の <b> は太字にならず、そのまま文字で出る。
+ * ・新規登録：すべて「未確認」が選ばれている（「非対応」「なし」「不要」にはならない）。施設ルール・注意事項は空で「0 / 300 文字」。
+ * ・エラーありでは、「犬の体格」の説明の下にまとまり全体のエラー、店内・ドッグラン・リード・施設ルール・注意事項の下に
+ *   項目のエラーが出て、aria-invalid="true" が付く。ドッグランは、設備にない値（条件付き）を渡しているので「未確認」、
+ *   リードも選択肢にない値なので「未確認」。施設ルール・注意事項は、送った文がそのまま残っている
+ *   （注意事項は 306 文字で、画面の上限より長いが、送られた値として残す。文字数は「306 / 300 文字」）。
+ *
+ * 【既定写真素材選択（FAC-010）の確認】
+ * ページのいちばん下の「既定写真素材選択（FAC-010）」のリンクで、5 つの場合を切り替えて見る。
+ * ・素材（カフェ・レストラン・宿泊施設・公園・犬と人）が、ラジオボタンで 1 つだけ選べる。
+ *   素材の画像は、E チームが webroot/img/stock/ に用意するまで出ない（名前だけが出る）。
+ * ・まだ選んでいない：どれも選ばれておらず、大きなプレビューは隠れている（hidden）。施設のカテゴリはカフェなので、
+ *   カフェが先頭で「おすすめ」が付く。
+ * ・選んである（カフェ）：カフェが選ばれ、大きなプレビューに「選んでいる素材：カフェ」が出る。
+ * ・カテゴリが公園：公園が先頭で「おすすめ」が付く。
+ * ・施設の写真がある：素材は出ず、「施設の写真が登録されているので、素材は選べません。…」だけが出る。保存のボタンもない。
+ * ・エラーあり：ファイルの場所（../../config/app_local.php）を渡しても、どれも選ばれない。素材の下にエラーが出て、
+ *   ラジオボタンに aria-invalid="true" が付く。
+ * ・何も選ばずに「この素材を保存する」を押すと、ブラウザーが「選んでください」と止める（required）。
+ *
+ * 【公開ページ・登録内容確認（FAC-012）の確認】
+ * ページのいちばん下の「公開ページ・登録内容確認（FAC-012）」で、公開状態ごとのリンクを並べて見る。
+ * ・新規登録：リンクはなく、「施設を保存すると、ここから登録内容を確認できます。…」だけが出る。
+ * ・下書き・非公開：「登録内容を確認」で、リンク先は /admin/facilities/preview/1（D チームが作る確認用の入口の案）。
+ *   説明に「下書き（非公開）のため、利用者には表示されていません。…」が出る。
+ * ・公開・休業：「公開ページを確認」で、リンク先は /facilities/1。休業では「休業中として表示されます。…」が出る。
+ * ・どのリンクも新しい画面で開く（target="_blank" rel="noopener"）。まだ画面がないので 404 になる。
+ * ・「未保存の変更は確認画面に反映されません。…」は hidden で隠れている（E チームの JavaScript で、入力を変えたら出る）。
+ * ・「確認画面の上部の帯」の下書き・非公開のリンクで、帯の文を切り替えて見る。下書きでは「下書きの確認（公開されていません）」と
+ *   「最後に保存した日時：2026年12月1日 14:30」、非公開では「非公開の施設の確認（公開されていません）」が出る（日時はない）。
  *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
@@ -151,10 +226,15 @@
  *   警告・エラーは、"success" を "warning"・"error" に、"status" を "alert" にかえる。
  */
 
+use App\View\BarrierFree;
+use App\View\BusinessHours;
+use App\View\DogConditions;
+use App\View\FacilityStatuses;
 use App\View\NoticeMessages;
 use App\View\ReviewCategories;
 use App\View\ReviewTabs;
 use App\View\ShopSections;
+use App\View\StockPhotos;
 
 // 確認用の Flash。ふつうは Controller（D チーム）が書くが、ここでは確認のために画面のファイルから入れている。
 // レイアウト（templates/layout/default.php）は、このファイルのあとに作られるので、ここで入れた Flash がそのまま出る。
@@ -686,52 +766,79 @@ $previewFacilityErrors = $previewFacilityValues === [] ? [] : [
     'barrier_free_elevator' => 'エレベーターは「あり」「なし」「未確認」から選んでください。（確認用）',
 ];
 ?>
+<?php
+$previewCategories = [
+    'cafe' => 'カフェ',
+    'restaurant' => 'レストラン',
+    'hotel' => '宿泊施設',
+    'leisure' => 'レジャー',
+    'shop' => 'ショップ',
+    'park' => '公園',
+];
+// 施設登録・編集画面（FAC-002～FAC-005）の例を出しているときは、id が重なるので、ここでは入力欄を出さない。
+$previewAdminCase = $this->getRequest()->getQuery('facilityAdmin');
+$previewAdminCase = in_array($previewAdminCase, ['edit', 'everyday', 'add', 'error'], true) ? $previewAdminCase : null;
+$previewAdminNote = 'いまは下の「施設登録・編集画面の入力（FAC-002～FAC-005）」の例を出しているので、'
+    . 'ここには出していません。';
+?>
 <?= $this->Form->create(null, ['id' => 'preview-facility-info']) ?>
-<?= $this->element('facility_basic_inputs', [
-    'categories' => [
-        'cafe' => 'カフェ',
-        'restaurant' => 'レストラン',
-        'hotel' => '宿泊施設',
-        'leisure' => 'レジャー',
-        'shop' => 'ショップ',
-        'park' => '公園',
-    ],
-    'values' => $previewFacilityValues,
-    'errors' => $previewFacilityErrors,
-]) ?>
-<?= $this->element('facility_hours_inputs', [
-    'values' => $previewFacilityValues,
-    'errors' => $previewFacilityErrors,
-]) ?>
+<?php if ($previewAdminCase === null) : ?>
+    <?= $this->element('facility_basic_inputs', [
+        'categories' => $previewCategories,
+        'values' => $previewFacilityValues,
+        'errors' => $previewFacilityErrors,
+    ]) ?>
+    <?= $this->element('facility_hours_inputs', [
+        'values' => $previewFacilityValues,
+        'errors' => $previewFacilityErrors,
+    ]) ?>
+<?php else : ?>
+    <p><?= h($previewAdminNote) ?></p>
+<?php endif; ?>
 <h2>連絡先・アクセス・バリアフリー入力（SHOP-009）</h2>
 <p>上の SHOP-008 と同じフォームの中に続けて置いています（本番の施設管理画面と同じ並び）。</p>
-<?= $this->element('facility_contact_inputs', [
-    'values' => $previewFacilityValues,
-    'errors' => $previewFacilityErrors,
-]) ?>
+<?php if ($previewAdminCase === null) : ?>
+    <?= $this->element('facility_contact_inputs', [
+        'values' => $previewFacilityValues,
+        'errors' => $previewFacilityErrors,
+    ]) ?>
+<?php else : ?>
+    <p><?= h($previewAdminNote) ?></p>
+<?php endif; ?>
 <?= $this->Form->end() ?>
 
-<h2>施設写真選択・アップロード（SHOP-012）</h2>
+<h2>施設写真選択・アップロード（SHOP-012・FAC-011）</h2>
 <?php
 $previewPhotoCase = $this->getRequest()->getQuery('photo');
+$previewPhotoVariant = $this->getRequest()->getQuery('photoVariant') === 'admin' ? 'admin' : 'shop';
 $previewPhotoLinks = [
-    '写真あり' => ['photo' => 'photo'],
-    '既定の写真' => ['photo' => 'stock'],
-    '写真なし' => ['photo' => 'none'],
-    'エラーあり' => ['photo' => 'error'],
+    '写真あり' => 'photo',
+    '既定の写真' => 'stock',
+    '写真なし' => 'none',
+    'エラーあり' => 'error',
+];
+$previewPhotoVariants = [
+    'shop' => '施設管理画面（SHOP-012）',
+    'admin' => '運営管理者の施設登録・編集画面（FAC-011）',
 ];
 ?>
-<ul>
-    <?php foreach ($previewPhotoLinks as $previewLinkLabel => $previewLinkQuery) : ?>
-        <li>
-            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)) ?>#preview-facility-photo">
-                <?= h($previewLinkLabel) ?>
-            </a>
-        </li>
-    <?php endforeach; ?>
-</ul>
+<p>いま出している画面：<?= h($previewPhotoVariants[$previewPhotoVariant]) ?></p>
+<?php foreach ($previewPhotoVariants as $previewVariantValue => $previewVariantLabel) : ?>
+    <p><?= h($previewVariantLabel) ?></p>
+    <ul>
+        <?php foreach ($previewPhotoLinks as $previewLinkLabel => $previewLinkValue) : ?>
+            <li>
+                <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                    'photo' => $previewLinkValue,
+                    'photoVariant' => $previewVariantValue,
+                ])) ?>#preview-facility-photo"><?= h($previewLinkLabel) ?></a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+<?php endforeach; ?>
 <?= $this->Form->create(null, ['type' => 'file', 'id' => 'preview-facility-photo']) ?>
 <?= $this->element('facility_photo_upload', [
+    'variant' => $previewPhotoVariant,
     'facilityName' => 'こもれびカフェ',
     'currentSrc' => $previewPhotoCase === 'none' ? null : 'cake-logo.png',
     'currentIsStock' => $previewPhotoCase === 'stock',
@@ -770,3 +877,278 @@ $previewPublicLinks = ['公開' => 'public', '休業' => 'closed', '下書き' =
         'variant' => 'inline',
     ]) ?>
 </div>
+
+<h2>施設登録・編集画面の入力（FAC-002～FAC-005）</h2>
+<p>
+    運営管理者の施設登録・編集画面（SCR-017）の基本情報・営業時間・所在地と連絡先です。
+    上の SHOP-008・SHOP-009 の例と id が重なるので、下のリンクで選んだときだけ出します。
+    確認用のため、保存のボタンは置いていません。
+</p>
+<?php
+$previewAdminLinks = ['編集' => 'edit', '編集（年中無休）' => 'everyday', '新規登録' => 'add', 'エラーあり' => 'error'];
+?>
+<ul>
+    <?php foreach ($previewAdminLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'facilityAdmin' => $previewLinkValue,
+            ])) ?>#preview-admin-facility"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?php if ($previewAdminCase !== null) : ?>
+    <?php
+    $previewAdminValues = match ($previewAdminCase) {
+        'add' => [],
+        'error' => [
+            'name' => '',
+            'category' => 'cafe',
+            'description' => '緑を眺める窓辺で、愛犬とゆっくりひと休み。',
+            'status' => FacilityStatuses::PUBLIC,
+            BusinessHours::STATUS_FIELD => BusinessHours::CONFIRMED,
+            'open_time' => '10:00',
+            'close_time' => '',
+            BusinessHours::CLOSED_TYPE_FIELD => BusinessHours::NONE,
+            'closed_days' => ['mon'],
+            'prefecture' => '99',
+            'city' => '',
+            'address_line' => '道玄坂1-2-3',
+            'latitude' => '35.658034',
+            'longitude' => '200',
+            'phone' => '03-0000-1001',
+            BarrierFree::fieldName('toilet') => 'maybe',
+            BarrierFree::CHECKED_ON_FIELD => '2026-02-30',
+            BarrierFree::CHECKED_BY_FIELD => 'admin',
+        ],
+        'everyday' => [
+            'name' => '森のよりみちロッジ',
+            'category' => 'hotel',
+            'description' => '森に囲まれた、愛犬と泊まれるロッジです。',
+            'status' => FacilityStatuses::PUBLIC,
+            BusinessHours::STATUS_FIELD => BusinessHours::CONFIRMED,
+            'open_time' => '08:00',
+            'close_time' => '22:00',
+            BusinessHours::CLOSED_TYPE_FIELD => BusinessHours::NONE,
+            'closed_days' => [],
+            'prefecture' => 20,
+            'city' => '北佐久郡軽井沢町',
+            'address_line' => '軽井沢1000',
+            'latitude' => 36.348,
+            'longitude' => 138.597,
+            BarrierFree::fieldName('toilet') => BarrierFree::YES,
+            BarrierFree::fieldName('elevator') => BarrierFree::NO,
+            BarrierFree::fieldName('assistance_dog') => BarrierFree::YES,
+            // 1 年以上前の確認日（古い情報の注意が出る）。日付のオブジェクトでも受け取れることも見る
+            BarrierFree::CHECKED_ON_FIELD => new DateTimeImmutable('2025-10-01'),
+            BarrierFree::CHECKED_BY_FIELD => BarrierFree::CHECKED_BY_FACILITY,
+        ],
+        default => [
+            'name' => 'こもれびカフェ',
+            'category' => 'cafe',
+            'description' => "緑を眺める窓辺で、愛犬とゆっくりひと休み。\r\n広めの通路と落ち着いた席があります。",
+            'status' => FacilityStatuses::CLOSED,
+            BusinessHours::STATUS_FIELD => BusinessHours::CONFIRMED,
+            'open_time' => '10:00',
+            'close_time' => '18:00',
+            BusinessHours::CLOSED_TYPE_FIELD => BusinessHours::WEEKLY,
+            'closed_days' => ['wed'],
+            'prefecture' => '13',
+            'city' => '渋谷区',
+            'address_line' => '道玄坂1-2-3 こもれびビル1階',
+            'latitude' => '35.658034',
+            'longitude' => '139.701636',
+            'phone' => '03-0000-1001',
+            'budget' => '1,000～1,500円',
+            'access' => '渋谷駅から徒歩8分',
+            BarrierFree::fieldName('toilet') => BarrierFree::YES,
+            BarrierFree::fieldName('elevator') => BarrierFree::NO,
+            BarrierFree::fieldName('assistance_dog') => BarrierFree::UNKNOWN,
+            BarrierFree::CHECKED_ON_FIELD => '2026-06-10',
+            BarrierFree::CHECKED_BY_FIELD => BarrierFree::CHECKED_BY_OPERATOR,
+        ],
+    };
+    $previewAdminErrors = $previewAdminCase === 'error' ? [
+        'name' => ['_empty' => '施設名を入力してください。（確認用）'],
+        'status' => '公開に必要な項目がそろっていないため、公開にできません。下書きで保存してください。（確認用）',
+        'close_time' => '「確認済み」のときは、閉店時刻を入力してください。（確認用）',
+        BusinessHours::CLOSED_TYPE_FIELD => '「年中無休」のときは、定休日の曜日を選ばないでください。（確認用）',
+        'prefecture' => '都道府県を選んでください。（確認用）',
+        'city' => '市区町村を入力してください。（確認用）',
+        'longitude' => '経度は 122～154 の数で入力してください。（確認用）',
+        BarrierFree::fieldName('toilet') => '車いす対応トイレは「あり」「なし」「未確認」から選んでください。（確認用）',
+        BarrierFree::CHECKED_ON_FIELD => '最終確認日は、今日までの正しい日付で入力してください。（確認用）',
+        BarrierFree::CHECKED_BY_FIELD => '確認者は「施設」か「運営」から選んでください。（確認用）',
+    ] : [];
+    ?>
+    <?= $this->Form->create(null, ['id' => 'preview-admin-facility']) ?>
+    <?= $this->element('facility_basic_inputs', [
+        'variant' => 'admin',
+        'categories' => $previewCategories,
+        'publicCode' => $previewAdminCase === 'add' ? null : 'K7M2QX',
+        'values' => $previewAdminValues,
+        'errors' => $previewAdminErrors,
+    ]) ?>
+    <?= $this->element('facility_hours_inputs', [
+        'variant' => 'admin',
+        'values' => $previewAdminValues,
+        'errors' => $previewAdminErrors,
+    ]) ?>
+    <?= $this->element('facility_contact_inputs', [
+        'variant' => 'admin',
+        'values' => $previewAdminValues,
+        'errors' => $previewAdminErrors,
+    ]) ?>
+    <?= $this->Form->end() ?>
+<?php endif; ?>
+
+<h2>犬の同伴条件入力（FAC-007・FAC-008）</h2>
+<p>
+    運営管理者の施設登録・編集画面（SCR-017）の犬の同伴条件です。基本情報とは別の「保存する」で保存する（FAC-009）ので、
+    別のフォームにしています。確認用のため、保存のボタンは置いていません。
+</p>
+<?php
+$previewDogCase = $this->getRequest()->getQuery('dog');
+$previewDogLinks = ['入力あり' => 'filled', '新規登録' => 'empty', 'エラーあり' => 'error'];
+$previewDogValues = match ($previewDogCase) {
+    'empty' => [],
+    'error' => [
+        DogConditions::sizeField('small') => DogConditions::NO,
+        DogConditions::sizeField('medium') => DogConditions::NO,
+        DogConditions::sizeField('large') => DogConditions::NO,
+        DogConditions::placeField('indoor') => DogConditions::YES,
+        // 設備に「条件付き」はないので、未確認になる
+        DogConditions::amenityField('dog_run') => DogConditions::CONDITIONAL,
+        // 選択肢にない値は、未確認になる
+        DogConditions::LEASH_FIELD => 'sometimes',
+        DogConditions::RULES_FIELD => '詳しくは https://example.com を見てください。',
+        DogConditions::CAUTIONS_FIELD => str_repeat('長い注意事項です。', 34),
+    ],
+    default => [
+        DogConditions::sizeField('small') => DogConditions::YES,
+        DogConditions::sizeField('medium') => DogConditions::YES,
+        DogConditions::sizeField('large') => DogConditions::CONDITIONAL,
+        DogConditions::placeField('indoor') => DogConditions::YES,
+        DogConditions::placeField('terrace') => DogConditions::YES,
+        DogConditions::placeField('private_room') => DogConditions::NO,
+        DogConditions::amenityField('dog_run') => DogConditions::NO,
+        DogConditions::amenityField('water_bowl') => DogConditions::YES,
+        DogConditions::amenityField('dog_menu') => DogConditions::YES,
+        // 正しくない値（maybe）は未確認になる
+        DogConditions::amenityField('foot_wash') => 'maybe',
+        DogConditions::LEASH_FIELD => 'indoor',
+        DogConditions::RULES_FIELD => "椅子やソファに乗せないでください。\r\n混雑時はリードを短く持ってください。",
+        DogConditions::CAUTIONS_FIELD => '犬用の敷物をお持ちください。<b>排泄物</b>は飼い主が処理してください。',
+    ],
+};
+$previewDogErrors = $previewDogCase === 'error' ? [
+    'dog_sizes' => 'すべての体格が「非対応」のときは、場所を「対応」にできません。（確認用）',
+    DogConditions::placeField('indoor') => '体格がすべて「非対応」なので、選び直してください。（確認用）',
+    DogConditions::amenityField('dog_run') => 'ドッグランは「あり」「なし」「未確認」から選んでください。（確認用）',
+    DogConditions::LEASH_FIELD => 'リードは、選択肢から選んでください。（確認用）',
+    DogConditions::RULES_FIELD => '施設ルールに URL は書けません。（確認用）',
+    DogConditions::CAUTIONS_FIELD => '注意事項は 300 文字以内で入力してください。（確認用）',
+] : [];
+?>
+<ul>
+    <?php foreach ($previewDogLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'dog' => $previewLinkValue,
+            ])) ?>#preview-dog-conditions"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->Form->create(null, ['id' => 'preview-dog-conditions']) ?>
+<?= $this->element('facility_dog_conditions_inputs', [
+    'values' => $previewDogValues,
+    'errors' => $previewDogErrors,
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>既定写真素材選択（FAC-010）</h2>
+<p>
+    運営管理者の施設登録・編集画面（SCR-017）の写真の欄です。素材の画像は E チームが用意するまで表示されません。
+    「この素材を保存する」を押すと、このページに送られるだけで、保存はされません。
+</p>
+<?php
+$previewStockCase = $this->getRequest()->getQuery('stock');
+$previewStockLinks = [
+    'まだ選んでいない' => 'none',
+    '選んである（カフェ）' => 'selected',
+    'カテゴリが公園' => 'park',
+    '施設の写真がある' => 'photo',
+    'エラーあり' => 'error',
+];
+$previewStockValues = match ($previewStockCase) {
+    'selected' => [StockPhotos::FIELD => 'cafe'],
+    // 選択肢にない ID（ファイルの場所）は、どれも選ばない
+    'error' => [StockPhotos::FIELD => '../../config/app_local.php'],
+    default => [],
+};
+?>
+<ul>
+    <?php foreach ($previewStockLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'stock' => $previewLinkValue,
+            ])) ?>#preview-stock-photo"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->Form->create(null, ['id' => 'preview-stock-photo']) ?>
+<?= $this->element('facility_stock_photo_select', [
+    'hasPhoto' => $previewStockCase === 'photo',
+    'category' => $previewStockCase === 'park' ? 'park' : 'cafe',
+    'values' => $previewStockValues,
+    'errors' => $previewStockCase === 'error' ? [
+        StockPhotos::FIELD => '選んだ素材は使えません。一覧から選び直してください。（確認用）',
+    ] : [],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2 id="preview-admin-preview">公開ページ・登録内容確認（FAC-012）</h2>
+<p>
+    運営管理者の施設登録・編集画面（SCR-017）の、各入力領域の保存のボタンの横に置くリンクです。
+    公開状態ごとの見え方を並べています（施設詳細と確認画面はまだないので、押すと 404 になります）。
+</p>
+<?php
+$previewAdminPreviewCases = [
+    'new' => ['新規登録（まだ保存していない）', null, null],
+    'draft' => ['下書き', 1, FacilityStatuses::DRAFT],
+    'public' => ['公開', 1, FacilityStatuses::PUBLIC],
+    'closed' => ['休業', 1, FacilityStatuses::CLOSED],
+    'private' => ['非公開', 1, FacilityStatuses::PRIVATE],
+];
+?>
+<?php foreach ($previewAdminPreviewCases as $previewArea => [$previewCaseLabel, $previewCaseId, $previewCaseStatus]) : ?>
+    <h3><?= h($previewCaseLabel) ?></h3>
+    <form class="preview-admin-preview-form" action="#preview-admin-preview">
+        <p>
+            <label>
+                施設名（確認用。書きかえると、E チームの JavaScript で未保存の注意が出る予定）
+                <input type="text" name="preview_name_<?= h($previewArea) ?>" value="こもれびカフェ">
+            </label>
+        </p>
+        <button type="submit">保存する</button>
+        <?= $this->element('facility_admin_preview_link', [
+            'facilityId' => $previewCaseId,
+            'status' => $previewCaseStatus,
+            'area' => $previewArea,
+        ]) ?>
+    </form>
+<?php endforeach; ?>
+
+<h3>確認画面の上部の帯</h3>
+<?php
+$previewDraftBanner = $this->getRequest()->getQuery('draftBanner') === 'private'
+    ? FacilityStatuses::PRIVATE
+    : FacilityStatuses::DRAFT;
+?>
+<ul>
+    <li><a href="<?= $this->Url->build('/pages/component_preview?draftBanner=draft') ?>#preview-admin-preview">下書き</a></li>
+    <li><a href="<?= $this->Url->build('/pages/component_preview?draftBanner=private') ?>#preview-admin-preview">非公開</a></li>
+</ul>
+<?= $this->element('facility_draft_banner', [
+    'status' => $previewDraftBanner,
+    'savedAt' => $previewDraftBanner === FacilityStatuses::DRAFT ? '2026-12-01 14:30:00' : null,
+]) ?>

@@ -8,6 +8,8 @@
  * 【くわしく】docs/FILES.md
  */
 
+use App\View\FacilityLocation;
+
 /**
  * @var \App\View\AppView $this
  * @var string|float|null $lat 緯度（例：35.659000）。ないときは null
@@ -29,16 +31,11 @@ $access = isset($access) && is_string($access) ? trim($access) : '';
 
 // 座標が正しいかを確かめる（DTL-008「完成条件」：座標が不正なときに、誤った地図のリンクを作らない）。
 // 範囲は、座標の入力の案（チーム横断_提案事項「座標の入力」）と同じ、緯度 20〜46、経度 122〜154（日本の範囲）。
+// 施設登録・編集画面の入力欄（facility_contact_inputs.php）と同じ範囲にするため、FacilityLocation にまとめている。
 // 座標が正しいか・公開してよいかは B チームが確かめる（DTL-008 の連携）が、画面でも念のため確かめる。
-$latValue = isset($lat) && (is_string($lat) || is_float($lat) || is_int($lat)) && is_numeric($lat)
-    ? (float)$lat
-    : null;
-$lngValue = isset($lng) && (is_string($lng) || is_float($lng) || is_int($lng)) && is_numeric($lng)
-    ? (float)$lng
-    : null;
-$hasPosition = $latValue !== null && $lngValue !== null
-    && $latValue >= 20.0 && $latValue <= 46.0
-    && $lngValue >= 122.0 && $lngValue <= 154.0;
+$latValue = FacilityLocation::toNumber($lat ?? null);
+$lngValue = FacilityLocation::toNumber($lng ?? null);
+$hasPosition = FacilityLocation::isValidPosition($latValue, $lngValue);
 
 // 外部の地図サービスの名前と URL。
 // 地図の提供元はまだ決まっていない（SCR-004 No.6、SCR-003 No.2。A チームと先方が決める）ので、仮に Google マップにしている。
