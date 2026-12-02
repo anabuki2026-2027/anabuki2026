@@ -83,6 +83,59 @@
  * ・結果が分からない：マイページで確認するリンクが先、施設の詳細画面で確認するリンクが後。
  * 施設詳細とマイページの画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
  *
+ * 【店頭用QRコード生成・保存（SHOP-004）の確認】
+ * ページの下の「店頭用QRコード」のリンクで、公開・休業・下書き・非公開・施設 ID なし、を切り替えて見る。
+ * ・「施設のページの URL」が http://localhost:8765/facilities/1 の完全な URL になっている。
+ *   localhost で開いているので、「開発用のパソコンの中でしか開けません」の注意が出る。
+ * ・休業では休業中の注意、下書き・非公開では「公開されていません」の注意が出る。公開では状態の注意は出ない。
+ * ・施設 ID なしでは、「施設 ID」と読み取れないときの案内が出ない。
+ * ・E チームの JavaScript ができるまでは、QR コードと「PNG 画像を保存」は隠れたままで、
+ *   「QR コードを表示できませんでした。」の代わりの表示が出る。QR コードにする URL は、
+ *   F12 の開発者ツールで data-qr-url を見る（「施設のページの URL」と同じ値になっている）。
+ *
+ * 【管理メニュー・画面切り替え（SHOP-006）の確認】
+ * ページの下の「管理メニュー」で、次のことを見る。
+ * ・7 つの項目が、ダッシュボード、施設情報・営業時間、犬の同伴条件、写真、届いた評価、店頭用QRコード、
+ *   運営からのお知らせ、の順に並ぶ。
+ * ・各項目のリンク先が /manage/1（ダッシュボード）、/manage/1?section=info のようになっている。
+ *   施設管理の画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ * ・上の「選ぶ項目を切り替える」のリンクで項目を変えると、その項目にだけ aria-current="page" が付く。
+ *   正しくない値（section=unknown）のときは、ダッシュボードが選ばれる。
+ * ・「届いた評価」に 6 件、「運営からのお知らせ」に 2 件が出る。
+ * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
+ *
+ * 【施設基本情報・営業時間入力（SHOP-008）の確認】
+ * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
+ * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
+ * ・開店時刻が 10:00、閉店時刻が 18:00、定休日は水曜日だけが選ばれている。
+ * ・施設名と定休日の下にエラーが出て、施設名の入力欄に aria-invalid="true" が付いている。
+ * ・URL に facilityEmpty=1 を付けると、新しい施設のように、すべて空・未選択になる（カテゴリは「選んでください」）。
+ * id が重なるので、例は 1 つだけにしている。
+ *
+ * 【連絡先・アクセス・バリアフリー入力（SHOP-009）の確認】
+ * ページの下の「連絡先・アクセス・バリアフリー入力」で、次のことを見る（上の SHOP-008 と同じフォームの続き）。
+ * ・電話番号が 03-0000-1001、予算が 1,000～1,500円、アクセスは空になっている。どれも「（任意）」と文字数の案内が出る。
+ * ・バリアフリーは、車いす対応トイレが「あり」、エレベーターが「なし」、補助犬向け案内が「未確認」
+ *   （渡した値が正しくないので、未確認になる）。
+ * ・電話番号とエレベーターの下にエラーが出て、aria-invalid="true" が付いている。
+ * ・URL に facilityEmpty=1 を付けると、文字の項目は空、バリアフリーは 3 つとも「未確認」になる。
+ *
+ * 【施設写真選択・アップロード（SHOP-012）の確認】
+ * ページの下の「施設写真選択・アップロード」のリンクで、写真あり・既定の写真・写真なし・エラーありを切り替えて見る。
+ * ・「今の写真」に、渡した写真が出る。写真なしでは共通の画像と「まだ写真が登録されていません」、
+ *   既定の写真では「写真はイメージです」と「運営が用意した写真」の文が出る。
+ * ・ファイルの欄では、PNG・JPEG・WebP だけを選べる（accept）。
+ * ・エラーありでは、ファイルの欄と権利の確認の下にエラーが出て、aria-invalid="true" が付き、権利の確認はチェックされたまま。
+ * ・E チームの JavaScript ができるまでは、プレビューは出ず、「保存する前にここで確認できません」の代わりの表示が出る。
+ * ・「この写真を保存する」を押すと、このページに送られるだけで、保存はされない（ブラウザーの必須の確認は見られる）。
+ *
+ * 【利用者側公開画面確認（SHOP-013）の確認】
+ * ページの下の「利用者側公開画面確認」のリンクで、公開・休業・下書き・非公開を切り替えて見る。
+ * ・「公開ページを確認」は /facilities/1 へのリンクで、押すと新しいタブで開く（施設詳細の画面はまだないので 404 になる）。
+ * ・画面上部（header）だけ、休業では「休業中です。…」、下書き・非公開では「公開されていません。…」の案内が出る。
+ *   公開のときと、ダッシュボード・各編集画面（inline）では、案内は出ない。
+ * ・「（新しい画面で開きます）」は読み上げ用。E チームの CSS ができると、画面からは消える。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -101,6 +154,7 @@
 use App\View\NoticeMessages;
 use App\View\ReviewCategories;
 use App\View\ReviewTabs;
+use App\View\ShopSections;
 
 // 確認用の Flash。ふつうは Controller（D チーム）が書くが、ここでは確認のために画面のファイルから入れている。
 // レイアウト（templates/layout/default.php）は、このファイルのあとに作られるので、ここで入れた Flash がそのまま出る。
@@ -553,3 +607,166 @@ $previewCompleteLinks = [
     ]),
     'autofocus' => false,
 ]) ?>
+
+<h2>店頭用QRコード（SHOP-004）</h2>
+<?php
+$previewQrCases = [
+    '公開' => ['shopQr' => 'public'],
+    '休業' => ['shopQr' => 'closed'],
+    '下書き' => ['shopQr' => 'draft'],
+    '非公開' => ['shopQr' => 'private'],
+    '公開（施設 ID なし）' => ['shopQr' => 'public', 'shopQrNoCode' => '1'],
+];
+$previewQrStatus = $this->getRequest()->getQuery('shopQr');
+if (!in_array($previewQrStatus, ['public', 'closed', 'draft', 'private'], true)) {
+    $previewQrStatus = 'public';
+}
+?>
+<ul>
+    <?php foreach ($previewQrCases as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)) ?>#shop-qr">
+                <?= h($previewLinkLabel) ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('shop_qr_code', [
+    'facilityId' => 1,
+    'facilityName' => 'こもれびカフェ',
+    'status' => $previewQrStatus,
+    'publicCode' => $this->getRequest()->getQuery('shopQrNoCode') === '1' ? null : 'K7M2QX',
+]) ?>
+
+<h2>管理メニュー（SHOP-006）</h2>
+<p>
+    本番では、URL の section の値を D チームが ShopSections::resolve() で項目に直して渡します。
+    このページでは、URL の shopSection の値で同じことをしています。
+</p>
+<?php $previewSection = ShopSections::resolve($this->getRequest()->getQuery('shopSection')); ?>
+<p>選ぶ項目を切り替える：</p>
+<ul>
+    <?php foreach (array_merge(array_keys(ShopSections::LABELS), ['unknown']) as $previewSectionKey) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'shopSection' => $previewSectionKey,
+            ])) ?>#preview-shop-menu"><?= h($previewSectionKey) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<div id="preview-shop-menu">
+    <?= $this->element('shop_menu', [
+        'facilityId' => 1,
+        'current' => $previewSection,
+        'counts' => [ShopSections::REVIEWS => 6, ShopSections::NOTICES => 2, ShopSections::PHOTOS => 0],
+    ]) ?>
+</div>
+
+<h2>施設基本情報・営業時間入力（SHOP-008）</h2>
+<p>確認用のため、保存のボタンは置いていません。前の入力とエラーは、values と errors で渡しています。</p>
+<?php
+$previewFacilityValues = $this->getRequest()->getQuery('facilityEmpty') === '1' ? [] : [
+    'name' => 'こもれびカフェ',
+    'category' => 'cafe',
+    'description' => "緑を眺める窓辺で、愛犬とゆっくりひと休み。\r\n広めの通路と落ち着いた席があります。",
+    'open_time' => '10:00:00',
+    'close_time' => '18:00',
+    'closed_days' => ['wed', 'holiday'],
+    'phone' => '03-0000-1001',
+    'budget' => '1,000～1,500円',
+    'access' => '',
+    'barrier_free_toilet' => 'yes',
+    'barrier_free_elevator' => 'no',
+    'barrier_free_assistance_dog' => 'maybe',
+];
+$previewFacilityErrors = $previewFacilityValues === [] ? [] : [
+    'name' => ['maxLength' => '施設名は 40 文字以内で入力してください。（確認用）'],
+    'closed_days' => '定休日の曜日を選び直してください。（確認用）',
+    'phone' => '電話番号は、半角の数字とハイフンで入力してください。（確認用）',
+    'barrier_free_elevator' => 'エレベーターは「あり」「なし」「未確認」から選んでください。（確認用）',
+];
+?>
+<?= $this->Form->create(null, ['id' => 'preview-facility-info']) ?>
+<?= $this->element('facility_basic_inputs', [
+    'categories' => [
+        'cafe' => 'カフェ',
+        'restaurant' => 'レストラン',
+        'hotel' => '宿泊施設',
+        'leisure' => 'レジャー',
+        'shop' => 'ショップ',
+        'park' => '公園',
+    ],
+    'values' => $previewFacilityValues,
+    'errors' => $previewFacilityErrors,
+]) ?>
+<?= $this->element('facility_hours_inputs', [
+    'values' => $previewFacilityValues,
+    'errors' => $previewFacilityErrors,
+]) ?>
+<h2>連絡先・アクセス・バリアフリー入力（SHOP-009）</h2>
+<p>上の SHOP-008 と同じフォームの中に続けて置いています（本番の施設管理画面と同じ並び）。</p>
+<?= $this->element('facility_contact_inputs', [
+    'values' => $previewFacilityValues,
+    'errors' => $previewFacilityErrors,
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>施設写真選択・アップロード（SHOP-012）</h2>
+<?php
+$previewPhotoCase = $this->getRequest()->getQuery('photo');
+$previewPhotoLinks = [
+    '写真あり' => ['photo' => 'photo'],
+    '既定の写真' => ['photo' => 'stock'],
+    '写真なし' => ['photo' => 'none'],
+    'エラーあり' => ['photo' => 'error'],
+];
+?>
+<ul>
+    <?php foreach ($previewPhotoLinks as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)) ?>#preview-facility-photo">
+                <?= h($previewLinkLabel) ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->Form->create(null, ['type' => 'file', 'id' => 'preview-facility-photo']) ?>
+<?= $this->element('facility_photo_upload', [
+    'facilityName' => 'こもれびカフェ',
+    'currentSrc' => $previewPhotoCase === 'none' ? null : 'cake-logo.png',
+    'currentIsStock' => $previewPhotoCase === 'stock',
+    'values' => $previewPhotoCase === 'error' ? ['image_rights' => '1'] : [],
+    'errors' => $previewPhotoCase === 'error' ? [
+        'image_file' => ['mimeType' => 'PNG・JPEG・WebP の画像を選んでください。写真をもう一度選んでください。（確認用）'],
+        'image_rights' => '権利の確認のエラーの例です。（確認用）',
+    ] : [],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>利用者側公開画面確認（SHOP-013）</h2>
+<?php
+$previewPublicStatus = $this->getRequest()->getQuery('publicStatus');
+if (!in_array($previewPublicStatus, ['public', 'closed', 'draft', 'private'], true)) {
+    $previewPublicStatus = 'public';
+}
+$previewPublicLinks = ['公開' => 'public', '休業' => 'closed', '下書き' => 'draft', '非公開' => 'private'];
+?>
+<ul>
+    <?php foreach ($previewPublicLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'publicStatus' => $previewLinkValue,
+            ])) ?>#preview-public-link"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<div id="preview-public-link">
+    <h3>画面上部（header）</h3>
+    <?= $this->element('shop_public_page_link', ['facilityId' => 1, 'status' => $previewPublicStatus]) ?>
+    <h3>ダッシュボード・各編集画面（inline）</h3>
+    <?= $this->element('shop_public_page_link', [
+        'facilityId' => 1,
+        'status' => $previewPublicStatus,
+        'variant' => 'inline',
+    ]) ?>
+</div>
