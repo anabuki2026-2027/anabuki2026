@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * users テーブル（会員・運営統合テーブル）全体をあつかうファイル。
+ * 会員の入力チェック・重複チェックと、認証まわりの各テーブルとのつながりを書く。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -16,6 +25,12 @@ use Cake\Validation\Validator;
  */
 class UsersTable extends Table
 {
+    /**
+     * テーブル名・表示項目・関連テーブルを設定する。
+     *
+     * @param array<string, mixed> $config 設定
+     * @return void
+     */
     public function initialize(array $config): void
     {
         parent::initialize($config);
@@ -40,6 +55,12 @@ class UsersTable extends Table
         ]);
     }
 
+    /**
+     * 入力チェックのルールを定義する。
+     *
+     * @param \Cake\Validation\Validator $validator バリデータ
+     * @return \Cake\Validation\Validator
+     */
     public function validationDefault(Validator $validator): Validator
     {
         $validator
@@ -96,6 +117,12 @@ class UsersTable extends Table
         return $validator;
     }
 
+    /**
+     * 保存前のチェック（会員ID・メールアドレスの重複禁止）を定義する。
+     *
+     * @param \Cake\ORM\RulesChecker $rules ルールチェッカー
+     * @return \Cake\ORM\RulesChecker
+     */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
         $rules->add($rules->isUnique(['public_user_id']), ['errorField' => 'public_user_id']);
