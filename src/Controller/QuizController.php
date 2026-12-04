@@ -3,10 +3,15 @@
 
     namespace App\Controller;
 
-    use App\Controller\AppController;
-    use Symfony\Component\HttpFoundation\Response;
+    use Cake\Http\Response;
 
-    class QuizController extends AppController {
-        public function index()/*: Response */ {}
+class QuizController extends AppController
+{
+    /**
+     * @return \Cake\Http\Response
+     */
+    public function index(): Response
+    {
+        return $this->render('/Pages/quiz');
     }
-?>
+}
