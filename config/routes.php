@@ -31,6 +31,8 @@ return function (RouteBuilder $routes): void {
 
         $builder->connect('/pages/*', 'Pages::display');
 
+        $builder->connect('/preview', ['controller' => 'Preview', 'action' => 'index']);
+
         $builder->fallbacks();
     });
 };
