@@ -21,11 +21,18 @@ class SearchController extends AppController
     public function search(): void
     {
         // 'getQuery()'でURLのクエリパラメータを取得する
+        $view = $this->request->getQuery('view', ''); // 表示方法の指定
         $facility = $this->request->getQuery('facility', '');
         $category = $this->request->getQuery('category', '');
         $dogSize = $this->request->getQuery('dogSize', '');
 
         $query = $this->fetchTable('Search')->find();
+
+        if ($view !== '' && ($facility === '' || $category === '' || $dogSize === '')) {
+            // 表示方法が指定されていて、かつ他の条件が空の場合の処理
+            // '/search?view=map' のように表示方法が指定されている場合の処理
+            $query->where(['view' => $view]);
+        }
 
         if ($facility !== '') {
             $query->where(['facility' => $facility]);
