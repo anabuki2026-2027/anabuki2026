@@ -248,6 +248,7 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | --- | --- | --- |
 | `AppController.php` | **すべての Controller の「親」**。ここに書いたことは、全部の Controller で使える。今は「保存しました」のような、1 回だけ出るメッセージ（Flash）の機能を入れている。全体に影響するので、変えるときは A に相談する。 | D |
 | `PagesController.php` | `templates/Pages/` にある画面を、そのまま表示するだけの Controller。トップページを出しているのはこれ。 | D |
+| `PreviewController.php` | 共通の部品の確認ページ（`templates/Pages/component_preview.php`）を表示するための、お試し用の Controller。<http://localhost:8765/preview> で開く。 | D |
 | `ErrorController.php` | 「ページが見つかりません」などのエラーが起きたときに出番になる Controller。 | 👀 |
 | `Component/` | いろいろな Controller で使い回したい機能を入れるフォルダ。今は空っぽ。 | D |
 
