@@ -12,6 +12,11 @@
  * @var \App\View\AppView $this
  */
 
+use App\View\FontSizes;
+
+// 現在地として選択状態にするナビの項目。各画面のファイルで次のように指定する（C チーム決定事項 1）。
+// 例：$this->assign('navCurrent', 'search');
+// 使える値：top、search、map、ai、quiz、mypage（何も指定しないときは、どれも選択しない）
 $navCurrent = $this->fetch('navCurrent');
 
 $navItems = [
@@ -22,11 +27,11 @@ $navItems = [
     'mypage' => ['label' => 'マイページ', 'url' => '/mypage'],
 ];
 
-$fontSizes = [
-    'small' => '小',
-    'medium' => '中',
-    'large' => '大',
-];
+// 文字サイズの選択肢（C チーム決定事項 2、COM-006・TOP-007）。名前と順番は src/View/FontSizes.php にまとめている。
+// 保存した文字サイズ（クッキー）があれば、そのボタンを最初から選択中にして出す（COM-006「状態保持」）。
+// 保存と切り替えの JavaScript は E チームが作る。ボタンの目印は data-font-size-option。
+$fontSizes = FontSizes::LABELS;
+$currentFontSize = FontSizes::current($this->getRequest());
 
 $loginUrl = '/login';
 $identity = $this->getRequest()->getAttribute('identity');
@@ -84,7 +89,7 @@ if ($isLoggedIn && isset($identity['nickname'])) {
                     type="button"
                     class="font-size-switch__button"
                     data-font-size-option="<?= h($value) ?>"
-                    aria-pressed="<?= $value === 'medium' ? 'true' : 'false' ?>"
+                    aria-pressed="<?= $value === $currentFontSize ? 'true' : 'false' ?>"
                 ><?= h($label) ?></button>
             <?php endforeach; ?>
         </div>
@@ -139,7 +144,7 @@ if ($isLoggedIn && isset($identity['nickname'])) {
                         type="button"
                         class="font-size-switch__button"
                         data-font-size-option="<?= h($value) ?>"
-                        aria-pressed="<?= $value === 'medium' ? 'true' : 'false' ?>"
+                        aria-pressed="<?= $value === $currentFontSize ? 'true' : 'false' ?>"
                     ><?= h($label) ?></button>
                 <?php endforeach; ?>
             </div>
