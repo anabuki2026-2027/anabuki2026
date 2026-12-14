@@ -59,6 +59,12 @@
  * 1 つ目に入力して「送って戻る」を押すと、このページに戻り、メールアドレスは残るが、パスワードは空になる。
  * 2 つ目は、欄の下に未入力のエラーが出て、入力欄に aria-invalid="true" が付く。
  *
+ * 【パスワード表示切替・再設定導線（LOGIN-006）の確認】
+ * 上の「パスワード入力」の 2 つの欄で、「パスワードを忘れた場合」のリンクにマウスを乗せて、行き先の URL を見る。
+ * 1 つ目（戻り先 /review?id=1001）は /password/forgot?redirect=%2Freview%3Fid%3D1001、2 つ目（戻り先なし）は
+ * /password/forgot になる。切りかえのボタンは、E チームの JavaScript ができるまで hidden で見えない
+ * （F12 の開発者ツールの Elements で、data-password-toggle のボタンに aria-pressed="false" が付いていることを見る）。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -657,10 +663,10 @@ $mapPreviews = [
 
 <h2>パスワード入力（LOGIN-005）</h2>
 <p>確認用なので、欄の id（login-email・login-password）が重なる。本番のログイン画面では、それぞれ 1 つだけ置く。</p>
-<h3>メールアドレスと並べたとき（送って戻ると、パスワードだけ空になる）</h3>
+<h3>メールアドレスと並べたとき（送って戻ると、パスワードだけ空になる。戻り先 /review?id=1001）</h3>
 <?= $this->Form->create(null, ['id' => 'preview-login-password']) ?>
 <?= $this->element('login_email_input') ?>
-<?= $this->element('login_password_input') ?>
+<?= $this->element('login_password_input', ['redirect' => '/review?id=1001']) ?>
 <?= $this->Form->button('送って戻る') ?>
 <?= $this->Form->end() ?>
 <h3>入力エラーで戻ったとき（未入力）</h3>
