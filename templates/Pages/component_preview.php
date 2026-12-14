@@ -96,6 +96,12 @@
  * </body> の近くに id="register-expert-discard" の確認用モーダル（「入力した資格の情報を消しますか」）があることを見る。
  * Console で「document.getElementById('register-expert-discard').showModal()」を実行すると、確認用モーダルが開く。
  *
+ * 【登録フォーム内エラー表示（REG-010）の確認】
+ * ページの下の「登録フォーム内エラー表示」で、「入力の誤り」「システムのエラー」「両方」のリンクを押す。
+ * 押したあとは、ページを開いたときに、フォーカスがエラーの概要へ移る（その位置まで画面が動く）。
+ * 入力の誤りの一覧で「会員区分」のリンクを押すと、上の「利用者カテゴリ選択」の飼育者のラジオボタンへ移る
+ * （ニックネームとメールアドレスの入力欄は、まだないので移らない）。リンクを押さずに開いたときは、フォーカスを移さない。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -775,6 +781,42 @@ $previewRedirectCases = [
     'errors' => ['あなたに近いものを、選択肢から 1 つ選んでください。（確認用）'],
 ]) ?>
 <?= $this->Form->end() ?>
+
+<h2 id="preview-register-errors">登録フォーム内エラー表示（REG-010）</h2>
+<?php
+$previewRegisterErrorCase = $this->getRequest()->getQuery('registerErrors');
+$previewRegisterErrorLinks = ['入力の誤り' => 'input', 'システムのエラー' => 'system', '両方' => 'both'];
+$previewRegisterErrorSelected = in_array($previewRegisterErrorCase, $previewRegisterErrorLinks, true);
+if (!$previewRegisterErrorSelected) {
+    $previewRegisterErrorCase = 'input';
+}
+?>
+<ul>
+    <?php foreach ($previewRegisterErrorLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'registerErrors' => $previewLinkValue,
+            ])) ?>"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('register_error_summary', [
+    'fields' => [
+        'nickname' => ['label' => 'ニックネーム', 'id' => 'register-nickname'],
+        'email' => ['label' => 'メールアドレス', 'id' => 'register-email'],
+        'category' => ['label' => '会員区分', 'id' => 'category-owner'],
+    ],
+    'errors' => $previewRegisterErrorCase === 'system' ? [] : [
+        'category' => ['_required' => 'あなたに近いものを、選択肢から 1 つ選んでください。（確認用）'],
+        'nickname' => [
+            '_empty' => 'ニックネームを入力してください。（確認用）',
+            'reserved' => '「運営」「公式」などを含む名前は使えません。（確認用）',
+        ],
+        'terms' => '利用規約に同意してください。（確認用。fields にない項目）',
+    ],
+    'systemError' => $previewRegisterErrorCase === 'input' ? null : true,
+    'autofocus' => $previewRegisterErrorSelected,
+]) ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
