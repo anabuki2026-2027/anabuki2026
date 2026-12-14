@@ -70,6 +70,12 @@
  * 戻り先 /review?id=1001 は /register?redirect=%2Freview%3Fid%3D1001、戻り先なしと外部サイト（//example.com）は
  * /register になる。ログインしているときは何も出ない（このページはログインの仕組みがまだないので、いつも出る）。
  *
+ * 【登録案内・利用フロー表示（REG-001）の確認】
+ * ページの下の「登録案内・利用フロー表示」で、戻り先が口コミの投稿・お気に入り一覧・なし・外部サイトの 4 つを見る。
+ * 戻り先ごとに、確認が済んだあとの文と流れが変わり、「新規会員登録」に aria-current="step" が付く。
+ * 戻り先なしと外部サイト（//example.com）は、どちらもマイページへ移動する案内になる。
+ * どの例にも、区分が口コミに表示されることと、資格の確認が済むまで専門家評価を投稿できないことの文が出る。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -687,6 +693,20 @@ $mapPreviews = [
 <?= $this->element('login_register_link', ['headingLevel' => 4]) ?>
 <h3>戻り先が外部サイトのとき（//example.com。引き継がない）</h3>
 <?= $this->element('login_register_link', ['redirect' => '//example.com', 'headingLevel' => 4]) ?>
+
+<h2>登録案内・利用フロー表示（REG-001）</h2>
+<p>
+    確認用なので、このページには「新規会員登録」の大きい見出し（h1）が 4 つ出る。
+    本番の新規会員登録画面では、この部品を 1 つだけ置く。
+</p>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('register_guide', ['redirect' => '/review?id=1001']) ?>
+<h3>戻り先がお気に入り一覧のとき（/favorites）</h3>
+<?= $this->element('register_guide', ['redirect' => '/favorites']) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('register_guide') ?>
+<h3>戻り先が外部サイトのとき（//example.com。マイページへの案内になる）</h3>
+<?= $this->element('register_guide', ['redirect' => '//example.com']) ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
