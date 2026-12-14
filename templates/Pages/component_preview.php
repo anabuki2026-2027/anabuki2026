@@ -120,6 +120,13 @@
  * F12 の開発者ツールの Elements で、リンクに aria-describedby="mypage-profile-edit-description" が付き、
  * 変更できる内容の説明の文を指していることを見る。
  *
+ * 【パスワード変更導線（MEM-008）の確認】
+ * ページの下の「パスワード変更導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 「パスワードを変更」にマウスを乗せて、行き先の URL が /member/password であることを見る
+ * （ログインしていない人向けの再設定 /password/forgot ではない。パスワード変更の画面はまだないので、押すと 404 の画面になる）。
+ * F12 の開発者ツールの Elements で、リンクに aria-describedby="mypage-password-description" が付き、
+ * 再設定との違いの説明の文を指していることを見る。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -854,6 +861,10 @@ if (!$previewRegisterErrorSelected) {
 <h2>会員情報変更画面への導線（MEM-007）</h2>
 <p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
 <?= $this->element('mypage_profile_edit_link') ?>
+
+<h2>パスワード変更導線（MEM-008）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<?= $this->element('mypage_password_link') ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
