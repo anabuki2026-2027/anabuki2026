@@ -76,6 +76,12 @@
  * 戻り先なしと外部サイト（//example.com）は、どちらもマイページへ移動する案内になる。
  * どの例にも、区分が口コミに表示されることと、資格の確認が済むまで専門家評価を投稿できないことの文が出る。
  *
+ * 【登録後遷移先の引き継ぎ（REG-002）の確認】
+ * ページの下の「登録後遷移先の引き継ぎ」で、3 つのフォームの「送って戻る」を押す。
+ * 戻り先 /review?id=1001 のフォームは、URL に redirect=%2Freview%3Fid%3D1001 が付き、「送られた redirect」に出る。
+ * 戻り先なしと外部サイト（//example.com）のフォームは、redirect が送られず、「送られた redirect：なし」になる。
+ * 確認用なので GET で送っている（本番の登録のフォームは POST）。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -707,6 +713,32 @@ $mapPreviews = [
 <?= $this->element('register_guide') ?>
 <h3>戻り先が外部サイトのとき（//example.com。マイページへの案内になる）</h3>
 <?= $this->element('register_guide', ['redirect' => '//example.com']) ?>
+
+<h2 id="preview-register-redirect">登録後遷移先の引き継ぎ（REG-002）</h2>
+<p>
+    見えない項目なので、画面には何も出ません。「送って戻る」を押すと、送られた値を下に出します。
+    確認用なので GET で送っています（本番の登録のフォームは POST で送ります）。
+</p>
+<?php $previewSentRedirect = $this->getRequest()->getQuery('redirect'); ?>
+<p>送られた redirect：<?= h(is_string($previewSentRedirect) ? $previewSentRedirect : 'なし') ?></p>
+<?php
+$previewRedirectCases = [
+    'review' => ['戻り先が口コミの投稿のとき（/review?id=1001）', '/review?id=1001'],
+    'none' => ['戻り先がないとき', null],
+    'external' => ['戻り先が外部サイトのとき（//example.com。入れない）', '//example.com'],
+];
+?>
+<?php foreach ($previewRedirectCases as $previewCaseKey => [$previewCaseLabel, $previewCaseRedirect]) : ?>
+    <h3><?= h($previewCaseLabel) ?></h3>
+    <?= $this->Form->create(null, [
+        'type' => 'get',
+        'url' => '/pages/component_preview#preview-register-redirect',
+        'id' => 'preview-register-redirect-' . $previewCaseKey,
+    ]) ?>
+    <?= $this->element('register_redirect_input', ['redirect' => $previewCaseRedirect]) ?>
+    <?= $this->Form->button('送って戻る') ?>
+    <?= $this->Form->end() ?>
+<?php endforeach; ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
