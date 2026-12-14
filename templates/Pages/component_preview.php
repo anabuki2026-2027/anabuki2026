@@ -89,6 +89,13 @@
  * ・2 つ目は、選択肢にない値（admin）を渡しているので、どれも選ばれず、エラーが出て、ラジオボタンに aria-invalid="true" が付く。
  * ・F12 の開発者ツールの Elements で、専門家のラジオボタンに aria-describedby="register-category-expert-note" が付いていることを見る。
  *
+ * 【有識者資格入力欄の表示切替（REG-007）の確認】
+ * 上の「利用者カテゴリ選択」の 1 つ目のフォームの下に、「資格の登録」の枠が出る。
+ * E チームの JavaScript ができるまでは、どの区分を選んでもいつも見える（JavaScript が動かないときと同じ表示）。
+ * F12 の開発者ツールの Elements で、枠に data-register-expert-field="category"・data-register-expert-value="expert" が付き、
+ * </body> の近くに id="register-expert-discard" の確認用モーダル（「入力した資格の情報を消しますか」）があることを見る。
+ * Console で「document.getElementById('register-expert-discard').showModal()」を実行すると、確認用モーダルが開く。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -755,6 +762,10 @@ $previewRedirectCases = [
 <h3>はじめて開いたとき（未選択。送って戻ると、選んだ区分が残る）</h3>
 <?= $this->Form->create(null, ['id' => 'preview-register-category']) ?>
 <?= $this->element('register_category_select') ?>
+<?= $this->element('register_expert_fields', [
+    'fields' => '<p><label>認定番号（確認用。REG-008・009 の入力欄が入る場所）'
+        . $this->Form->text('preview_certification_number', ['value' => 'DI-2026-00123']) . '</label></p>',
+]) ?>
 <?= $this->Form->button('送って戻る') ?>
 <?= $this->Form->end() ?>
 <h3>入力エラーで戻ったとき（選択肢にない値 admin が送られた）</h3>
