@@ -102,6 +102,11 @@
  * 入力の誤りの一覧で「会員区分」のリンクを押すと、上の「利用者カテゴリ選択」の飼育者のラジオボタンへ移る
  * （ニックネームとメールアドレスの入力欄は、まだないので移らない）。リンクを押さずに開いたときは、フォーカスを移さない。
  *
+ * 【既存会員ログイン画面への遷移（REG-015）の確認】
+ * ページの下の「既存会員ログイン画面への遷移」で、「すでにアカウントをお持ちの方はログイン」にマウスを乗せて、行き先の URL を見る。
+ * 戻り先 /review?id=1001 は /login?redirect=%2Freview%3Fid%3D1001、戻り先なしと外部サイト（//example.com）は
+ * /login になる。ログインしているときは何も出ない（このページはログインの仕組みがまだないので、いつも出る）。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -817,6 +822,14 @@ if (!$previewRegisterErrorSelected) {
     'systemError' => $previewRegisterErrorCase === 'input' ? null : true,
     'autofocus' => $previewRegisterErrorSelected,
 ]) ?>
+
+<h2>既存会員ログイン画面への遷移（REG-015）</h2>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('register_login_link', ['redirect' => '/review?id=1001']) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('register_login_link') ?>
+<h3>戻り先が外部サイトのとき（//example.com。引き継がない）</h3>
+<?= $this->element('register_login_link', ['redirect' => '//example.com']) ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
