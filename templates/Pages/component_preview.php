@@ -82,6 +82,13 @@
  * 戻り先なしと外部サイト（//example.com）のフォームは、redirect が送られず、「送られた redirect：なし」になる。
  * 確認用なので GET で送っている（本番の登録のフォームは POST）。
  *
+ * 【利用者カテゴリ選択（REG-006）の確認】
+ * ページの下の「利用者カテゴリ選択」で、次のことを見る。
+ * ・1 つ目は、どれも選ばれていない。選ばずに「送って戻る」を押すと、ブラウザーが止めて案内を出す。
+ *   選んでから押すと、このページに戻り、選んだ区分が選ばれたままになる。
+ * ・2 つ目は、選択肢にない値（admin）を渡しているので、どれも選ばれず、エラーが出て、ラジオボタンに aria-invalid="true" が付く。
+ * ・F12 の開発者ツールの Elements で、専門家のラジオボタンに aria-describedby="register-category-expert-note" が付いていることを見る。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -739,6 +746,24 @@ $previewRedirectCases = [
     <?= $this->Form->button('送って戻る') ?>
     <?= $this->Form->end() ?>
 <?php endforeach; ?>
+
+<h2>利用者カテゴリ選択（REG-006）</h2>
+<p>
+    確認用なので、2 つの欄の id（register-category-… と category-…）が重なる。
+    本番の新規会員登録画面では、この部品を 1 つだけ置く。
+</p>
+<h3>はじめて開いたとき（未選択。送って戻ると、選んだ区分が残る）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-register-category']) ?>
+<?= $this->element('register_category_select') ?>
+<?= $this->Form->button('送って戻る') ?>
+<?= $this->Form->end() ?>
+<h3>入力エラーで戻ったとき（選択肢にない値 admin が送られた）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-register-category-error', 'url' => '#']) ?>
+<?= $this->element('register_category_select', [
+    'value' => 'admin',
+    'errors' => ['あなたに近いものを、選択肢から 1 つ選んでください。（確認用）'],
+]) ?>
+<?= $this->Form->end() ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
