@@ -331,6 +331,19 @@
  * ・どちらのリンクにも target="_blank" と rel="noopener" が付き、リンクの文字に「（新しい画面で開きます）」が入っている。
  * ・施設管理画面のリンクの下に「運営管理者のまま表示します。…」の説明が出る。
  *
+ * 【モーダル共通操作（ADM-014）の確認】
+ * ページの下の「モーダル共通操作」で、次のことを見る。
+ * ・今は、1 つ目の例に「確認する」のリンク（/admin/users?application=12）だけが見える。ボタンは hidden で隠れている。
+ *   2 つ目の例は、何も見えない（ボタンだけで、代わりのリンクがないため）。
+ * ・F12 で見ると、ボタンに aria-haspopup="dialog"、aria-controls="preview-admin-confirm"、
+ *   data-modal-open="preview-admin-confirm" が付いている。リンクには data-modal-fallback が付いている。
+ * ・E チームの JavaScript ができるまでの、開いたときの動きの確認：F12 の Console で次の 2 行を実行する。
+ *     document.querySelector('[data-modal-open]').hidden = false;
+ *     document.querySelector('[data-modal-open]').focus();
+ *   そのあと、Enter キーの代わりに Console で document.getElementById('preview-admin-confirm').showModal() を
+ *   実行すると、モーダルが開き、「キャンセル」にフォーカスが移る。Tab キーはモーダルの中だけを回る。
+ *   Escape キーで閉じると、「確認する」のボタンにフォーカスが戻る（ブラウザーの機能）。
+ *
  * 【施設基本情報・営業時間入力（SHOP-008）の確認】
  * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
  * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
@@ -1530,6 +1543,42 @@ $previewAdminLink = fn(array $query): string => $this->Url->build('/pages/compon
 <p>施設が決まっている画面（施設の編集画面など。facilityId が 1）：</p>
 <div id="preview-site-links-facility">
     <?= $this->element('admin_site_links', ['facilityId' => 1]) ?>
+</div>
+
+<h2>モーダル共通操作（ADM-014）</h2>
+<p>
+    管理画面で確認用モーダルを使うときの例です。ボタンは E チームの JavaScript が動くまで隠れているので、
+    今は代わりのリンクだけが出ます。
+</p>
+<?php
+$this->append('modals', $this->element('admin_modal', [
+    'id' => 'preview-admin-confirm',
+    'eyebrow' => 'CONFIRM',
+    'title' => 'モーダル共通操作の確認（例）',
+    'description' => '開くと「キャンセル」にフォーカスが移り、閉じると開いたボタンへ戻ります。',
+    'url' => '/pages/component_preview',
+    'details' => ['対象' => 'けんじ さんの資格申請（例）', '申請日' => '2026.10.19'],
+    'cancel' => 'キャンセル',
+    'buttons' => [
+        ['label' => '実行する（例）', 'variant' => 'danger', 'name' => 'decision', 'value' => 'example'],
+    ],
+]));
+?>
+<p>代わりのリンクがある例（JavaScript が動かないときは、会員管理の資格審査を開く）：</p>
+<div id="preview-modal-open-fallback">
+    <?= $this->element('modal_open_button', [
+        'target' => 'preview-admin-confirm',
+        'label' => '確認する',
+        'context' => 'けんじ さんの資格申請',
+        'fallbackUrl' => '/admin/users?application=12',
+    ]) ?>
+</div>
+<p>代わりのリンクがない例（JavaScript が動くまで、何も見えない）：</p>
+<div id="preview-modal-open">
+    <?= $this->element('modal_open_button', [
+        'target' => 'preview-admin-confirm',
+        'label' => '確認用モーダルを開く',
+    ]) ?>
 </div>
 
 <h2>施設基本情報・営業時間入力（SHOP-008）</h2>
