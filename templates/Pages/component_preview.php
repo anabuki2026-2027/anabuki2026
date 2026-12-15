@@ -158,6 +158,17 @@
  *   代わりの表示が出たままになる。プレビューの枠（data-image-preview）は hidden で隠れていて、
  *   data-image-preview-alt が「こむぎの新しい写真」（登録していないときは「愛犬の新しい写真」）になっていることを見る。
  *
+ * 【マイページへ戻る（DOG-012）の確認】
+ * ページの下の「マイページへ戻る」で、次のことを見る。
+ * ・3 つの「マイページへ戻る」は、どれも行き先の URL が /mypage になっている
+ *   （マイページの画面はまだないので、押すと 404 の画面になる）。
+ * ・F12 の開発者ツールの Elements で、フォームがあるときの 2 つには data-discard-form="preview-dog-image-form" と
+ *   data-discard-modal="dog-profile-discard" が付き、フォームがないときの 1 つには付いていないことを見る。
+ * ・</body> の直前に、id="dog-profile-discard" の <dialog> が 1 つだけあることを見る。
+ * ・入力があるときの確認は、E チームの JavaScript ができるまで出ない。確認用モーダルの見た目は、
+ *   Console で「document.getElementById('dog-profile-discard').showModal()」を実行して見る。
+ *   「入力に戻る」で閉じ、「破棄して戻る」で /mypage へ移動する。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -977,6 +988,17 @@ $previewDogImageLinks = ['写真を登録しているとき' => 'photo', '写真
 ]) ?>
 <p id="dog-image-file-error"></p>
 <?= $this->Form->end() ?>
+
+<h2>マイページへ戻る（DOG-012）</h2>
+<h3>フォームがあるとき（画面上部とフォーム下部の 2 か所に置いた例）</h3>
+<p>
+    入力があるかを調べるフォームには、上の「愛犬画像プレビュー」のフォームを指定しています。
+    2 か所に置いても、確認用モーダルは 1 つだけ作られます。
+</p>
+<?= $this->element('dog_back_to_mypage', ['formId' => 'preview-dog-image-form']) ?>
+<?= $this->element('dog_back_to_mypage', ['formId' => 'preview-dog-image-form']) ?>
+<h3>フォームがないとき（取得失敗・利用停止。確認なしで戻る）</h3>
+<?= $this->element('dog_back_to_mypage') ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
