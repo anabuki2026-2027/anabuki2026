@@ -317,6 +317,12 @@
  * ・「確認する」のリンク先が /admin/reviews?report=31、/admin/reviews?report=32 になっている。
  *   口コミ・通報管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
  *
+ * 【お知らせ作成ショートカット（ADM-011）の確認】
+ * ページの下の「お知らせ作成ショートカット」で、次のことを見る。
+ * ・作成権限がある管理者の例にだけ「お知らせを作成」のリンクが出て、リンク先が /admin/notices/add になっている。
+ *   お知らせ管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・作成権限がない管理者の例と、渡し忘れた例には、何も出ない（F12 で見ると、枠の div の中が空）。
+ *
  * 【施設基本情報・営業時間入力（SHOP-008）の確認】
  * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
  * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
@@ -1496,6 +1502,17 @@ $previewAdminLink = fn(array $query): string => $this->Url->build('/pages/compon
         ]) ?>
     </li>
 </ul>
+
+<h2>お知らせ作成ショートカット（ADM-011）</h2>
+<p>作成権限がある管理者（canCreate が true）：</p>
+<div id="preview-notice-create-allowed">
+    <?= $this->element('admin_notice_create_link', ['canCreate' => true]) ?>
+</div>
+<p>作成権限がない管理者（canCreate が false）と、渡し忘れたとき（何も出ない）：</p>
+<div id="preview-notice-create-denied">
+    <?= $this->element('admin_notice_create_link', ['canCreate' => false]) ?>
+    <?= $this->element('admin_notice_create_link') ?>
+</div>
 
 <h2>施設基本情報・営業時間入力（SHOP-008）</h2>
 <p>確認用のため、保存のボタンは置いていません。前の入力とエラーは、values と errors で渡しています。</p>
