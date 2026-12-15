@@ -420,6 +420,20 @@
  * ・2 つのボタンが両方とも「お気に入りを解除」に変わり、施設 1001 のボタンは変わらないことを見る。
  * ・一覧で行を消す動き（data-favorite-list など）は、お気に入り一覧の画面（FAV-007〜FAV-009）を作ってから確認する。
  *
+ * 【公開中のお気に入り施設表示（FAV-007）の確認】
+ * ページのいちばん下の「公開中のお気に入り施設表示（FAV-007）」に、カードが 3 枚並ぶ。
+ * ・1 枚目（こもれびカフェ）：画像、「東京都 渋谷区」「カフェ」、施設名、「専門家 4.3」「一般 3.0」（3 は 3.0 と出る）。
+ * ・2 枚目（はるいろガーデン）：既定の写真（「写真はイメージです」）、専門家評価がないので「専門家 未評価」と出る。
+ *   一般評価に 0 を渡しているが、1〜5 の数ではないので、0.0 ではなく「未評価」と出る。
+ * ・3 枚目（森のよりみちロッジ）：画像・地域・カテゴリがないとき。代替画像が出て、地域とカテゴリの行は出ない。
+ *   評価は、文字の "4.55" が「4.6」、5 が「5.0」と、小数 1 けたにそろって出る。
+ * ・施設名と「詳細を見る」のリンク先が /facilities/（施設の id）であることを見る（施設詳細の画面はまだないので 404 になる）。
+ * ・どのカードも、お気に入りのボタンは「お気に入りを解除」（登録済み）で出る。
+ * ・開発者ツールで、一覧の <ul> に data-favorite-list、各 <li> に data-favorite-item が付いていることを見る。
+ *   Console で次を実行すると、解除に成功したときに E チームの JavaScript がする「行を消す」を試せる。
+ *
+ *     document.querySelector('[data-favorite-list] [data-favorite-facility="2002"]').closest('[data-favorite-item]').remove();
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -1783,3 +1797,39 @@ $previewFavoriteCases = [
     'favorited' => false,
     'variant' => 'card',
 ]) ?>
+
+<h2 id="preview-favorite-card">公開中のお気に入り施設表示（FAV-007）</h2>
+<?php
+$previewFavoriteCards = [
+    [
+        'facilityId' => 2001,
+        'name' => 'こもれびカフェ',
+        'region' => '東京都 渋谷区',
+        'category' => 'カフェ',
+        'imageSrc' => 'cake-logo.png',
+        'expertRating' => 4.3,
+        'generalRating' => 3,
+    ],
+    [
+        'facilityId' => 2002,
+        'name' => 'はるいろガーデン',
+        'region' => '東京都 世田谷区',
+        'category' => '公園',
+        'imageSrc' => 'cake-logo.png',
+        'imageStock' => true,
+        'expertRating' => null,
+        'generalRating' => 0,
+    ],
+    [
+        'facilityId' => 2003,
+        'name' => '森のよりみちロッジ',
+        'expertRating' => '4.55',
+        'generalRating' => 5,
+    ],
+];
+$previewFavoriteCardHtml = [];
+foreach ($previewFavoriteCards as $previewFavoriteCard) {
+    $previewFavoriteCardHtml[] = $this->element('favorite_card', $previewFavoriteCard + ['headingLevel' => 3]);
+}
+?>
+<?= $this->element('favorite_list', ['cards' => $previewFavoriteCardHtml]) ?>
