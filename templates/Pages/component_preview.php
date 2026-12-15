@@ -44,6 +44,11 @@
  * 入力中は「専門家評価入力」、投稿完了は「投稿完了」に aria-current="step" が付き、その前の工程が「（完了）」になる。
  * 「（完了）」などの文字は読み上げ用なので、E チームの CSS ができると画面からは消える。
  *
+ * 【口コミ投稿フロー表示（REV-001）の確認】
+ * ページの下の「口コミ投稿フロー表示」で、投稿の入力中・投稿完了・編集の入力中・更新完了の 4 つを見る。
+ * 投稿は「口コミ入力 → 投稿完了」、編集は「口コミ編集 → 更新完了」の名前になる。
+ * 入力中は 3 番目、完了は 4 番目に aria-current="step" が付き、その前の工程が「（完了）」になる。
+ *
  * 【ログイン案内・利用フロー表示（LOGIN-001）の確認】
  * ページの下の「ログイン案内・利用フロー表示」で、戻り先が口コミの投稿・施設詳細・なし・外部サイトの 4 つを見る。
  * 戻り先ごとに理由の文と流れが変わり、「ログイン」に aria-current="step" が付く。
@@ -735,6 +740,16 @@ $mapPreviews = [
 <?= $this->element('expert_review_flow') ?>
 <h3>投稿完了の表示</h3>
 <?= $this->element('expert_review_flow', ['current' => 'complete']) ?>
+
+<h2>口コミ投稿フロー表示（REV-001）</h2>
+<h3>投稿の入力中</h3>
+<?= $this->element('review_flow') ?>
+<h3>投稿完了の表示</h3>
+<?= $this->element('review_flow', ['current' => 'complete']) ?>
+<h3>編集の入力中</h3>
+<?= $this->element('review_flow', ['mode' => 'edit']) ?>
+<h3>更新完了の表示</h3>
+<?= $this->element('review_flow', ['mode' => 'edit', 'current' => 'complete']) ?>
 
 <h2>ログイン案内・利用フロー表示（LOGIN-001）</h2>
 <p>
