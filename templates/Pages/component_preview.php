@@ -519,14 +519,22 @@
  *
  * ・ほかの一覧（FAV-007・FAV-008 の例）にも、0 件の表示が hidden で隠れて入っている（画面には出ない）。
  *
- * 【お知らせ新規作成フォーム（NOT-004）の確認】
- * ページのいちばん下の「お知らせ新規作成フォーム（NOT-004）」で見る。
+ * 【お知らせ新規作成フォーム・作成・編集フォーム共通操作（NOT-004・NOT-013）の確認】
+ * ページのいちばん下の「お知らせ新規作成フォーム・共通操作（NOT-004・NOT-013）」で見る。
  * ・「初めて開いたとき」：タイトル・本文・掲載開始日時・掲載終了日時が空で、掲載先はどれも選ばれず、
  *   「重要なお知らせにする」にチェックが入っていない。本文の下に「0 / 1000 文字」が出る。
  *   ボタンは左から「キャンセル」「下書き保存」「公開設定して保存」の順。
  * ・「入力エラーで戻ってきたとき」（URL に noticeForm=error が付く）：送った値が入ったまま、タイトル・掲載先・
  *   掲載終了日時の下にエラーが出て、その入力欄に aria-invalid="true" が付く。掲載先は「施設管理画面」が選ばれ、
  *   重要指定にチェックが入り、掲載開始日時は 2026-12-20T10:00 になっている。
+ * ・「入力エラーで戻ってきたとき」には、フォームのいちばん上にエラーの概要（NOT-013）が出る。開くとフォーカスが概要へ移り、
+ *   見出しは「入力内容を確認してください（4 か所）」。タイトル・掲載先・掲載終了日時は入力欄へのリンクで、
+ *   掲載先のリンクを押すと「利用者サイト」のラジオボタンへ移る。最後の「公開状態：」はリンクにならない。
+ * ・「保存に失敗したとき」（URL に noticeForm=failed が付く）：概要の見出しが「保存できませんでした」になり、
+ *   その下に「問題が発生しました。…」の文が出る。入力は残っていて、項目の下にはエラーが出ない。
+ * ・キーボードだけで、Tab キーで上から順に移り、キャンセル・下書き保存・公開設定して保存まで進めることを確かめる（NOT-013）。
+ *   タイトルの欄で Enter キーを押すと「下書き保存」で送られる（送り先はまだないので、エラーの画面になる）。
+ * ・保存のボタンに data-processing-label="保存中…" が付いている（二重送信の防止。動きは E チームの JavaScript）。
  * ・F12 で、<form> に data-leave-guard、「キャンセル」に data-discard-form="admin-notice-form" と
  *   data-discard-modal="admin-notice-discard" が付いていること、キャンセルのリンク先が /admin/notices であることを見る。
  * ・破棄の確認は、E チームの JavaScript ができるまでは、Console で
@@ -2139,9 +2147,19 @@ foreach ($previewUnavailableCards as $previewUnavailableCard) {
     'paged' => true,
 ]) ?>
 
-<h2 id="preview-admin-notice-form">お知らせ新規作成フォーム（NOT-004）</h2>
+<h2 id="preview-admin-notice-form">お知らせ新規作成フォーム・共通操作（NOT-004・NOT-013）</h2>
 <?php
-$previewNoticeFormError = $this->getRequest()->getQuery('noticeForm') === 'error';
+$previewNoticeFormCase = $this->getRequest()->getQuery('noticeForm');
+$previewNoticeFormError = $previewNoticeFormCase === 'error';
+$previewNoticeFormFailed = $previewNoticeFormCase === 'failed';
+$previewNoticeValues = [
+    'title' => str_repeat('年末年始の営業時間の登録をお願いします。', 5),
+    'body' => "12 月 28 日から 1 月 4 日までの営業時間を登録してください。\r\n登録がない日は、通常の営業時間で表示されます。",
+    'target' => NoticeTargets::SHOP,
+    'starts_at' => '2026-12-20T10:00',
+    'ends_at' => '2026-12-19T10:00',
+    'is_important' => '1',
+];
 ?>
 <ul>
     <li>
@@ -2151,22 +2169,26 @@ $previewNoticeFormError = $this->getRequest()->getQuery('noticeForm') === 'error
         <?php $previewNoticeErrorUrl = $this->Url->build('/pages/component_preview?noticeForm=error'); ?>
         <a href="<?= $previewNoticeErrorUrl ?>#preview-admin-notice-form">入力エラーで戻ってきたとき</a>
     </li>
+    <li>
+        <?php $previewNoticeFailedUrl = $this->Url->build('/pages/component_preview?noticeForm=failed'); ?>
+        <a href="<?= $previewNoticeFailedUrl ?>#preview-admin-notice-form">保存に失敗したとき</a>
+    </li>
 </ul>
 <?php if ($previewNoticeFormError) : ?>
     <?= $this->element('admin_notice_form', [
-        'values' => [
-            'title' => str_repeat('年末年始の営業時間の登録をお願いします。', 5),
-            'body' => "12 月 28 日から 1 月 4 日までの営業時間を登録してください。\r\n登録がない日は、通常の営業時間で表示されます。",
-            'target' => NoticeTargets::SHOP,
-            'starts_at' => '2026-12-20T10:00',
-            'ends_at' => '2026-12-19T10:00',
-            'is_important' => '1',
-        ],
+        'values' => $previewNoticeValues,
         'errors' => [
             'title' => ['maxLength' => 'タイトルは 80 文字以内で入力してください。（確認用）'],
             'target' => '掲載先を選び直してください。（確認用）',
             'ends_at' => '掲載終了日時は、掲載開始日時より後にしてください。（確認用）',
+            'status' => '公開状態の値が正しくありません。（確認用。入力欄のない項目のエラー）',
         ],
+    ]) ?>
+<?php elseif ($previewNoticeFormFailed) : ?>
+    <?= $this->element('admin_notice_form', [
+        'values' => $previewNoticeValues,
+        'errors' => [],
+        'message' => NoticeMessages::UNEXPECTED,
     ]) ?>
 <?php else : ?>
     <?= $this->element('admin_notice_form') ?>
