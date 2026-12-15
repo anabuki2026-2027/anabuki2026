@@ -44,6 +44,187 @@
  * 入力中は「専門家評価入力」、投稿完了は「投稿完了」に aria-current="step" が付き、その前の工程が「（完了）」になる。
  * 「（完了）」などの文字は読み上げ用なので、E チームの CSS ができると画面からは消える。
  *
+ * 【口コミ投稿フロー表示（REV-001）の確認】
+ * ページの下の「口コミ投稿フロー表示」で、投稿の入力中・投稿完了・編集の入力中・更新完了の 4 つを見る。
+ * 投稿は「口コミ入力 → 投稿完了」、編集は「口コミ編集 → 更新完了」の名前になる。
+ * 入力中は 3 番目、完了は 4 番目に aria-current="step" が付き、その前の工程が「（完了）」になる。
+ *
+ * 【口コミの投稿対象施設・投稿者表示（REV-004）の確認】
+ * ページの下の「口コミの投稿対象施設・投稿者表示」で、飼育者・承認済みの専門家・確認待ちの専門家・情報が少ないときの 4 つを見る。
+ * 承認済みの専門家だけ「（専門家）」と「一般口コミとして投稿します」の案内が出る。
+ * 確認待ちの専門家と、区分がないときは「〇〇 さんとして投稿します」になる。
+ *
+ * 【口コミの総合評価入力（REV-006）の確認】
+ * ページの下の「口コミの総合評価入力」で、次のことを見る（送信先はないので、送らずに見る）。
+ * ・「総合評価（必須）」のまとまりに 1～5 のラジオボタンが並び、3 が選ばれている（編集のときの保存済みの評価の例）。
+ * ・点数の下にエラーが出て、ラジオボタンに aria-invalid="true" が付いている。
+ * ・Tab で評価へ移動し、矢印キーで点数を選び直せる。
+ * 同じページに 2 つ置くと id とラジオボタンのまとまりが重なるので、例は 1 つだけにしている。
+ *
+ * 【口コミの星評価の選択状態・アクセシビリティ（REV-009）の確認】
+ * 上の「口コミの総合評価入力」で、次のことを見る。
+ * ・点数ごとに ★ と「5 段階中 3」などの文字が出る（文字は読み上げ用なので、E チームの CSS ができると画面からは消える）。
+ * ・★ には aria-hidden="true" が付いている。
+ * ・「選んでいる評価：5 段階中 3」の行は hidden なので、E チームの JavaScript ができるまでは見えない（F12 の Elements で見る）。
+ *
+ * 【口コミのコメント入力（REV-010）の確認】
+ * ページの下の「口コミのコメント入力」で、次のことを見る（送信先はないので、送らずに見る）。
+ * ・書く内容の案内と注意事項が、入力欄の上に出ている。
+ * ・前の入力（2 行）が入っていて、文字数が「39 / 1000 文字」になっている（改行を 1 文字として数える）。
+ * ・入力欄の下にエラーが出て、入力欄に aria-invalid="true" が付いている。
+ * ・文字を入力しても、E チームの JavaScript ができるまでは、文字数は変わらない。
+ * 同じページに 2 つ置くと id が重なるので、例は 1 つだけにしている。
+ *
+ * 【口コミのフォームエラー表示・キャンセル（REV-011）の確認】
+ * ・ページの下の「口コミのフォームエラー表示・キャンセル」の「エラーで戻ってきたときの表示にする」を押す。
+ *   押したあとは、ページを開いたときに、フォーカスがエラーの概要へ移る（リンクを押さずに開いたときは移さない）。
+ * ・概要の見出しは「入力内容を確認してください（3 か所）」。「総合評価」のリンクで上の総合評価の 1 つ目の星へ、
+ *   「コメント」のリンクで上のコメントの入力欄へ移る。項目にないエラーは、リンクなしで最後に出る。
+ * ・「キャンセル」は、施設詳細（/facilities/1）へのリンクになっている。施設詳細の画面はまだないので、押すと 404 になる。
+ * ・入力があるときの確認は、E チームの JavaScript ができるまで出ない。確認用モーダルの見た目は、
+ *   F12 で開発者ツールの Console を開き「document.getElementById('review-discard').showModal()」で見る。
+ *   「入力に戻る」で閉じ、「破棄して戻る」で /facilities/1 へ移動する。
+ *
+ * 【口コミの投稿・更新完了表示（REV-014）の確認】
+ * ページの下の「口コミの投稿・更新完了表示」のリンクで、公開中・確認待ち・結果が分からない、と、投稿・更新を切り替えて見る。
+ * ・見出しは「口コミを投稿しました」（更新では「口コミを更新しました」）で、説明の文に施設名「こもれびカフェ」が入る。
+ * ・公開中・確認待ちでは「公開状態」が出る。確認待ちでは「施設の詳細画面にはまだ出ない」ことが書かれている。
+ * ・結果が分からないときは、公開状態の代わりに、確認の方法の案内が出る（「もう一度投稿してください」は出ない）。
+ * ・リンク：公開中は「施設の詳細で口コミを見る」（/facilities/1?tab=general#reviews）が先、マイページが後。
+ *   確認待ちはマイページが先で、施設詳細のリンクに #reviews が付かない。結果が分からないときはマイページが先。
+ * ・本番では完了の見出しへフォーカスが移るが、このページでは移さない（autofocus を false にしている）。
+ * 施設詳細とマイページの画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ *
+ * 【口コミ画面の専門家評価画面への案内（REV-007）の確認】
+ * ページの下の「口コミ画面の専門家評価画面への案内」で、まだ投稿していない専門家・投稿済みの専門家・専門家でない人の 3 つを見る。
+ * リンクは「専門家評価を投稿する」と「自分の専門家評価を編集する」で、どちらも /expert-review?id=1001 へ行く。
+ * 専門家でない人（資格の確認待ちを含む）のときは、何も出ない。
+ *
+ * 【ログイン案内・利用フロー表示（LOGIN-001）の確認】
+ * ページの下の「ログイン案内・利用フロー表示」で、戻り先が口コミの投稿・施設詳細・なし・外部サイトの 4 つを見る。
+ * 戻り先ごとに理由の文と流れが変わり、「ログイン」に aria-current="step" が付く。
+ * 戻り先なしと外部サイト（//example.com）は、どちらもマイページへ移動する案内になる。ポイントの文は出ない。
+ *
+ * 【メールアドレス入力（LOGIN-003）の確認】
+ * ページの下の「メールアドレス入力」で、空のときと、入力エラーで戻ったときの 2 つを見る。
+ * 1 つ目を空のまま、または「abc」のまま「確認」を押すと、ブラウザーが止めて案内を出す（送られない）。
+ * 2 つ目は、入力したメールアドレスが残り、欄の下にエラーが出て、入力欄に aria-invalid="true" が付く。
+ *
+ * 【パスワード入力（LOGIN-005）の確認】
+ * ページの下の「パスワード入力」で、入力した文字が伏せ字になることを見る。
+ * 1 つ目に入力して「送って戻る」を押すと、このページに戻り、メールアドレスは残るが、パスワードは空になる。
+ * 2 つ目は、欄の下に未入力のエラーが出て、入力欄に aria-invalid="true" が付く。
+ *
+ * 【パスワード表示切替・再設定導線（LOGIN-006）の確認】
+ * 上の「パスワード入力」の 2 つの欄で、「パスワードを忘れた場合」のリンクにマウスを乗せて、行き先の URL を見る。
+ * 1 つ目（戻り先 /review?id=1001）は /password/forgot?redirect=%2Freview%3Fid%3D1001、2 つ目（戻り先なし）は
+ * /password/forgot になる。切りかえのボタンは、E チームの JavaScript ができるまで hidden で見えない
+ * （F12 の開発者ツールの Elements で、data-password-toggle のボタンに aria-pressed="false" が付いていることを見る）。
+ *
+ * 【新規会員登録画面への遷移（LOGIN-012）の確認】
+ * ページの下の「新規会員登録画面への遷移」で、「新規会員登録」にマウスを乗せて、行き先の URL を見る。
+ * 戻り先 /review?id=1001 は /register?redirect=%2Freview%3Fid%3D1001、戻り先なしと外部サイト（//example.com）は
+ * /register になる。ログインしているときは何も出ない（このページはログインの仕組みがまだないので、いつも出る）。
+ *
+ * 【登録案内・利用フロー表示（REG-001）の確認】
+ * ページの下の「登録案内・利用フロー表示」で、戻り先が口コミの投稿・お気に入り一覧・なし・外部サイトの 4 つを見る。
+ * 戻り先ごとに、確認が済んだあとの文と流れが変わり、「新規会員登録」に aria-current="step" が付く。
+ * 戻り先なしと外部サイト（//example.com）は、どちらもマイページへ移動する案内になる。
+ * どの例にも、区分が口コミに表示されることと、資格の確認が済むまで専門家評価を投稿できないことの文が出る。
+ *
+ * 【登録後遷移先の引き継ぎ（REG-002）の確認】
+ * ページの下の「登録後遷移先の引き継ぎ」で、3 つのフォームの「送って戻る」を押す。
+ * 戻り先 /review?id=1001 のフォームは、URL に redirect=%2Freview%3Fid%3D1001 が付き、「送られた redirect」に出る。
+ * 戻り先なしと外部サイト（//example.com）のフォームは、redirect が送られず、「送られた redirect：なし」になる。
+ * 確認用なので GET で送っている（本番の登録のフォームは POST）。
+ *
+ * 【利用者カテゴリ選択（REG-006）の確認】
+ * ページの下の「利用者カテゴリ選択」で、次のことを見る。
+ * ・1 つ目は、どれも選ばれていない。選ばずに「送って戻る」を押すと、ブラウザーが止めて案内を出す。
+ *   選んでから押すと、このページに戻り、選んだ区分が選ばれたままになる。
+ * ・2 つ目は、選択肢にない値（admin）を渡しているので、どれも選ばれず、エラーが出て、ラジオボタンに aria-invalid="true" が付く。
+ * ・F12 の開発者ツールの Elements で、専門家のラジオボタンに aria-describedby="register-category-expert-note" が付いていることを見る。
+ *
+ * 【有識者資格入力欄の表示切替（REG-007）の確認】
+ * 上の「利用者カテゴリ選択」の 1 つ目のフォームの下に、「資格の登録」の枠が出る。
+ * E チームの JavaScript ができるまでは、どの区分を選んでもいつも見える（JavaScript が動かないときと同じ表示）。
+ * F12 の開発者ツールの Elements で、枠に data-register-expert-field="category"・data-register-expert-value="expert" が付き、
+ * </body> の近くに id="register-expert-discard" の確認用モーダル（「入力した資格の情報を消しますか」）があることを見る。
+ * Console で「document.getElementById('register-expert-discard').showModal()」を実行すると、確認用モーダルが開く。
+ *
+ * 【登録フォーム内エラー表示（REG-010）の確認】
+ * ページの下の「登録フォーム内エラー表示」で、「入力の誤り」「システムのエラー」「両方」のリンクを押す。
+ * 押したあとは、ページを開いたときに、フォーカスがエラーの概要へ移る（その位置まで画面が動く）。
+ * 入力の誤りの一覧で「会員区分」のリンクを押すと、上の「利用者カテゴリ選択」の飼育者のラジオボタンへ移る
+ * （ニックネームとメールアドレスの入力欄は、まだないので移らない）。リンクを押さずに開いたときは、フォーカスを移さない。
+ *
+ * 【既存会員ログイン画面への遷移（REG-015）の確認】
+ * ページの下の「既存会員ログイン画面への遷移」で、「すでにアカウントをお持ちの方はログイン」にマウスを乗せて、行き先の URL を見る。
+ * 戻り先 /review?id=1001 は /login?redirect=%2Freview%3Fid%3D1001、戻り先なしと外部サイト（//example.com）は
+ * /login になる。ログインしているときは何も出ない（このページはログインの仕組みがまだないので、いつも出る）。
+ *
+ * 【マイページ見出し・会員向け案内（MEM-001）の確認】
+ * ページの下の「マイページ見出し・会員向け案内」は、ログインしているときだけ出る。
+ * そのまま開いたときは、何も出ない（見出しの下が空になる）ことを見る。
+ * http://localhost:8765/pages/component_preview?previewLogin=1 で開くと（仮のログイン状態）、
+ * 「MY PAGE」「マイページ」の見出しと、確認・管理できることの案内が出る。
+ *
+ * 【会員情報変更画面への導線（MEM-007）の確認】
+ * ページの下の「会員情報変更画面への導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 「会員情報を変更」にマウスを乗せて、行き先の URL が /member/edit であることを見る
+ * （会員情報変更の画面はまだないので、押すと 404 の画面になる）。
+ * F12 の開発者ツールの Elements で、リンクに aria-describedby="mypage-profile-edit-description" が付き、
+ * 変更できる内容の説明の文を指していることを見る。
+ *
+ * 【パスワード変更導線（MEM-008）の確認】
+ * ページの下の「パスワード変更導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 「パスワードを変更」にマウスを乗せて、行き先の URL が /member/password であることを見る
+ * （ログインしていない人向けの再設定 /password/forgot ではない。パスワード変更の画面はまだないので、押すと 404 の画面になる）。
+ * F12 の開発者ツールの Elements で、リンクに aria-describedby="mypage-password-description" が付き、
+ * 再設定との違いの説明の文を指していることを見る。
+ *
+ * 【愛犬プロフィール管理への導線（MEM-011）の確認】
+ * ページの下の「愛犬プロフィール管理への導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 登録済みは「愛犬情報を管理」、未登録は「愛犬を登録」になり、どちらも行き先の URL が /member/dog であることを見る
+ * （愛犬プロフィール管理の画面はまだないので、押すと 404 の画面になる）。
+ * 登録の状態が分からないとき（取り出しに失敗したとき）は、何も出ない。
+ *
+ * 【お気に入り一覧への導線（MEM-013）の確認】
+ * ページの下の「お気に入り一覧への導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 1 件以上と件数が分からないときは「お気に入りをすべて見る」が出て、行き先の URL が /favorites であることを見る
+ * （お気に入り一覧の画面はまだないので、押すと 404 の画面になる）。0 件のときは何も出ない。
+ *
+ * 【各領域の取得失敗・空状態表示（MEM-016）の確認】
+ * ページの下の「各領域の取得失敗・空状態表示」で、領域ごとに「まだない」と「読み込めなかった」の表示を見比べる。
+ * ・「まだない」は「ありません」「登録されていません」の文、「読み込めなかった」は「読み込めませんでした」の文になり、
+ *   見まちがえないことを見る。
+ * ・お気に入りと口コミの「まだない」には「お店を探す」（/search）が出る。
+ * ・「読み込めなかった」には「もう一度読み込む」が出て、押すとこのページを開き直す（URL の条件はそのまま）。
+ *   最後の例（再読み込みしない）には出ない。
+ * ・愛犬の「まだない」と、お気に入りの「読み込めなかった」は、previewLogin=1 で開くと、
+ *   下に MEM-011・MEM-013 のリンクも出る（画面で組み合わせたときの見え方）。
+ *
+ * 【愛犬画像プレビュー（DOG-008）の確認】
+ * ページの下の「愛犬画像プレビュー」のリンクで、写真を登録しているとき・していないときを切り替えて見る。
+ * ・登録しているときは、写真（仮に cake-logo.png）と「今の写真」が出て、F12 の開発者ツールの Elements で、
+ *   画像の alt が「こむぎの写真」になっていることを見る。
+ * ・登録していないときは、共通の画像（dog-fallback.svg。まだないので画像は出ない）と「まだ写真が登録されていません」が出て、
+ *   画像の alt が空（alt=""）になっていることを見る。
+ * ・E チームの JavaScript ができるまでは、ファイルを選んでもプレビューは出ず、「保存する前にここで確認できません」の
+ *   代わりの表示が出たままになる。プレビューの枠（data-image-preview）は hidden で隠れていて、
+ *   data-image-preview-alt が「こむぎの新しい写真」（登録していないときは「愛犬の新しい写真」）になっていることを見る。
+ *
+ * 【マイページへ戻る（DOG-012）の確認】
+ * ページの下の「マイページへ戻る」で、次のことを見る。
+ * ・3 つの「マイページへ戻る」は、どれも行き先の URL が /mypage になっている
+ *   （マイページの画面はまだないので、押すと 404 の画面になる）。
+ * ・F12 の開発者ツールの Elements で、フォームがあるときの 2 つには data-discard-form="preview-dog-image-form" と
+ *   data-discard-modal="dog-profile-discard" が付き、フォームがないときの 1 つには付いていないことを見る。
+ * ・</body> の直前に、id="dog-profile-discard" の <dialog> が 1 つだけあることを見る。
+ * ・入力があるときの確認は、E チームの JavaScript ができるまで出ない。確認用モーダルの見た目は、
+ *   Console で「document.getElementById('dog-profile-discard').showModal()」を実行して見る。
+ *   「入力に戻る」で閉じ、「破棄して戻る」で /mypage へ移動する。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -210,6 +391,74 @@
  * ・「未保存の変更は確認画面に反映されません。…」は hidden で隠れている（E チームの JavaScript で、入力を変えたら出る）。
  * ・「確認画面の上部の帯」の下書き・非公開のリンクで、帯の文を切り替えて見る。下書きでは「下書きの確認（公開されていません）」と
  *   「最後に保存した日時：2026年12月1日 14:30」、非公開では「非公開の施設の確認（公開されていません）」が出る（日時はない）。
+ *
+ * 【お気に入りボタンの初期表示（FAV-003）の確認】
+ * ページのいちばん下の「お気に入りボタンの初期表示（FAV-003）」で、施設詳細用（detail）とカード用（card）の
+ * それぞれで、未登録・登録済み・操作不可の 3 つを見る。
+ * ・未登録は「お気に入りに追加」、登録済みは「お気に入りを解除」の文字になる（card では文字は読み上げ用。
+ *   E チームの CSS ができるまでは、card でも文字が見える）。
+ * ・F12 の開発者ツールで、どの状態でも、登録のフォーム（action が /favorites/add・method が post）と
+ *   解除のフォーム（action が /favorites/delete。隠し項目の _method が DELETE）と操作不可の表示の 3 つがあり、
+ *   今の状態のもの以外に hidden が付いていることを見る。どちらのフォームも facility_id は 1001。
+ * ・押すと送られるが、お気に入りの画面（Controller）はまだないので、404 の画面になる。
+ * ・操作不可は、ボタンを押しても何も起きない（aria-disabled="true"）。下に「お気に入りの状態を読み込めませんでした。」と
+ *   「再読み込み」のリンクが出て、リンク先は今のページ（/pages/component_preview）になる。
+ * ・読み上げ用の文字（visually-hidden）に「：こもれびカフェ（未登録）」などが入っていることを、開発者ツールで見る。
+ *
+ * 【お気に入り状態の画面内同期（FAV-005）の確認】
+ * ページのいちばん下の「お気に入り状態の画面内同期（FAV-005）」に、同じ施設（id 1002）のボタンが、施設詳細用と
+ * カード用で 2 つある。E チームの JavaScript ができるまでは、成功したときに JavaScript がする hidden の付けかえを、
+ * Console で次のように試せる（登録済みにする例。未登録にするなら added を none に、delete を add にかえる）。
+ *
+ *     document.querySelectorAll('[data-favorite-button][data-favorite-facility="1002"]').forEach((el) => {
+ *         el.dataset.favoriteState = 'added';
+ *         el.querySelectorAll('[data-favorite-action], [data-favorite-unavailable]').forEach((part) => {
+ *             part.hidden = part.dataset.favoriteAction !== 'delete';
+ *         });
+ *     });
+ *
+ * ・2 つのボタンが両方とも「お気に入りを解除」に変わり、施設 1001 のボタンは変わらないことを見る。
+ * ・一覧で行を消す動き（data-favorite-list など）は、お気に入り一覧の画面（FAV-007〜FAV-009）を作ってから確認する。
+ *
+ * 【公開中のお気に入り施設表示（FAV-007）の確認】
+ * ページのいちばん下の「公開中のお気に入り施設表示（FAV-007）」に、カードが 3 枚並ぶ。
+ * ・1 枚目（こもれびカフェ）：画像、「東京都 渋谷区」「カフェ」、施設名、「専門家 4.3」「一般 3.0」（3 は 3.0 と出る）。
+ * ・2 枚目（はるいろガーデン）：既定の写真（「写真はイメージです」）、専門家評価がないので「専門家 未評価」と出る。
+ *   一般評価に 0 を渡しているが、1〜5 の数ではないので、0.0 ではなく「未評価」と出る。
+ * ・3 枚目（森のよりみちロッジ）：画像・地域・カテゴリがないとき。代替画像が出て、地域とカテゴリの行は出ない。
+ *   評価は、文字の "4.55" が「4.6」、5 が「5.0」と、小数 1 けたにそろって出る。
+ * ・施設名と「詳細を見る」のリンク先が /facilities/（施設の id）であることを見る（施設詳細の画面はまだないので 404 になる）。
+ * ・どのカードも、お気に入りのボタンは「お気に入りを解除」（登録済み）で出る。
+ * ・開発者ツールで、一覧の <ul> に data-favorite-list、各 <li> に data-favorite-item が付いていることを見る。
+ *   Console で次を実行すると、解除に成功したときに E チームの JavaScript がする「行を消す」を試せる。
+ *
+ *     document.querySelector('[data-favorite-list] [data-favorite-facility="2002"]').closest('[data-favorite-item]').remove();
+ *
+ * 【休業・非公開施設の表示（FAV-008）の確認】
+ * ページのいちばん下の「休業・非公開施設の表示（FAV-008）」に、施設の状態ごとのカードが 4 枚並ぶ。
+ * ・休業（みなとテラスキッチン）：通常のカードに「休業中」の印が出る。施設名と「詳細を見る」のリンクはあり、
+ *   読み上げ用の文字に「（休業中）」が付く。
+ * ・非公開（id 3002）・削除（id 3003）・状態の指定なし（id 3004）：どれも「現在表示できない施設」の見出しと、
+ *   「この施設は現在公開されていないため、…お気に入りから解除できます。」と、文字の見える「お気に入りを解除」のボタンだけが出る。
+ *   施設名（例では「ひみつの施設」を渡している）・画像・地域・カテゴリ・評価・施設詳細へのリンクは出ない。
+ *   ページのソースで「ひみつの施設」を検索して、どこにも出ていないことを見る。
+ *
+ * 【お気に入り 0 件表示・施設検索導線（FAV-009）の確認】
+ * ページのいちばん下の「お気に入り 0 件表示・施設検索導線（FAV-009）」で見る。
+ * ・「お気に入りが 0 件のとき」：「お気に入りはまだありません。」「検索結果や施設の詳細の画面で、…追加できます。」と
+ *   「お店を探す」のリンク（/search）が出る。開発者ツールで、一覧の <ul> に hidden が付いていることを見る。
+ * ・「1 件あって、ほかのページにもあるとき」：カードが 1 枚出て、0 件の表示は hidden で隠れている。
+ *   Console で次を実行すると、解除に成功して行がなくなったときに E チームの JavaScript がする切りかえを試せる。
+ *   「このページのお気に入りは、すべて解除しました。」と「お気に入り一覧を読み込み直す」（/favorites）が出る。
+ *
+ *     const list = document.querySelector('[data-favorite-facility="4001"]').closest('[data-favorite-list]');
+ *     list.querySelector('[data-favorite-item]').remove();
+ *     list.hidden = true;
+ *     const empty = list.nextElementSibling;
+ *     empty.hidden = false;
+ *     empty.focus();
+ *
+ * ・ほかの一覧（FAV-007・FAV-008 の例）にも、0 件の表示が hidden で隠れて入っている（画面には出ない）。
  *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
@@ -610,6 +859,391 @@ $mapPreviews = [
 <?= $this->element('expert_review_flow') ?>
 <h3>投稿完了の表示</h3>
 <?= $this->element('expert_review_flow', ['current' => 'complete']) ?>
+
+<h2>口コミ投稿フロー表示（REV-001）</h2>
+<h3>投稿の入力中</h3>
+<?= $this->element('review_flow') ?>
+<h3>投稿完了の表示</h3>
+<?= $this->element('review_flow', ['current' => 'complete']) ?>
+<h3>編集の入力中</h3>
+<?= $this->element('review_flow', ['mode' => 'edit']) ?>
+<h3>更新完了の表示</h3>
+<?= $this->element('review_flow', ['mode' => 'edit', 'current' => 'complete']) ?>
+
+<h2>口コミの投稿対象施設・投稿者表示（REV-004）</h2>
+<h3>飼育者が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'imageSrc' => 'cake-logo.png',
+    'reviewerName' => 'ゆき',
+    'memberCategory' => 'owner',
+]) ?>
+<h3>承認済みの専門家が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'imageSrc' => 'cake-logo.png',
+    'reviewerName' => '佐藤 あおい',
+    'memberCategory' => 'expert',
+    'isExpert' => true,
+]) ?>
+<h3>資格の確認待ちの専門家が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'reviewerName' => '田中 ひろ',
+    'memberCategory' => 'expert',
+    'isExpert' => false,
+]) ?>
+<h3>画像・地域・会員区分がないとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'reviewerName' => 'ゆき',
+]) ?>
+
+<h2>口コミの総合評価入力（REV-006・REV-009）</h2>
+<p>確認用のため、送信のボタンは置いていません。前の入力とエラーは、value と errors で渡しています。</p>
+<?= $this->Form->create(null, ['id' => 'preview-review-rating']) ?>
+<?= $this->element('review_rating_input', [
+    'value' => 3,
+    'errors' => ['_required' => '総合評価を 1～5 から選んでください。（確認用）'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>口コミのコメント入力（REV-010）</h2>
+<p>確認用のため、送信のボタンは置いていません。前の入力とエラーは、value と errors で渡しています。</p>
+<?= $this->Form->create(null, ['id' => 'preview-review-comment']) ?>
+<?= $this->element('review_comment_input', [
+    'value' => "テラス席は日陰が多く、夏でも休みやすかったです。\r\n水入れも用意されていました。",
+    'errors' => ['maxLength' => 'コメントは 1000 文字以内で入力してください。（確認用）'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2 id="preview-review-errors">口コミのフォームエラー表示・キャンセル（REV-011）</h2>
+<?php $previewReviewErrorsSelected = $this->getRequest()->getQuery('reviewErrors') === '1'; ?>
+<p>
+    <a href="<?= $this->Url->build('/pages/component_preview?reviewErrors=1') ?>">エラーで戻ってきたときの表示にする</a>
+</p>
+<h3>エラーの概要</h3>
+<?= $this->element('review_error_summary', [
+    'errors' => [
+        'rating' => ['_required' => '総合評価を 1～5 から選んでください。（確認用）'],
+        'body' => ['maxLength' => 'コメントは 1000 文字以内で入力してください。（確認用）'],
+        'facility_id' => 'この施設には口コミを投稿できません。（確認用。項目にないエラー）',
+    ],
+    'autofocus' => $previewReviewErrorsSelected,
+]) ?>
+<h3>キャンセル</h3>
+<p>上の「口コミのコメント入力」のフォームを、入力があるかを調べるフォームとして結び付けています。</p>
+<?= $this->element('review_cancel', ['facilityId' => 1, 'formId' => 'preview-review-comment']) ?>
+
+<h2 id="preview-review-complete">口コミの投稿・更新完了表示（REV-014）</h2>
+<?php
+$previewReviewCompleteStatus = $this->getRequest()->getQuery('reviewComplete');
+if (!in_array($previewReviewCompleteStatus, ['published', 'pending', 'unknown'], true)) {
+    $previewReviewCompleteStatus = 'published';
+}
+$previewReviewCompleteUpdate = $this->getRequest()->getQuery('reviewUpdate') === '1';
+$previewReviewCompleteLinks = [
+    '公開中' => ['reviewComplete' => 'published'],
+    '確認待ち' => ['reviewComplete' => 'pending'],
+    '結果が分からない' => ['reviewComplete' => 'unknown'],
+    '公開中（更新）' => ['reviewComplete' => 'published', 'reviewUpdate' => '1'],
+    '結果が分からない（更新）' => ['reviewComplete' => 'unknown', 'reviewUpdate' => '1'],
+];
+?>
+<ul>
+    <?php foreach ($previewReviewCompleteLinks as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <?php $previewLinkUrl = $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)); ?>
+            <a href="<?= $previewLinkUrl ?>#preview-review-complete"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('review_complete', [
+    'facilityId' => 1,
+    'facilityName' => 'こもれびカフェ',
+    'status' => $previewReviewCompleteStatus,
+    'isUpdate' => $previewReviewCompleteUpdate,
+    'autofocus' => false,
+]) ?>
+
+<h2>口コミ画面の専門家評価画面への案内（REV-007）</h2>
+<h3>専門家評価をまだ投稿していない専門家</h3>
+<?= $this->element('review_expert_guide', ['facilityId' => 1001, 'isExpert' => true]) ?>
+<h3>専門家評価を投稿済みの専門家</h3>
+<?= $this->element('review_expert_guide', ['facilityId' => 1001, 'isExpert' => true, 'hasExpertReview' => true]) ?>
+<h3>専門家でない人（この下に何も出なければ正しい）</h3>
+<?= $this->element('review_expert_guide', ['facilityId' => 1001, 'isExpert' => false]) ?>
+
+<h2>ログイン案内・利用フロー表示（LOGIN-001）</h2>
+<p>
+    確認用なので、このページには「ログイン」の大きい見出し（h1）が 4 つ出る。
+    本番のログイン画面では、この部品を 1 つだけ置く。
+</p>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('login_guide', ['redirect' => '/review?id=1001']) ?>
+<h3>戻り先が施設詳細のとき（/facilities/1001?tab=general）</h3>
+<?= $this->element('login_guide', ['redirect' => '/facilities/1001?tab=general']) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('login_guide') ?>
+<h3>戻り先が外部サイトのとき（//example.com。マイページへの案内になる）</h3>
+<?= $this->element('login_guide', ['redirect' => '//example.com']) ?>
+
+<h2>メールアドレス入力（LOGIN-003）</h2>
+<p>確認用なので、2 つの欄の id（login-email）が重なる。本番のログイン画面では、この部品を 1 つだけ置く。</p>
+<h3>はじめて開いたとき（空）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-login-email', 'url' => '#']) ?>
+<?= $this->element('login_email_input') ?>
+<?= $this->Form->button('確認') ?>
+<?= $this->Form->end() ?>
+<h3>入力エラーで戻ったとき（形が違う）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-login-email-error', 'url' => '#']) ?>
+<?= $this->element('login_email_input', [
+    'value' => 'yuki@example',
+    'errors' => ['メールアドレスの形で入力してください。'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>パスワード入力（LOGIN-005）</h2>
+<p>確認用なので、欄の id（login-email・login-password）が重なる。本番のログイン画面では、それぞれ 1 つだけ置く。</p>
+<h3>メールアドレスと並べたとき（送って戻ると、パスワードだけ空になる。戻り先 /review?id=1001）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-login-password']) ?>
+<?= $this->element('login_email_input') ?>
+<?= $this->element('login_password_input', ['redirect' => '/review?id=1001']) ?>
+<?= $this->Form->button('送って戻る') ?>
+<?= $this->Form->end() ?>
+<h3>入力エラーで戻ったとき（未入力）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-login-password-error', 'url' => '#']) ?>
+<?= $this->element('login_password_input', ['errors' => ['パスワードを入力してください。']]) ?>
+<?= $this->Form->end() ?>
+
+<h2>新規会員登録画面への遷移（LOGIN-012）</h2>
+<p>確認用なので、見出しの id（login-register-title）が重なる。本番のログイン画面では、この部品を 1 つだけ置く。</p>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('login_register_link', ['redirect' => '/review?id=1001', 'headingLevel' => 4]) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('login_register_link', ['headingLevel' => 4]) ?>
+<h3>戻り先が外部サイトのとき（//example.com。引き継がない）</h3>
+<?= $this->element('login_register_link', ['redirect' => '//example.com', 'headingLevel' => 4]) ?>
+
+<h2>登録案内・利用フロー表示（REG-001）</h2>
+<p>
+    確認用なので、このページには「新規会員登録」の大きい見出し（h1）が 4 つ出る。
+    本番の新規会員登録画面では、この部品を 1 つだけ置く。
+</p>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('register_guide', ['redirect' => '/review?id=1001']) ?>
+<h3>戻り先がお気に入り一覧のとき（/favorites）</h3>
+<?= $this->element('register_guide', ['redirect' => '/favorites']) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('register_guide') ?>
+<h3>戻り先が外部サイトのとき（//example.com。マイページへの案内になる）</h3>
+<?= $this->element('register_guide', ['redirect' => '//example.com']) ?>
+
+<h2 id="preview-register-redirect">登録後遷移先の引き継ぎ（REG-002）</h2>
+<p>
+    見えない項目なので、画面には何も出ません。「送って戻る」を押すと、送られた値を下に出します。
+    確認用なので GET で送っています（本番の登録のフォームは POST で送ります）。
+</p>
+<?php $previewSentRedirect = $this->getRequest()->getQuery('redirect'); ?>
+<p>送られた redirect：<?= h(is_string($previewSentRedirect) ? $previewSentRedirect : 'なし') ?></p>
+<?php
+$previewRedirectCases = [
+    'review' => ['戻り先が口コミの投稿のとき（/review?id=1001）', '/review?id=1001'],
+    'none' => ['戻り先がないとき', null],
+    'external' => ['戻り先が外部サイトのとき（//example.com。入れない）', '//example.com'],
+];
+?>
+<?php foreach ($previewRedirectCases as $previewCaseKey => [$previewCaseLabel, $previewCaseRedirect]) : ?>
+    <h3><?= h($previewCaseLabel) ?></h3>
+    <?= $this->Form->create(null, [
+        'type' => 'get',
+        'url' => '/pages/component_preview#preview-register-redirect',
+        'id' => 'preview-register-redirect-' . $previewCaseKey,
+    ]) ?>
+    <?= $this->element('register_redirect_input', ['redirect' => $previewCaseRedirect]) ?>
+    <?= $this->Form->button('送って戻る') ?>
+    <?= $this->Form->end() ?>
+<?php endforeach; ?>
+
+<h2>利用者カテゴリ選択（REG-006）</h2>
+<p>
+    確認用なので、2 つの欄の id（register-category-… と category-…）が重なる。
+    本番の新規会員登録画面では、この部品を 1 つだけ置く。
+</p>
+<h3>はじめて開いたとき（未選択。送って戻ると、選んだ区分が残る）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-register-category']) ?>
+<?= $this->element('register_category_select') ?>
+<?= $this->element('register_expert_fields', [
+    'fields' => '<p><label>認定番号（確認用。REG-008・009 の入力欄が入る場所）'
+        . $this->Form->text('preview_certification_number', ['value' => 'DI-2026-00123']) . '</label></p>',
+]) ?>
+<?= $this->Form->button('送って戻る') ?>
+<?= $this->Form->end() ?>
+<h3>入力エラーで戻ったとき（選択肢にない値 admin が送られた）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-register-category-error', 'url' => '#']) ?>
+<?= $this->element('register_category_select', [
+    'value' => 'admin',
+    'errors' => ['あなたに近いものを、選択肢から 1 つ選んでください。（確認用）'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2 id="preview-register-errors">登録フォーム内エラー表示（REG-010）</h2>
+<?php
+$previewRegisterErrorCase = $this->getRequest()->getQuery('registerErrors');
+$previewRegisterErrorLinks = ['入力の誤り' => 'input', 'システムのエラー' => 'system', '両方' => 'both'];
+$previewRegisterErrorSelected = in_array($previewRegisterErrorCase, $previewRegisterErrorLinks, true);
+if (!$previewRegisterErrorSelected) {
+    $previewRegisterErrorCase = 'input';
+}
+?>
+<ul>
+    <?php foreach ($previewRegisterErrorLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'registerErrors' => $previewLinkValue,
+            ])) ?>"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('register_error_summary', [
+    'fields' => [
+        'nickname' => ['label' => 'ニックネーム', 'id' => 'register-nickname'],
+        'email' => ['label' => 'メールアドレス', 'id' => 'register-email'],
+        'category' => ['label' => '会員区分', 'id' => 'category-owner'],
+    ],
+    'errors' => $previewRegisterErrorCase === 'system' ? [] : [
+        'category' => ['_required' => 'あなたに近いものを、選択肢から 1 つ選んでください。（確認用）'],
+        'nickname' => [
+            '_empty' => 'ニックネームを入力してください。（確認用）',
+            'reserved' => '「運営」「公式」などを含む名前は使えません。（確認用）',
+        ],
+        'terms' => '利用規約に同意してください。（確認用。fields にない項目）',
+    ],
+    'systemError' => $previewRegisterErrorCase === 'input' ? null : true,
+    'autofocus' => $previewRegisterErrorSelected,
+]) ?>
+
+<h2>既存会員ログイン画面への遷移（REG-015）</h2>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('register_login_link', ['redirect' => '/review?id=1001']) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('register_login_link') ?>
+<h3>戻り先が外部サイトのとき（//example.com。引き継がない）</h3>
+<?= $this->element('register_login_link', ['redirect' => '//example.com']) ?>
+
+<h2>マイページ見出し・会員向け案内（MEM-001）</h2>
+<p>
+    ログインしているときだけ出ます。URL に previewLogin=1 を付けると、仮のログイン状態になって表示されます。
+    確認用なので、このページには「マイページ」の大きい見出し（h1）が出ます。本番のマイページでは、この部品を 1 つだけ置きます。
+</p>
+<?= $this->element('mypage_guide') ?>
+
+<h2>会員情報変更画面への導線（MEM-007）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<?= $this->element('mypage_profile_edit_link') ?>
+
+<h2>パスワード変更導線（MEM-008）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<?= $this->element('mypage_password_link') ?>
+
+<h2>愛犬プロフィール管理への導線（MEM-011）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<h3>愛犬を登録済みのとき</h3>
+<?= $this->element('mypage_dog_link', ['hasDog' => true]) ?>
+<h3>愛犬が未登録のとき</h3>
+<?= $this->element('mypage_dog_link', ['hasDog' => false]) ?>
+<h3>登録の状態が分からないとき（取り出しに失敗したとき。何も出ない）</h3>
+<?= $this->element('mypage_dog_link') ?>
+
+<h2>お気に入り一覧への導線（MEM-013）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<h3>お気に入りが 3 件のとき</h3>
+<?= $this->element('mypage_favorites_link', ['count' => 3]) ?>
+<h3>お気に入りが 0 件のとき（何も出ない）</h3>
+<?= $this->element('mypage_favorites_link', ['count' => 0]) ?>
+<h3>件数が分からないとき（取り出しに失敗したとき）</h3>
+<?= $this->element('mypage_favorites_link') ?>
+
+<h2>各領域の取得失敗・空状態表示（MEM-016）</h2>
+<p>
+    マイページの各領域で、表示するものがないときの表示です。
+    会員情報と資格の確認の状態は、「まだない」状態がないので、「読み込めなかった」だけです。
+</p>
+<h3>会員情報：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'profile', 'state' => 'failed']) ?>
+<h3>資格の確認の状態：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'expert', 'state' => 'failed']) ?>
+<h3>愛犬：まだない（previewLogin=1 で「愛犬を登録」も出る）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'dog', 'state' => 'empty']) ?>
+<?= $this->element('mypage_dog_link', ['hasDog' => false]) ?>
+<h3>愛犬：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'dog', 'state' => 'failed']) ?>
+<?= $this->element('mypage_dog_link') ?>
+<h3>お気に入り：まだない</h3>
+<?= $this->element('mypage_region_status', ['region' => 'favorites', 'state' => 'empty']) ?>
+<?= $this->element('mypage_favorites_link', ['count' => 0]) ?>
+<h3>お気に入り：読み込めなかった（previewLogin=1 で「お気に入りをすべて見る」も出る）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'favorites', 'state' => 'failed']) ?>
+<?= $this->element('mypage_favorites_link') ?>
+<h3>口コミ：まだない</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'empty']) ?>
+<h3>口コミ：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'failed']) ?>
+<h3>口コミ：読み込めなかった（再読み込みしない。reload を false にしたとき）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'failed', 'reload' => false]) ?>
+
+<h2 id="preview-dog-image">愛犬画像プレビュー（DOG-008）</h2>
+<?php
+$previewDogImageCase = $this->getRequest()->getQuery('dogImage') === 'none' ? 'none' : 'photo';
+$previewDogImageLinks = ['写真を登録しているとき' => 'photo', '写真を登録していないとき' => 'none'];
+?>
+<ul>
+    <?php foreach ($previewDogImageLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'dogImage' => $previewLinkValue,
+            ])) ?>#preview-dog-image"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<p>
+    確認用のため、送信のボタンは置いていません。写真のファイルを選ぶ欄は DOG-007 の範囲なので、
+    この部品とつなぐための目印だけを付けた仮の欄です。
+</p>
+<?= $this->Form->create(null, ['type' => 'file', 'id' => 'preview-dog-image-form']) ?>
+<?= $this->element('dog_image_preview', [
+    'dogName' => $previewDogImageCase === 'photo' ? 'こむぎ' : null,
+    'imageSrc' => $previewDogImageCase === 'photo' ? 'cake-logo.png' : null,
+]) ?>
+<label for="dog-image-file">愛犬の写真（確認用の仮の欄）</label>
+<?= $this->Form->file('dog_image_file', [
+    'id' => 'dog-image-file',
+    'accept' => 'image/png,image/jpeg,image/webp',
+    'aria-describedby' => 'dog-image-file-error',
+    'data-image-input' => true,
+    'data-image-accept' => 'image/png,image/jpeg,image/webp',
+    'data-image-max-bytes' => 2 * 1024 * 1024,
+]) ?>
+<p id="dog-image-file-error"></p>
+<?= $this->Form->end() ?>
+
+<h2>マイページへ戻る（DOG-012）</h2>
+<h3>フォームがあるとき（画面上部とフォーム下部の 2 か所に置いた例）</h3>
+<p>
+    入力があるかを調べるフォームには、上の「愛犬画像プレビュー」のフォームを指定しています。
+    2 か所に置いても、確認用モーダルは 1 つだけ作られます。
+</p>
+<?= $this->element('dog_back_to_mypage', ['formId' => 'preview-dog-image-form']) ?>
+<?= $this->element('dog_back_to_mypage', ['formId' => 'preview-dog-image-form']) ?>
+<h3>フォームがないとき（取得失敗・利用停止。確認なしで戻る）</h3>
+<?= $this->element('dog_back_to_mypage') ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
@@ -1151,4 +1785,135 @@ $previewDraftBanner = $this->getRequest()->getQuery('draftBanner') === 'private'
 <?= $this->element('facility_draft_banner', [
     'status' => $previewDraftBanner,
     'savedAt' => $previewDraftBanner === FacilityStatuses::DRAFT ? '2026-12-01 14:30:00' : null,
+]) ?>
+
+<h2 id="preview-favorite-button">お気に入りボタンの初期表示（FAV-003）</h2>
+<?php
+$previewFavoriteCases = [
+    'none' => ['未登録', false],
+    'added' => ['登録済み', true],
+    'unavailable' => ['操作不可（状態を取得できない）', null],
+];
+?>
+<?php foreach (['detail' => '施設詳細用（detail）', 'card' => '検索結果のカード用（card）'] as $previewVariant => $previewVariantLabel) : ?>
+    <h3><?= h($previewVariantLabel) ?></h3>
+    <?php foreach ($previewFavoriteCases as [$previewCaseLabel, $previewFavorited]) : ?>
+        <h4><?= h($previewCaseLabel) ?></h4>
+        <?= $this->element('favorite_button', [
+            'facilityId' => 1001,
+            'facilityName' => 'こもれびカフェ',
+            'favorited' => $previewFavorited,
+            'variant' => $previewVariant,
+        ]) ?>
+    <?php endforeach; ?>
+<?php endforeach; ?>
+
+<h2 id="preview-favorite-sync">お気に入り状態の画面内同期（FAV-005）</h2>
+<p>同じ施設（id 1002）のボタンが 2 つある。登録・解除に成功したら、両方が同じ状態に変わる（E チームの JavaScript）。</p>
+<h3>施設詳細用（detail）</h3>
+<?= $this->element('favorite_button', [
+    'facilityId' => 1002,
+    'facilityName' => 'みなとテラスキッチン',
+    'favorited' => false,
+]) ?>
+<h3>検索結果のカード用（card）</h3>
+<?= $this->element('favorite_button', [
+    'facilityId' => 1002,
+    'facilityName' => 'みなとテラスキッチン',
+    'favorited' => false,
+    'variant' => 'card',
+]) ?>
+
+<h2 id="preview-favorite-card">公開中のお気に入り施設表示（FAV-007）</h2>
+<?php
+$previewFavoriteCards = [
+    [
+        'facilityId' => 2001,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => 'こもれびカフェ',
+        'region' => '東京都 渋谷区',
+        'category' => 'カフェ',
+        'imageSrc' => 'cake-logo.png',
+        'expertRating' => 4.3,
+        'generalRating' => 3,
+    ],
+    [
+        'facilityId' => 2002,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => 'はるいろガーデン',
+        'region' => '東京都 世田谷区',
+        'category' => '公園',
+        'imageSrc' => 'cake-logo.png',
+        'imageStock' => true,
+        'expertRating' => null,
+        'generalRating' => 0,
+    ],
+    [
+        'facilityId' => 2003,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => '森のよりみちロッジ',
+        'expertRating' => '4.55',
+        'generalRating' => 5,
+    ],
+];
+$previewFavoriteCardHtml = [];
+foreach ($previewFavoriteCards as $previewFavoriteCard) {
+    $previewFavoriteCardHtml[] = $this->element('favorite_card', $previewFavoriteCard + ['headingLevel' => 3]);
+}
+?>
+<?= $this->element('favorite_list', ['cards' => $previewFavoriteCardHtml]) ?>
+
+<h2 id="preview-favorite-unavailable">休業・非公開施設の表示（FAV-008）</h2>
+<?php
+$previewHiddenFacility = [
+    'name' => 'ひみつの施設',
+    'region' => '東京都 港区',
+    'category' => 'カフェ',
+    'imageSrc' => 'cake-logo.png',
+    'expertRating' => 4.0,
+    'generalRating' => 4.0,
+];
+$previewUnavailableCards = [
+    [
+        'facilityId' => 3001,
+        'status' => FacilityStatuses::CLOSED,
+        'name' => 'みなとテラスキッチン',
+        'region' => '神奈川県 横浜市',
+        'category' => 'レストラン',
+        'imageSrc' => 'cake-logo.png',
+        'expertRating' => 4.4,
+        'generalRating' => 4.0,
+    ],
+    ['facilityId' => 3002, 'status' => FacilityStatuses::PRIVATE] + $previewHiddenFacility,
+    ['facilityId' => 3003, 'status' => 'deleted'] + $previewHiddenFacility,
+    ['facilityId' => 3004] + $previewHiddenFacility,
+];
+$previewUnavailableCardHtml = [];
+foreach ($previewUnavailableCards as $previewUnavailableCard) {
+    $previewUnavailableCardHtml[] = $this->element('favorite_card', $previewUnavailableCard);
+}
+?>
+<?= $this->element('favorite_list', [
+    'cards' => $previewUnavailableCardHtml,
+    'label' => '休業・非公開のお気に入りの施設（確認用）',
+]) ?>
+
+<h2 id="preview-favorite-empty">お気に入り 0 件表示・施設検索導線（FAV-009）</h2>
+<h3>お気に入りが 0 件のとき</h3>
+<?= $this->element('favorite_list', ['cards' => [], 'label' => 'お気に入りの施設（0 件の確認用）']) ?>
+<h3>1 件あって、ほかのページにもあるとき（行をすべて解除したときの表示が隠れている）</h3>
+<?= $this->element('favorite_list', [
+    'cards' => [
+        $this->element('favorite_card', [
+            'facilityId' => 4001,
+            'status' => FacilityStatuses::PUBLIC,
+            'name' => 'つきのわ珈琲',
+            'region' => '東京都 目黒区',
+            'category' => 'カフェ',
+            'expertRating' => 4.4,
+            'generalRating' => 4.0,
+        ]),
+    ],
+    'label' => 'お気に入りの施設（ページの確認用）',
+    'paged' => true,
 ]) ?>
