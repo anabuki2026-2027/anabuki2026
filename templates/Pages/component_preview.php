@@ -296,6 +296,17 @@
  *   そのとき「会員・有識者」を選んでいても、どの項目にも aria-current が付かない。
  * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
  *
+ * 【資格申請確認への導線（ADM-008）の確認】
+ * ページの下の「資格申請確認への導線」で、次のことを見る。
+ * ・1 つ目：「資格の確認」の札、「けんじ さん（ドッグインタープリター 3級）」、申請日 2026.10.19
+ *   （UTC の 10/18 18:30 を日本時間で表示）、状態「確認待ち」、「確認する」が出る。
+ * ・2 つ目：名前の <b> がそのまま文字で出る（HTML が動かない）。資格の名前がないので「（1級）」だけ、
+ *   申請日がないので「—」が出る。
+ * ・認定番号とメールアドレスは、どちらにも出ない。
+ * ・「確認する」のリンク先が /admin/users?application=12、/admin/users?application=15 になっている。
+ *   会員管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・「確認する」のリンクの文字に「（けんじ さんの資格申請）」が入っている（E チームの CSS で見た目だけ隠す予定）。
+ *
  * 【施設基本情報・営業時間入力（SHOP-008）の確認】
  * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
  * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
@@ -489,6 +500,7 @@
 use App\View\AdminSections;
 use App\View\BarrierFree;
 use App\View\BusinessHours;
+use App\View\CredentialStatuses;
 use App\View\DogConditions;
 use App\View\FacilityStatuses;
 use App\View\NoticeMessages;
@@ -1424,6 +1436,30 @@ $previewAdminLink = fn(array $query): string => $this->Url->build('/pages/compon
         'allowed' => $previewAdminLimited ? [AdminSections::FACILITIES, AdminSections::NOTICES] : null,
     ])) ?>
 </div>
+
+<h2>資格申請確認への導線（ADM-008）</h2>
+<p>管理者ダッシュボードの要対応一覧に並べる、資格申請の項目の例です。</p>
+<ul class="admin-todo-list">
+    <li>
+        <?= $this->element('admin_credential_todo', [
+            'applicationId' => 12,
+            'applicantName' => 'けんじ',
+            'qualification' => 'ドッグインタープリター',
+            'grade' => '3級',
+            // UTC の 10/18 18:30 は、日本時間では 10/19 03:30。表示は 2026.10.19 になる
+            'appliedAt' => new DateTimeImmutable('2026-10-18 18:30:00', new DateTimeZone('UTC')),
+            'status' => CredentialStatuses::PENDING,
+        ]) ?>
+    </li>
+    <li>
+        <?= $this->element('admin_credential_todo', [
+            'applicationId' => 15,
+            'applicantName' => '<b>さくら</b>',
+            'grade' => '1級',
+            'status' => CredentialStatuses::PENDING,
+        ]) ?>
+    </li>
+</ul>
 
 <h2>施設基本情報・営業時間入力（SHOP-008）</h2>
 <p>確認用のため、保存のボタンは置いていません。前の入力とエラーは、values と errors で渡しています。</p>
