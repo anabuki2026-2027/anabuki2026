@@ -443,6 +443,23 @@
  *   施設名（例では「ひみつの施設」を渡している）・画像・地域・カテゴリ・評価・施設詳細へのリンクは出ない。
  *   ページのソースで「ひみつの施設」を検索して、どこにも出ていないことを見る。
  *
+ * 【お気に入り 0 件表示・施設検索導線（FAV-009）の確認】
+ * ページのいちばん下の「お気に入り 0 件表示・施設検索導線（FAV-009）」で見る。
+ * ・「お気に入りが 0 件のとき」：「お気に入りはまだありません。」「検索結果や施設の詳細の画面で、…追加できます。」と
+ *   「お店を探す」のリンク（/search）が出る。開発者ツールで、一覧の <ul> に hidden が付いていることを見る。
+ * ・「1 件あって、ほかのページにもあるとき」：カードが 1 枚出て、0 件の表示は hidden で隠れている。
+ *   Console で次を実行すると、解除に成功して行がなくなったときに E チームの JavaScript がする切りかえを試せる。
+ *   「このページのお気に入りは、すべて解除しました。」と「お気に入り一覧を読み込み直す」（/favorites）が出る。
+ *
+ *     const list = document.querySelector('[data-favorite-facility="4001"]').closest('[data-favorite-list]');
+ *     list.querySelector('[data-favorite-item]').remove();
+ *     list.hidden = true;
+ *     const empty = list.nextElementSibling;
+ *     empty.hidden = false;
+ *     empty.focus();
+ *
+ * ・ほかの一覧（FAV-007・FAV-008 の例）にも、0 件の表示が hidden で隠れて入っている（画面には出ない）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -1879,4 +1896,24 @@ foreach ($previewUnavailableCards as $previewUnavailableCard) {
 <?= $this->element('favorite_list', [
     'cards' => $previewUnavailableCardHtml,
     'label' => '休業・非公開のお気に入りの施設（確認用）',
+]) ?>
+
+<h2 id="preview-favorite-empty">お気に入り 0 件表示・施設検索導線（FAV-009）</h2>
+<h3>お気に入りが 0 件のとき</h3>
+<?= $this->element('favorite_list', ['cards' => [], 'label' => 'お気に入りの施設（0 件の確認用）']) ?>
+<h3>1 件あって、ほかのページにもあるとき（行をすべて解除したときの表示が隠れている）</h3>
+<?= $this->element('favorite_list', [
+    'cards' => [
+        $this->element('favorite_card', [
+            'facilityId' => 4001,
+            'status' => FacilityStatuses::PUBLIC,
+            'name' => 'つきのわ珈琲',
+            'region' => '東京都 目黒区',
+            'category' => 'カフェ',
+            'expertRating' => 4.4,
+            'generalRating' => 4.0,
+        ]),
+    ],
+    'label' => 'お気に入りの施設（ページの確認用）',
+    'paged' => true,
 ]) ?>

@@ -94,6 +94,8 @@
  * | data-favorite-list    | 一覧（<ul> など）                  | 解除したら行を消す一覧                                |
  * | data-favorite-item    | 一覧の 1 行（<li> など）           | 施設 1 件分。中に、その施設のこの部品を 1 つだけ置く  |
  * | data-favorite-empty   | 0 件の表示（hidden を付けておく）  | 行がなくなったら見せる。tabindex="-1" を付ける        |
+ * data-favorite-empty は、data-favorite-list のすぐ次（同じ親の中の、次の要素）に置く。どの一覧の 0 件の表示かが分かるように。
+ * お気に入り一覧では、favorite_list.php が、この形で出す（0 件の表示は favorite_empty.php）。
  * お気に入りのみの検索（FAV-010。絞り込み中に解除した施設を検索結果から除く）も、同じ目印で消せるようにする。
  *
  * 【文言とアイコン】（FAV-003「未登録」「登録済み」「アクセシビリティ」）
