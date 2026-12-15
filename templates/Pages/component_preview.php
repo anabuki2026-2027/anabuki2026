@@ -49,6 +49,11 @@
  * 投稿は「口コミ入力 → 投稿完了」、編集は「口コミ編集 → 更新完了」の名前になる。
  * 入力中は 3 番目、完了は 4 番目に aria-current="step" が付き、その前の工程が「（完了）」になる。
  *
+ * 【口コミの投稿対象施設・投稿者表示（REV-004）の確認】
+ * ページの下の「口コミの投稿対象施設・投稿者表示」で、飼育者・承認済みの専門家・確認待ちの専門家・情報が少ないときの 4 つを見る。
+ * 承認済みの専門家だけ「（専門家）」と「一般口コミとして投稿します」の案内が出る。
+ * 確認待ちの専門家と、区分がないときは「〇〇 さんとして投稿します」になる。
+ *
  * 【ログイン案内・利用フロー表示（LOGIN-001）の確認】
  * ページの下の「ログイン案内・利用フロー表示」で、戻り先が口コミの投稿・施設詳細・なし・外部サイトの 4 つを見る。
  * 戻り先ごとに理由の文と流れが変わり、「ログイン」に aria-current="step" が付く。
@@ -750,6 +755,42 @@ $mapPreviews = [
 <?= $this->element('review_flow', ['mode' => 'edit']) ?>
 <h3>更新完了の表示</h3>
 <?= $this->element('review_flow', ['mode' => 'edit', 'current' => 'complete']) ?>
+
+<h2>口コミの投稿対象施設・投稿者表示（REV-004）</h2>
+<h3>飼育者が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'imageSrc' => 'cake-logo.png',
+    'reviewerName' => 'ゆき',
+    'memberCategory' => 'owner',
+]) ?>
+<h3>承認済みの専門家が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'imageSrc' => 'cake-logo.png',
+    'reviewerName' => '佐藤 あおい',
+    'memberCategory' => 'expert',
+    'isExpert' => true,
+]) ?>
+<h3>資格の確認待ちの専門家が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'reviewerName' => '田中 ひろ',
+    'memberCategory' => 'expert',
+    'isExpert' => false,
+]) ?>
+<h3>画像・地域・会員区分がないとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'reviewerName' => 'ゆき',
+]) ?>
 
 <h2>ログイン案内・利用フロー表示（LOGIN-001）</h2>
 <p>
