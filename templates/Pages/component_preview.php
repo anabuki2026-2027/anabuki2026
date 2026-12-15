@@ -85,6 +85,16 @@
  *   F12 で開発者ツールの Console を開き「document.getElementById('review-discard').showModal()」で見る。
  *   「入力に戻る」で閉じ、「破棄して戻る」で /facilities/1 へ移動する。
  *
+ * 【口コミの投稿・更新完了表示（REV-014）の確認】
+ * ページの下の「口コミの投稿・更新完了表示」のリンクで、公開中・確認待ち・結果が分からない、と、投稿・更新を切り替えて見る。
+ * ・見出しは「口コミを投稿しました」（更新では「口コミを更新しました」）で、説明の文に施設名「こもれびカフェ」が入る。
+ * ・公開中・確認待ちでは「公開状態」が出る。確認待ちでは「施設の詳細画面にはまだ出ない」ことが書かれている。
+ * ・結果が分からないときは、公開状態の代わりに、確認の方法の案内が出る（「もう一度投稿してください」は出ない）。
+ * ・リンク：公開中は「施設の詳細で口コミを見る」（/facilities/1?tab=general#reviews）が先、マイページが後。
+ *   確認待ちはマイページが先で、施設詳細のリンクに #reviews が付かない。結果が分からないときはマイページが先。
+ * ・本番では完了の見出しへフォーカスが移るが、このページでは移さない（autofocus を false にしている）。
+ * 施設詳細とマイページの画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ *
  * 【口コミ画面の専門家評価画面への案内（REV-007）の確認】
  * ページの下の「口コミ画面の専門家評価画面への案内」で、まだ投稿していない専門家・投稿済みの専門家・専門家でない人の 3 つを見る。
  * リンクは「専門家評価を投稿する」と「自分の専門家評価を編集する」で、どちらも /expert-review?id=1001 へ行く。
@@ -863,6 +873,37 @@ $mapPreviews = [
 <h3>キャンセル</h3>
 <p>上の「口コミのコメント入力」のフォームを、入力があるかを調べるフォームとして結び付けています。</p>
 <?= $this->element('review_cancel', ['facilityId' => 1, 'formId' => 'preview-review-comment']) ?>
+
+<h2 id="preview-review-complete">口コミの投稿・更新完了表示（REV-014）</h2>
+<?php
+$previewReviewCompleteStatus = $this->getRequest()->getQuery('reviewComplete');
+if (!in_array($previewReviewCompleteStatus, ['published', 'pending', 'unknown'], true)) {
+    $previewReviewCompleteStatus = 'published';
+}
+$previewReviewCompleteUpdate = $this->getRequest()->getQuery('reviewUpdate') === '1';
+$previewReviewCompleteLinks = [
+    '公開中' => ['reviewComplete' => 'published'],
+    '確認待ち' => ['reviewComplete' => 'pending'],
+    '結果が分からない' => ['reviewComplete' => 'unknown'],
+    '公開中（更新）' => ['reviewComplete' => 'published', 'reviewUpdate' => '1'],
+    '結果が分からない（更新）' => ['reviewComplete' => 'unknown', 'reviewUpdate' => '1'],
+];
+?>
+<ul>
+    <?php foreach ($previewReviewCompleteLinks as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <?php $previewLinkUrl = $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)); ?>
+            <a href="<?= $previewLinkUrl ?>#preview-review-complete"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('review_complete', [
+    'facilityId' => 1,
+    'facilityName' => 'こもれびカフェ',
+    'status' => $previewReviewCompleteStatus,
+    'isUpdate' => $previewReviewCompleteUpdate,
+    'autofocus' => false,
+]) ?>
 
 <h2>口コミ画面の専門家評価画面への案内（REV-007）</h2>
 <h3>専門家評価をまだ投稿していない専門家</h3>
