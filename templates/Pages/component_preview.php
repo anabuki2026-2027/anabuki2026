@@ -138,6 +138,16 @@
  * 1 件以上と件数が分からないときは「お気に入りをすべて見る」が出て、行き先の URL が /favorites であることを見る
  * （お気に入り一覧の画面はまだないので、押すと 404 の画面になる）。0 件のときは何も出ない。
  *
+ * 【各領域の取得失敗・空状態表示（MEM-016）の確認】
+ * ページの下の「各領域の取得失敗・空状態表示」で、領域ごとに「まだない」と「読み込めなかった」の表示を見比べる。
+ * ・「まだない」は「ありません」「登録されていません」の文、「読み込めなかった」は「読み込めませんでした」の文になり、
+ *   見まちがえないことを見る。
+ * ・お気に入りと口コミの「まだない」には「お店を探す」（/search）が出る。
+ * ・「読み込めなかった」には「もう一度読み込む」が出て、押すとこのページを開き直す（URL の条件はそのまま）。
+ *   最後の例（再読み込みしない）には出ない。
+ * ・愛犬の「まだない」と、お気に入りの「読み込めなかった」は、previewLogin=1 で開くと、
+ *   下に MEM-011・MEM-013 のリンクも出る（画面で組み合わせたときの見え方）。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -894,6 +904,34 @@ if (!$previewRegisterErrorSelected) {
 <?= $this->element('mypage_favorites_link', ['count' => 0]) ?>
 <h3>件数が分からないとき（取り出しに失敗したとき）</h3>
 <?= $this->element('mypage_favorites_link') ?>
+
+<h2>各領域の取得失敗・空状態表示（MEM-016）</h2>
+<p>
+    マイページの各領域で、表示するものがないときの表示です。
+    会員情報と資格の確認の状態は、「まだない」状態がないので、「読み込めなかった」だけです。
+</p>
+<h3>会員情報：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'profile', 'state' => 'failed']) ?>
+<h3>資格の確認の状態：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'expert', 'state' => 'failed']) ?>
+<h3>愛犬：まだない（previewLogin=1 で「愛犬を登録」も出る）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'dog', 'state' => 'empty']) ?>
+<?= $this->element('mypage_dog_link', ['hasDog' => false]) ?>
+<h3>愛犬：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'dog', 'state' => 'failed']) ?>
+<?= $this->element('mypage_dog_link') ?>
+<h3>お気に入り：まだない</h3>
+<?= $this->element('mypage_region_status', ['region' => 'favorites', 'state' => 'empty']) ?>
+<?= $this->element('mypage_favorites_link', ['count' => 0]) ?>
+<h3>お気に入り：読み込めなかった（previewLogin=1 で「お気に入りをすべて見る」も出る）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'favorites', 'state' => 'failed']) ?>
+<?= $this->element('mypage_favorites_link') ?>
+<h3>口コミ：まだない</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'empty']) ?>
+<h3>口コミ：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'failed']) ?>
+<h3>口コミ：読み込めなかった（再読み込みしない。reload を false にしたとき）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'failed', 'reload' => false]) ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
