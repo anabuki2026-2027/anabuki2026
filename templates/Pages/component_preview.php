@@ -519,7 +519,22 @@
  *
  * ・ほかの一覧（FAV-007・FAV-008 の例）にも、0 件の表示が hidden で隠れて入っている（画面には出ない）。
  *
- * 【通知の確認（NOTICE-001〜005）】
+ * 【お知らせ新規作成フォーム（NOT-004）の確認】
+ * ページのいちばん下の「お知らせ新規作成フォーム（NOT-004）」で見る。
+ * ・「初めて開いたとき」：タイトル・本文・掲載開始日時・掲載終了日時が空で、掲載先はどれも選ばれず、
+ *   「重要なお知らせにする」にチェックが入っていない。本文の下に「0 / 1000 文字」が出る。
+ *   ボタンは左から「キャンセル」「下書き保存」「公開設定して保存」の順。
+ * ・「入力エラーで戻ってきたとき」（URL に noticeForm=error が付く）：送った値が入ったまま、タイトル・掲載先・
+ *   掲載終了日時の下にエラーが出て、その入力欄に aria-invalid="true" が付く。掲載先は「施設管理画面」が選ばれ、
+ *   重要指定にチェックが入り、掲載開始日時は 2026-12-20T10:00 になっている。
+ * ・F12 で、<form> に data-leave-guard、「キャンセル」に data-discard-form="admin-notice-form" と
+ *   data-discard-modal="admin-notice-discard" が付いていること、キャンセルのリンク先が /admin/notices であることを見る。
+ * ・破棄の確認は、E チームの JavaScript ができるまでは、Console で
+ *   document.getElementById('admin-notice-discard').showModal() を実行して見る。
+ *   「破棄して戻る」のリンク先が /admin/notices で、data-leave-confirmed が付いている。
+ * ・保存のボタンの送り先は /admin/notices/add。お知らせ管理の画面はまだないので、送るとエラーの画面になる
+ *   （必須の項目が空のときは、ブラウザーが送る前に止める）。
+ * * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
  * ・E チームの CSS と JavaScript ができるまでは、色や位置は付かず、閉じるボタンも隠れたまま（hidden）。
@@ -541,6 +556,7 @@ use App\View\CredentialStatuses;
 use App\View\DogConditions;
 use App\View\FacilityStatuses;
 use App\View\NoticeMessages;
+use App\View\NoticeTargets;
 use App\View\ReportReasons;
 use App\View\ReviewCategories;
 use App\View\ReviewTabs;
@@ -2122,3 +2138,36 @@ foreach ($previewUnavailableCards as $previewUnavailableCard) {
     'label' => 'お気に入りの施設（ページの確認用）',
     'paged' => true,
 ]) ?>
+
+<h2 id="preview-admin-notice-form">お知らせ新規作成フォーム（NOT-004）</h2>
+<?php
+$previewNoticeFormError = $this->getRequest()->getQuery('noticeForm') === 'error';
+?>
+<ul>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-admin-notice-form">初めて開いたとき</a>
+    </li>
+    <li>
+        <?php $previewNoticeErrorUrl = $this->Url->build('/pages/component_preview?noticeForm=error'); ?>
+        <a href="<?= $previewNoticeErrorUrl ?>#preview-admin-notice-form">入力エラーで戻ってきたとき</a>
+    </li>
+</ul>
+<?php if ($previewNoticeFormError) : ?>
+    <?= $this->element('admin_notice_form', [
+        'values' => [
+            'title' => str_repeat('年末年始の営業時間の登録をお願いします。', 5),
+            'body' => "12 月 28 日から 1 月 4 日までの営業時間を登録してください。\r\n登録がない日は、通常の営業時間で表示されます。",
+            'target' => NoticeTargets::SHOP,
+            'starts_at' => '2026-12-20T10:00',
+            'ends_at' => '2026-12-19T10:00',
+            'is_important' => '1',
+        ],
+        'errors' => [
+            'title' => ['maxLength' => 'タイトルは 80 文字以内で入力してください。（確認用）'],
+            'target' => '掲載先を選び直してください。（確認用）',
+            'ends_at' => '掲載終了日時は、掲載開始日時より後にしてください。（確認用）',
+        ],
+    ]) ?>
+<?php else : ?>
+    <?= $this->element('admin_notice_form') ?>
+<?php endif; ?>
