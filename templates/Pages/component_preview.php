@@ -323,6 +323,14 @@
  *   お知らせ管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
  * ・作成権限がない管理者の例と、渡し忘れた例には、何も出ない（F12 で見ると、枠の div の中が空）。
  *
+ * 【利用者サイト・施設管理画面の確認（ADM-012）の確認】
+ * ページの下の「利用者サイト・施設管理画面の確認」で、次のことを見る。
+ * ・「利用者サイトを確認する」を押すと、新しい画面（タブ）でトップページが開く。
+ * ・「施設管理画面を確認する（閲覧のみ）」のリンク先が、1 つ目は /manage、2 つ目は /manage/1 になっている。
+ *   施設管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・どちらのリンクにも target="_blank" と rel="noopener" が付き、リンクの文字に「（新しい画面で開きます）」が入っている。
+ * ・施設管理画面のリンクの下に「運営管理者のまま表示します。…」の説明が出る。
+ *
  * 【施設基本情報・営業時間入力（SHOP-008）の確認】
  * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
  * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
@@ -1512,6 +1520,16 @@ $previewAdminLink = fn(array $query): string => $this->Url->build('/pages/compon
 <div id="preview-notice-create-denied">
     <?= $this->element('admin_notice_create_link', ['canCreate' => false]) ?>
     <?= $this->element('admin_notice_create_link') ?>
+</div>
+
+<h2>利用者サイト・施設管理画面の確認（ADM-012）</h2>
+<p>施設が決まっていない画面（ダッシュボードなど）：</p>
+<div id="preview-site-links">
+    <?= $this->element('admin_site_links') ?>
+</div>
+<p>施設が決まっている画面（施設の編集画面など。facilityId が 1）：</p>
+<div id="preview-site-links-facility">
+    <?= $this->element('admin_site_links', ['facilityId' => 1]) ?>
 </div>
 
 <h2>施設基本情報・営業時間入力（SHOP-008）</h2>
