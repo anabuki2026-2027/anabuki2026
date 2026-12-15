@@ -285,6 +285,17 @@
  * ・「届いた評価」に 6 件、「運営からのお知らせ」に 2 件が出る。
  * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
  *
+ * 【運営管理画面の管理メニュー（ADM-002）の確認】
+ * ページの下の「運営管理画面の管理メニュー」で、次のことを見る。
+ * ・5 つの項目が、ホーム、施設、会員・有識者、口コミ・通報、お知らせ、の順に並ぶ。
+ * ・各項目のリンク先が /admin、/admin/facilities、/admin/users、/admin/reviews、/admin/notices になっている。
+ *   運営管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・「選ぶ項目を切り替える」のリンクで項目を変えると、その項目にだけ aria-current="page" が付く。
+ *   「指定なし」では、このページは管理画面ではないので、どの項目にも付かない。
+ * ・「権限を切り替える」で「施設とお知らせだけ」にすると、ホーム・施設・お知らせの 3 つだけが出る。
+ *   そのとき「会員・有識者」を選んでいても、どの項目にも aria-current が付かない。
+ * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
+ *
  * 【施設基本情報・営業時間入力（SHOP-008）の確認】
  * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
  * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
@@ -475,6 +486,7 @@
  *   警告・エラーは、"success" を "warning"・"error" に、"status" を "alert" にかえる。
  */
 
+use App\View\AdminSections;
 use App\View\BarrierFree;
 use App\View\BusinessHours;
 use App\View\DogConditions;
@@ -1374,6 +1386,43 @@ if (!in_array($previewQrStatus, ['public', 'closed', 'draft', 'private'], true))
         'current' => $previewSection,
         'counts' => [ShopSections::REVIEWS => 6, ShopSections::NOTICES => 2, ShopSections::PHOTOS => 0],
     ]) ?>
+</div>
+
+<h2>運営管理画面の管理メニュー（ADM-002）</h2>
+<p>
+    本番では、選んでいる項目は表示中の画面の Controller から決まり、権限で使える項目は D チームが渡します。
+    このページでは、URL の adminSection と adminAllowed の値で同じことをしています。
+</p>
+<?php
+$previewAdminSection = $this->getRequest()->getQuery('adminSection');
+$previewAdminLimited = $this->getRequest()->getQuery('adminAllowed') === 'limited';
+$previewAdminLink = fn(array $query): string => $this->Url->build('/pages/component_preview?' . http_build_query(
+    $query + array_filter([
+        'adminSection' => AdminSections::isValid($previewAdminSection) ? $previewAdminSection : null,
+        'adminAllowed' => $previewAdminLimited ? 'limited' : null,
+    ]),
+)) . '#preview-admin-menu';
+?>
+<p>選ぶ項目を切り替える：</p>
+<ul>
+    <?php foreach (array_merge(array_keys(AdminSections::LABELS), ['']) as $previewAdminKey) : ?>
+        <li>
+            <a href="<?= $previewAdminLink(['adminSection' => $previewAdminKey]) ?>">
+                <?= h($previewAdminKey !== '' ? $previewAdminKey : '指定なし') ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<p>権限を切り替える：</p>
+<ul>
+    <li><a href="<?= $previewAdminLink(['adminAllowed' => '']) ?>">すべての項目（運営管理者）</a></li>
+    <li><a href="<?= $previewAdminLink(['adminAllowed' => 'limited']) ?>">施設とお知らせだけ</a></li>
+</ul>
+<div id="preview-admin-menu">
+    <?= $this->element('admin_menu', array_filter([
+        'current' => AdminSections::isValid($previewAdminSection) ? $previewAdminSection : null,
+        'allowed' => $previewAdminLimited ? [AdminSections::FACILITIES, AdminSections::NOTICES] : null,
+    ])) ?>
 </div>
 
 <h2>施設基本情報・営業時間入力（SHOP-008）</h2>
