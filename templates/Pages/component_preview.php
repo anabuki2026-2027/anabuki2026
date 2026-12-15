@@ -434,6 +434,15 @@
  *
  *     document.querySelector('[data-favorite-list] [data-favorite-facility="2002"]').closest('[data-favorite-item]').remove();
  *
+ * 【休業・非公開施設の表示（FAV-008）の確認】
+ * ページのいちばん下の「休業・非公開施設の表示（FAV-008）」に、施設の状態ごとのカードが 4 枚並ぶ。
+ * ・休業（みなとテラスキッチン）：通常のカードに「休業中」の印が出る。施設名と「詳細を見る」のリンクはあり、
+ *   読み上げ用の文字に「（休業中）」が付く。
+ * ・非公開（id 3002）・削除（id 3003）・状態の指定なし（id 3004）：どれも「現在表示できない施設」の見出しと、
+ *   「この施設は現在公開されていないため、…お気に入りから解除できます。」と、文字の見える「お気に入りを解除」のボタンだけが出る。
+ *   施設名（例では「ひみつの施設」を渡している）・画像・地域・カテゴリ・評価・施設詳細へのリンクは出ない。
+ *   ページのソースで「ひみつの施設」を検索して、どこにも出ていないことを見る。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -1803,6 +1812,7 @@ $previewFavoriteCases = [
 $previewFavoriteCards = [
     [
         'facilityId' => 2001,
+        'status' => FacilityStatuses::PUBLIC,
         'name' => 'こもれびカフェ',
         'region' => '東京都 渋谷区',
         'category' => 'カフェ',
@@ -1812,6 +1822,7 @@ $previewFavoriteCards = [
     ],
     [
         'facilityId' => 2002,
+        'status' => FacilityStatuses::PUBLIC,
         'name' => 'はるいろガーデン',
         'region' => '東京都 世田谷区',
         'category' => '公園',
@@ -1822,6 +1833,7 @@ $previewFavoriteCards = [
     ],
     [
         'facilityId' => 2003,
+        'status' => FacilityStatuses::PUBLIC,
         'name' => '森のよりみちロッジ',
         'expertRating' => '4.55',
         'generalRating' => 5,
@@ -1833,3 +1845,38 @@ foreach ($previewFavoriteCards as $previewFavoriteCard) {
 }
 ?>
 <?= $this->element('favorite_list', ['cards' => $previewFavoriteCardHtml]) ?>
+
+<h2 id="preview-favorite-unavailable">休業・非公開施設の表示（FAV-008）</h2>
+<?php
+$previewHiddenFacility = [
+    'name' => 'ひみつの施設',
+    'region' => '東京都 港区',
+    'category' => 'カフェ',
+    'imageSrc' => 'cake-logo.png',
+    'expertRating' => 4.0,
+    'generalRating' => 4.0,
+];
+$previewUnavailableCards = [
+    [
+        'facilityId' => 3001,
+        'status' => FacilityStatuses::CLOSED,
+        'name' => 'みなとテラスキッチン',
+        'region' => '神奈川県 横浜市',
+        'category' => 'レストラン',
+        'imageSrc' => 'cake-logo.png',
+        'expertRating' => 4.4,
+        'generalRating' => 4.0,
+    ],
+    ['facilityId' => 3002, 'status' => FacilityStatuses::PRIVATE] + $previewHiddenFacility,
+    ['facilityId' => 3003, 'status' => 'deleted'] + $previewHiddenFacility,
+    ['facilityId' => 3004] + $previewHiddenFacility,
+];
+$previewUnavailableCardHtml = [];
+foreach ($previewUnavailableCards as $previewUnavailableCard) {
+    $previewUnavailableCardHtml[] = $this->element('favorite_card', $previewUnavailableCard);
+}
+?>
+<?= $this->element('favorite_list', [
+    'cards' => $previewUnavailableCardHtml,
+    'label' => '休業・非公開のお気に入りの施設（確認用）',
+]) ?>
