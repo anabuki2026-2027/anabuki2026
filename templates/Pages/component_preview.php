@@ -397,12 +397,28 @@
  * それぞれで、未登録・登録済み・操作不可の 3 つを見る。
  * ・未登録は「お気に入りに追加」、登録済みは「お気に入りを解除」の文字になる（card では文字は読み上げ用。
  *   E チームの CSS ができるまでは、card でも文字が見える）。
- * ・F12 の開発者ツールで、未登録のフォームは action が /favorites/add・method が post、登録済みは action が
- *   /favorites/delete で、隠し項目の _method が DELETE になっていることと、どちらも facility_id が 1001 であることを見る。
+ * ・F12 の開発者ツールで、どの状態でも、登録のフォーム（action が /favorites/add・method が post）と
+ *   解除のフォーム（action が /favorites/delete。隠し項目の _method が DELETE）と操作不可の表示の 3 つがあり、
+ *   今の状態のもの以外に hidden が付いていることを見る。どちらのフォームも facility_id は 1001。
  * ・押すと送られるが、お気に入りの画面（Controller）はまだないので、404 の画面になる。
  * ・操作不可は、ボタンを押しても何も起きない（aria-disabled="true"）。下に「お気に入りの状態を読み込めませんでした。」と
  *   「再読み込み」のリンクが出て、リンク先は今のページ（/pages/component_preview）になる。
  * ・読み上げ用の文字（visually-hidden）に「：こもれびカフェ（未登録）」などが入っていることを、開発者ツールで見る。
+ *
+ * 【お気に入り状態の画面内同期（FAV-005）の確認】
+ * ページのいちばん下の「お気に入り状態の画面内同期（FAV-005）」に、同じ施設（id 1002）のボタンが、施設詳細用と
+ * カード用で 2 つある。E チームの JavaScript ができるまでは、成功したときに JavaScript がする hidden の付けかえを、
+ * Console で次のように試せる（登録済みにする例。未登録にするなら added を none に、delete を add にかえる）。
+ *
+ *     document.querySelectorAll('[data-favorite-button][data-favorite-facility="1002"]').forEach((el) => {
+ *         el.dataset.favoriteState = 'added';
+ *         el.querySelectorAll('[data-favorite-action], [data-favorite-unavailable]').forEach((part) => {
+ *             part.hidden = part.dataset.favoriteAction !== 'delete';
+ *         });
+ *     });
+ *
+ * ・2 つのボタンが両方とも「お気に入りを解除」に変わり、施設 1001 のボタンは変わらないことを見る。
+ * ・一覧で行を消す動き（data-favorite-list など）は、お気に入り一覧の画面（FAV-007〜FAV-009）を作ってから確認する。
  *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
@@ -1751,3 +1767,19 @@ $previewFavoriteCases = [
         ]) ?>
     <?php endforeach; ?>
 <?php endforeach; ?>
+
+<h2 id="preview-favorite-sync">お気に入り状態の画面内同期（FAV-005）</h2>
+<p>同じ施設（id 1002）のボタンが 2 つある。登録・解除に成功したら、両方が同じ状態に変わる（E チームの JavaScript）。</p>
+<h3>施設詳細用（detail）</h3>
+<?= $this->element('favorite_button', [
+    'facilityId' => 1002,
+    'facilityName' => 'みなとテラスキッチン',
+    'favorited' => false,
+]) ?>
+<h3>検索結果のカード用（card）</h3>
+<?= $this->element('favorite_button', [
+    'facilityId' => 1002,
+    'facilityName' => 'みなとテラスキッチン',
+    'favorited' => false,
+    'variant' => 'card',
+]) ?>

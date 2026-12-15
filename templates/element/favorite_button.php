@@ -3,7 +3,8 @@
  * 【このファイルは？】
  * 施設のお気に入りボタン（検索結果の施設カードと、施設詳細の施設ヘッダーで共通に使う部品）。
  * 未登録・登録済み・操作不可（状態を取得できない）の 3 つの状態を、文言・アイコン・読み上げで区別して表示する。
- * 設計書 SCR-012 の FAV-003（お気に入りボタンの初期表示）にあたる。
+ * 登録・解除したあとは、画面を移動せずに、同じ施設のボタンとお気に入り一覧をまとめて最新の状態にする。
+ * 設計書 SCR-012 の FAV-003（お気に入りボタンの初期表示）と FAV-005（お気に入り状態の画面内同期）にあたる。
  *
  * 【担当】C チーム
  * 【くわしく】docs/FILES.md
@@ -51,15 +52,49 @@
  *   その中にはボタンを置けない（HTML の決まり）。カードのリンクは「詳細を見る」と施設名だけにする。
  * ・施設の確認画面（下書きの確認。facility_draft_banner.php）では、この部品を出さない。
  *
+ * 【中の作り】（FAV-005 のため）
+ * 1 つの部品の中に、登録のフォーム・解除のフォーム・操作不可の表示の 3 つを置き、今の状態のもの以外は hidden で隠す。
+ * 登録・解除したあとは、E チームの JavaScript が hidden を付けかえるだけで、表示を最新の状態にできる
+ * （JavaScript の中に、ボタンの HTML をもう一度書かなくてよい。C は HTML、E は動きの担当を分けるため）。
+ * JavaScript がないときは、隠れたフォームは使われず、見えているフォームが普通に送られる。
+ *
+ * | 目印                                   | 付ける場所       | 意味                                                    |
+ * | data-favorite-button                   | 部品の外側       | お気に入りボタン 1 つ分                                 |
+ * | data-favorite-facility="1001"          | 部品の外側       | 対象の施設の id。同じ施設のボタンを探すのに使う         |
+ * | data-favorite-state="none"             | 部品の外側       | 今の状態。none（未登録）・added（登録済み）・unavailable（操作不可） |
+ * | data-favorite-action="add"・"delete"   | 中の <form>      | 登録のフォームか、解除のフォームか                      |
+ * | data-favorite-unavailable              | 中の <div>       | 操作不可のときの表示（ボタンと再読み込みの案内）        |
+ *
  * 【登録と解除の送り方】（案。D チームと合意前）
  * ・押したときに「登録する」「解除する」のどちらかを、送る先で区別する（登録：add に POST、解除：delete に DELETE）。
  *   「今と反対にする」（切りかえ）にしないのは、画面が古いときや続けて押したときに、思った状態と逆になるのを防ぐため
  *   （FAV-004「二重操作」、SCR-012 No.7）。
  * ・どちらも、施設の id を facility_id で送る。CSRF のトークンも一緒に送られる（FormHelper が付ける）。
+ * ・どちらのフォームにも data-async-form を付ける（画面内通信。チーム横断 提案事項「画面内通信の対象」）。
+ *   data-async-target は付けない。更新のしかたは、下の「E チームにお願いすること（動き）」のとおり。
  * ・JavaScript がないときは、普通のフォームとして送られる。D チームは、送ったあとに元の画面へ戻し、
  *   $this->Flash->success('お気に入りに追加しました。') のように結果を出す（update_button.php と同じ）。
- * ・押したあとに、同じ施設のほかのボタンや一覧を、画面を移動せずに更新する動き（画面内通信）は、
- *   FAV-005（お気に入り状態の画面内同期）で足す。
+ *
+ * 【D チームにお願いすること（応答の形。案。チーム横断 X-15 の JSON に足す。合意前）】
+ * Accept: application/json の要求には、成功したとき、次の形で返す。
+ *    { "success": true, "message": "お気に入りに追加しました。", "errors": null,
+ *      "data": { "facilityId": 1001, "favorited": true } }
+ * ・data.favorited は、保存したあとの本当の状態（true：登録済み、false：未登録）。押したボタンから決めつけず、
+ *   画面はこの値に合わせる。
+ * ・すでに登録済みの施設に「登録」が届いたとき（ほかのタブで先に登録したなど）は、エラーにせず、
+ *   成功として favorited: true を返す。解除も同じ（未登録なら favorited: false）。画面を正しい状態にそろえるため。
+ * ・message の文は、登録は「お気に入りに追加しました。」、解除は「お気に入りを解除しました。」（案）。
+ * ・失敗したときは、ほかの画面内通信と同じ形で返す（NoticeMessages.php の表）。画面は、操作の前の状態のままにする
+ *   （FAV-005「エラー時」）。
+ *
+ * 【お気に入り一覧などで、解除した施設を消すとき】（FAV-005「更新対象」、チーム横断 提案事項「画面内通信の対象」）
+ * お気に入り一覧（SCR-012）など、解除したら行を消す画面では、一覧の部品に次の目印を付ける。
+ * 一覧の画面を作るとき（FAV-007〜FAV-009）は、この約束に合わせる。
+ * | 目印                  | 付ける場所                         | 意味                                                  |
+ * | data-favorite-list    | 一覧（<ul> など）                  | 解除したら行を消す一覧                                |
+ * | data-favorite-item    | 一覧の 1 行（<li> など）           | 施設 1 件分。中に、その施設のこの部品を 1 つだけ置く  |
+ * | data-favorite-empty   | 0 件の表示（hidden を付けておく）  | 行がなくなったら見せる。tabindex="-1" を付ける        |
+ * お気に入りのみの検索（FAV-010。絞り込み中に解除した施設を検索結果から除く）も、同じ目印で消せるようにする。
  *
  * 【文言とアイコン】（FAV-003「未登録」「登録済み」「アクセシビリティ」）
  * | 状態     | 文字（detail で見える）  | アイコン             | 読み上げ                                                         |
@@ -105,74 +140,115 @@ $deleteUrlValue = isset($deleteUrl) && (is_string($deleteUrl) || is_array($delet
     && $deleteUrl !== '' && $deleteUrl !== []
     ? $deleteUrl : ['controller' => 'Favorites', 'action' => 'delete'];
 
-// 状態ごとの文字。label は見える文字（card では読み上げ用）、state は読み上げ用の状態、processing は処理中の文字。
-$stateTexts = [
-    'none' => ['label' => 'お気に入りに追加', 'state' => '未登録', 'processing' => '追加中…'],
-    'added' => ['label' => 'お気に入りを解除', 'state' => '登録済み', 'processing' => '解除中…'],
-    'unavailable' => ['label' => 'お気に入り', 'state' => '状態を確認できないため、操作できません', 'processing' => ''],
-];
-$texts = $stateTexts[$stateName];
+// 読み上げ用に、見える文字のあとに付ける文字の、施設名の部分（例：「：こもれびカフェ」）
+$srName = $facilityNameText !== '' ? '：' . $facilityNameText : '';
 
-// 読み上げ用に、見える文字のあとに付ける文字（例：「：こもれびカフェ（未登録）」）
-$srText = ($facilityNameText !== '' ? '：' . $facilityNameText : '') . '（' . $texts['state'] . '）';
+// 登録・解除のフォーム。state は、そのフォームが見えているときの状態（data-favorite-state の値）。
+// label は見える文字（card では読み上げ用）、stateText は読み上げ用の状態、processing は処理中の文字。
+$favoriteForms = [
+    'add' => [
+        'state' => 'none',
+        'url' => $addUrlValue,
+        'method' => 'post',
+        'label' => 'お気に入りに追加',
+        'stateText' => '未登録',
+        'processing' => '追加中…',
+    ],
+    'delete' => [
+        'state' => 'added',
+        'url' => $deleteUrlValue,
+        'method' => 'delete',
+        'label' => 'お気に入りを解除',
+        'stateText' => '登録済み',
+        'processing' => '解除中…',
+    ],
+];
 
 // 再読み込みのリンク先。今の画面のパスと条件（例：/search?q=カフェ&page=2）。
 $request = $this->getRequest();
 $queryString = http_build_query($request->getQueryParams());
 $reloadPath = $request->getPath() . ($queryString !== '' ? '?' . $queryString : '');
 
-$wrapperClass = 'favorite-button favorite-button--' . $variantName . ' favorite-button--' . $stateName;
-
 /*
  * E チームにお願いすること（見た目。FAV-003「連携」）：
  *   ・favorite-button--detail：アイコンと文字のボタン（モック 04-detail.png の「お気に入り」。施設ヘッダーの右）
  *   ・favorite-button--card：アイコンだけの丸いボタン（モック 02-search-list.png。カードの画像の右上）。
  *     favorite-button__label は、card のときは画面に見せない（visually-hidden と同じ指定）。指で押しやすい大きさを取る
- *   ・favorite-button__icon：しおりのアイコン。--none は枠だけ、--added は塗りつぶし、--unavailable は使えないと分かる形
- *     （薄くする、斜線を入れるなど）。色だけで区別しない
+ *   ・favorite-button__icon：しおりのアイコン。登録のフォーム（favorite-button__form--add）の中は枠だけ、
+ *     解除のフォーム（favorite-button__form--delete）の中は塗りつぶし、操作不可（favorite-button__unavailable）の中は
+ *     使えないと分かる形（薄くする、斜線を入れるなど）。色だけで区別しない
  *   ・favorite-button__message：操作不可のときの案内と「再読み込み」のリンク（card では、カードの中に収まるように）
  *   ・キーボードで選んだときに、どのボタンか分かる枠（フォーカスの表示）
+ *   ・hidden の付いたフォームと表示は、見せない（display の指定で hidden を打ち消さない）
  *
- * E チームにお願いすること（動き）：
- *   ・処理中の表示と二重送信の防止は、すべてのフォームの共通の決まり（templates/element/toast_region.php）のとおり。
- *     ただし、このボタンは中にアイコンと読み上げ用の文字があるので、data-processing-label の文字に変えるのは
- *     favorite-button__label の中だけにする（ボタン全体の文字を変えると、アイコンが消えるため）
+ * E チームにお願いすること（動き。data-async-form のフォームの決まり〔templates/element/toast_region.php〕に足す）：
+ *   ・処理中：共通の決まりのとおり。ただし、このボタンは中にアイコンと読み上げ用の文字があるので、
+ *     data-processing-label の文字に変えるのは favorite-button__label の中だけにする（ボタン全体の文字を変えると、
+ *     アイコンが消えるため）。
+ *     また、同じ施設（data-favorite-facility が同じ）のほかのお気に入りボタンにも aria-busy="true" を付け、
+ *     終わるまで送らないようにする（カードと詳細など、別のボタンから続けて送られ、応答の順番が逆になって
+ *     状態が食い違うのを防ぐ。FAV-004「二重操作」、SCR-012 No.7）
+ *   ・成功：data.facilityId と同じ data-favorite-facility を持つ、ページの中のすべての data-favorite-button について、
+ *     data.favorited が true なら added、false なら none にする（FAV-005「更新対象」）。
+ *       - data-favorite-state をその値にする
+ *       - added なら data-favorite-action="delete" のフォームだけ、none なら "add" のフォームだけ hidden を外し、
+ *         もう 1 つのフォームと data-favorite-unavailable には hidden を付ける
+ *       - 押したボタンが隠れるので、押した部品の中で、新しく見えたフォームのボタンにフォーカスを移す
+ *         （フォーカスがページの先頭に戻らないように。キーボードで続けて操作できるように）
+ *     そのあとで、message を成功の通知で出す（FAV-005「成功時」。読み上げで結果が伝わる）
+ *   ・成功で data.favorited が false のとき：同じ施設の部品が data-favorite-item の中にあり、その行が
+ *     data-favorite-list の中にあれば、その行を消す（上の「お気に入り一覧などで、解除した施設を消すとき」）。
+ *       - 押したボタンが消える行にあったときは、フォーカスを次の行の最初のお気に入りボタンへ移す。次の行がなければ
+ *         前の行、行が 1 つもなくなったら data-favorite-empty へ移す
+ *       - 行が 1 つもなくなったら、data-favorite-list に hidden を付け、data-favorite-empty の hidden を外す
+ *   ・失敗：ボタンの表示も一覧も、操作の前のまま変えない（FAV-005「エラー時」）。通知は共通の決まりのとおり
  */
 ?>
-<?php if ($stateName === 'unavailable') : ?>
-    <div class="<?= h($wrapperClass) ?>" data-favorite-button data-favorite-facility="<?= h($facilityIdText) ?>">
+<div
+    class="favorite-button favorite-button--<?= h($variantName) ?>"
+    data-favorite-button
+    data-favorite-facility="<?= h($facilityIdText) ?>"
+    data-favorite-state="<?= h($stateName) ?>"
+>
+    <?php foreach ($favoriteForms as $actionName => $form) : ?>
+        <?php
+        // valueSources：送られてきた値（リクエスト）を、隠し項目に自動で使わない。検索結果では同じ名前の項目が
+        // ほかのカードにもあり、自動で使うと、別の施設の id が入ってしまうため（update_button.php と同じ）。
+        ?>
+        <?= $this->Form->create(null, [
+            'url' => $form['url'],
+            'type' => $form['method'],
+            'valueSources' => ['context'],
+            'class' => 'favorite-button__form favorite-button__form--' . $actionName,
+            'data-async-form' => true,
+            'data-favorite-action' => $actionName,
+            'hidden' => $stateName !== $form['state'],
+        ]) ?>
+            <?= $this->Form->hidden('facility_id', ['value' => $facilityIdText, 'id' => false]) ?>
+            <button
+                type="submit"
+                class="favorite-button__button"
+                data-processing-label="<?= h($form['processing']) ?>"
+            >
+                <span class="favorite-button__icon" aria-hidden="true"></span>
+                <span class="favorite-button__label"><?= h($form['label']) ?></span>
+                <span class="visually-hidden"><?= h($srName . '（' . $form['stateText'] . '）') ?></span>
+            </button>
+        <?= $this->Form->end() ?>
+    <?php endforeach; ?>
+    <div
+        class="favorite-button__unavailable"
+        data-favorite-unavailable
+        <?= $stateName !== 'unavailable' ? 'hidden' : '' ?>
+    >
         <button type="button" class="favorite-button__button" aria-disabled="true">
             <span class="favorite-button__icon" aria-hidden="true"></span>
-            <span class="favorite-button__label"><?= h($texts['label']) ?></span>
-            <span class="visually-hidden"><?= h($srText) ?></span>
+            <span class="favorite-button__label">お気に入り</span>
+            <span class="visually-hidden"><?= h($srName . '（状態を確認できないため、操作できません）') ?></span>
         </button>
         <p class="favorite-button__message">
             お気に入りの状態を読み込めませんでした。
             <a class="favorite-button__reload" href="<?= $this->Url->build($reloadPath) ?>">再読み込み</a>
         </p>
     </div>
-<?php else : ?>
-    <?php
-    // valueSources：送られてきた値（リクエスト）を、隠し項目に自動で使わない。検索結果では同じ名前の項目が
-    // ほかのカードにもあり、自動で使うと、別の施設の id が入ってしまうため（update_button.php と同じ）。
-    ?>
-    <?= $this->Form->create(null, [
-        'url' => $stateName === 'added' ? $deleteUrlValue : $addUrlValue,
-        'type' => $stateName === 'added' ? 'delete' : 'post',
-        'valueSources' => ['context'],
-        'class' => $wrapperClass,
-        'data-favorite-button' => true,
-        'data-favorite-facility' => $facilityIdText,
-    ]) ?>
-        <?= $this->Form->hidden('facility_id', ['value' => $facilityIdText, 'id' => false]) ?>
-        <button
-            type="submit"
-            class="favorite-button__button"
-            data-processing-label="<?= h($texts['processing']) ?>"
-        >
-            <span class="favorite-button__icon" aria-hidden="true"></span>
-            <span class="favorite-button__label"><?= h($texts['label']) ?></span>
-            <span class="visually-hidden"><?= h($srText) ?></span>
-        </button>
-    <?= $this->Form->end() ?>
-<?php endif; ?>
+</div>
