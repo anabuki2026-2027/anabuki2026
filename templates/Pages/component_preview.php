@@ -392,6 +392,18 @@
  * ・「確認画面の上部の帯」の下書き・非公開のリンクで、帯の文を切り替えて見る。下書きでは「下書きの確認（公開されていません）」と
  *   「最後に保存した日時：2026年12月1日 14:30」、非公開では「非公開の施設の確認（公開されていません）」が出る（日時はない）。
  *
+ * 【お気に入りボタンの初期表示（FAV-003）の確認】
+ * ページのいちばん下の「お気に入りボタンの初期表示（FAV-003）」で、施設詳細用（detail）とカード用（card）の
+ * それぞれで、未登録・登録済み・操作不可の 3 つを見る。
+ * ・未登録は「お気に入りに追加」、登録済みは「お気に入りを解除」の文字になる（card では文字は読み上げ用。
+ *   E チームの CSS ができるまでは、card でも文字が見える）。
+ * ・F12 の開発者ツールで、未登録のフォームは action が /favorites/add・method が post、登録済みは action が
+ *   /favorites/delete で、隠し項目の _method が DELETE になっていることと、どちらも facility_id が 1001 であることを見る。
+ * ・押すと送られるが、お気に入りの画面（Controller）はまだないので、404 の画面になる。
+ * ・操作不可は、ボタンを押しても何も起きない（aria-disabled="true"）。下に「お気に入りの状態を読み込めませんでした。」と
+ *   「再読み込み」のリンクが出て、リンク先は今のページ（/pages/component_preview）になる。
+ * ・読み上げ用の文字（visually-hidden）に「：こもれびカフェ（未登録）」などが入っていることを、開発者ツールで見る。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -1718,3 +1730,24 @@ $previewDraftBanner = $this->getRequest()->getQuery('draftBanner') === 'private'
     'status' => $previewDraftBanner,
     'savedAt' => $previewDraftBanner === FacilityStatuses::DRAFT ? '2026-12-01 14:30:00' : null,
 ]) ?>
+
+<h2 id="preview-favorite-button">お気に入りボタンの初期表示（FAV-003）</h2>
+<?php
+$previewFavoriteCases = [
+    'none' => ['未登録', false],
+    'added' => ['登録済み', true],
+    'unavailable' => ['操作不可（状態を取得できない）', null],
+];
+?>
+<?php foreach (['detail' => '施設詳細用（detail）', 'card' => '検索結果のカード用（card）'] as $previewVariant => $previewVariantLabel) : ?>
+    <h3><?= h($previewVariantLabel) ?></h3>
+    <?php foreach ($previewFavoriteCases as [$previewCaseLabel, $previewFavorited]) : ?>
+        <h4><?= h($previewCaseLabel) ?></h4>
+        <?= $this->element('favorite_button', [
+            'facilityId' => 1001,
+            'facilityName' => 'こもれびカフェ',
+            'favorited' => $previewFavorited,
+            'variant' => $previewVariant,
+        ]) ?>
+    <?php endforeach; ?>
+<?php endforeach; ?>
