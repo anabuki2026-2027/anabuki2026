@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -14,7 +13,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\ReviewsTable&\Cake\ORM\Association\BelongsTo $Reviews
  * @property \App\Model\Table\ExpertEvaluationsTable&\Cake\ORM\Association\BelongsTo $ExpertEvaluations
  * @property \App\Model\Table\ReportActionHistoriesTable&\Cake\ORM\Association\HasMany $ReportActionHistories
- *
  * @method \App\Model\Entity\ReviewReport newEmptyEntity()
  * @method \App\Model\Entity\ReviewReport newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\ReviewReport> newEntities(array $data, array $options = [])
@@ -28,7 +26,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\ReviewReport>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReviewReport> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\ReviewReport>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReviewReport>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\ReviewReport>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReviewReport> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ReviewReportsTable extends Table
@@ -77,14 +74,14 @@ class ReviewReportsTable extends Table
         $validator
             ->scalar('reporter_identifier')
             ->maxLength('reporter_identifier', 100)
-            ->requirePresence('reporter_identifier', 'create')
-            ->notEmptyString('reporter_identifier');
+            ->requirePresence('reporter_identifier', 'create', '通報者識別子は必須です。')
+            ->notEmptyString('reporter_identifier', '通報者識別子は必須です。');
 
         $validator
             ->scalar('reason_type')
             ->maxLength('reason_type', 50)
-            ->requirePresence('reason_type', 'create')
-            ->notEmptyString('reason_type');
+            ->requirePresence('reason_type', 'create', '通報理由区分は必須です。')
+            ->notEmptyString('reason_type', '通報理由区分を選択してください。');
 
         $validator
             ->scalar('reason_detail')
@@ -93,7 +90,8 @@ class ReviewReportsTable extends Table
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
-            ->notEmptyString('status');
+            ->notEmptyString('status')
+            ->inList('status', ['unhandled', 'checking', 'no_issue', 'hidden'], '通報の状態が正しくありません。');
 
         return $validator;
     }

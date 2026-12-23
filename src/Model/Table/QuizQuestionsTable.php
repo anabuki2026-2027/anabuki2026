@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
-use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
@@ -13,7 +11,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\QuizAnswersTable&\Cake\ORM\Association\HasMany $QuizAnswers
  * @property \App\Model\Table\QuizOptionsTable&\Cake\ORM\Association\HasMany $QuizOptions
- *
  * @method \App\Model\Entity\QuizQuestion newEmptyEntity()
  * @method \App\Model\Entity\QuizQuestion newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\QuizQuestion> newEntities(array $data, array $options = [])
@@ -27,7 +24,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\QuizQuestion>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizQuestion> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\QuizQuestion>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizQuestion>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\QuizQuestion>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizQuestion> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class QuizQuestionsTable extends Table
@@ -80,7 +76,8 @@ class QuizQuestionsTable extends Table
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
-            ->notEmptyString('status');
+            ->notEmptyString('status')
+            ->inList('status', ['draft', 'published', 'private'], 'クイズ設問の状態が正しくありません。');
 
         return $validator;
     }
