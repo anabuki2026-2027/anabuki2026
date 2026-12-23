@@ -1,14 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/*
- * 【このファイルは？】
- * facility_locations テーブルの 1 件分（施設の位置情報 1 件分）をあつかうファイル。
- *
- * 【担当】B チーム
- * 【くわしく】docs/FILES.md
- */
-
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
@@ -30,13 +22,18 @@ use Cake\ORM\Entity;
  * @property bool $is_coordinates_missing
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
+ *
  * @property \App\Model\Entity\Facility $facility
- * @property \App\Model\Entity\Region|null $region
+ * @property \App\Model\Entity\Region $region
  */
 class FacilityLocation extends Entity
 {
     /**
-     * newEntity() / patchEntity() で、まとめて代入してよい項目。
+     * Fields that can be mass assigned using newEntity() or patchEntity().
+     *
+     * Note that when '*' is set to true, this allows all unspecified fields to
+     * be mass assigned. For security purposes, it is advised to set '*' to false
+     * (or remove it), and explicitly make individual fields accessible as needed.
      *
      * @var array<string, bool>
      */
@@ -51,11 +48,10 @@ class FacilityLocation extends Entity
         'access_text' => true,
         'latitude' => true,
         'longitude' => true,
-        'is_coordinates_missing' => false, // プログラム側で判定する
-        'created' => false,
-        'modified' => false,
-        'id' => false,
-        'facility' => false,
-        'region' => false,
+        'is_coordinates_missing' => true,
+        'created' => true,
+        'modified' => true,
+        'facility' => true,
+        'region' => true,
     ];
 }

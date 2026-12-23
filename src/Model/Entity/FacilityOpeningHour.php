@@ -1,14 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/*
- * 【このファイルは？】
- * facility_opening_hours テーブルの 1 件分（曜日ごとの営業時間 1 件分）をあつかうファイル。
- *
- * 【担当】B チーム
- * 【くわしく】docs/FILES.md
- */
-
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
@@ -25,12 +17,17 @@ use Cake\ORM\Entity;
  * @property bool $is_unconfirmed
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
+ *
  * @property \App\Model\Entity\Facility $facility
  */
 class FacilityOpeningHour extends Entity
 {
     /**
-     * newEntity() / patchEntity() で、まとめて代入してよい項目。
+     * Fields that can be mass assigned using newEntity() or patchEntity().
+     *
+     * Note that when '*' is set to true, this allows all unspecified fields to
+     * be mass assigned. For security purposes, it is advised to set '*' to false
+     * (or remove it), and explicitly make individual fields accessible as needed.
      *
      * @var array<string, bool>
      */
@@ -40,10 +37,9 @@ class FacilityOpeningHour extends Entity
         'open_time' => true,
         'close_time' => true,
         'is_closed' => true,
-        'is_unconfirmed' => false, // 確認状態はプログラム側で判定する
-        'created' => false,
-        'modified' => false,
-        'id' => false,
-        'facility' => false,
+        'is_unconfirmed' => true,
+        'created' => true,
+        'modified' => true,
+        'facility' => true,
     ];
 }

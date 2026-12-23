@@ -1,34 +1,52 @@
 <?php
 declare(strict_types=1);
 
-/*
- * 【このファイルは？】
- * users テーブル（会員・運営統合テーブル）全体をあつかうファイル。
- * 会員の入力チェック・重複チェックと、認証まわりの各テーブルとのつながりを書く。
- *
- * 【担当】B チーム
- * 【くわしく】docs/FILES.md
- */
-
 namespace App\Model\Table;
 
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
 /**
- * users（会員・運営統合テーブル）
+ * Users Model
  *
+ * @property \App\Model\Table\DogProfilesTable&\Cake\ORM\Association\HasOne $DogProfiles
+ * @property \App\Model\Table\AiConversationsTable&\Cake\ORM\Association\HasMany $AiConversations
+ * @property \App\Model\Table\AuditLogsTable&\Cake\ORM\Association\HasMany $AuditLogs
  * @property \App\Model\Table\EmailVerificationTokensTable&\Cake\ORM\Association\HasMany $EmailVerificationTokens
- * @property \App\Model\Table\PasswordResetTokensTable&\Cake\ORM\Association\HasMany $PasswordResetTokens
+ * @property \App\Model\Table\ExpertApplicationsTable&\Cake\ORM\Association\HasMany $ExpertApplications
+ * @property \App\Model\Table\ExpertEvaluationsTable&\Cake\ORM\Association\HasMany $ExpertEvaluations
+ * @property \App\Model\Table\FacilityManagersTable&\Cake\ORM\Association\HasMany $FacilityManagers
+ * @property \App\Model\Table\FavoritesTable&\Cake\ORM\Association\HasMany $Favorites
  * @property \App\Model\Table\LoginAuditLogsTable&\Cake\ORM\Association\HasMany $LoginAuditLogs
+ * @property \App\Model\Table\PasswordResetTokensTable&\Cake\ORM\Association\HasMany $PasswordResetTokens
+ * @property \App\Model\Table\QuizAttemptsTable&\Cake\ORM\Association\HasMany $QuizAttempts
+ * @property \App\Model\Table\ReportActionHistoriesTable&\Cake\ORM\Association\HasMany $ReportActionHistories
+ * @property \App\Model\Table\ReviewsTable&\Cake\ORM\Association\HasMany $Reviews
+ *
+ * @method \App\Model\Entity\User newEmptyEntity()
+ * @method \App\Model\Entity\User newEntity(array $data, array $options = [])
+ * @method array<\App\Model\Entity\User> newEntities(array $data, array $options = [])
+ * @method \App\Model\Entity\User get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
+ * @method \App\Model\Entity\User findOrCreate($search, ?callable $callback = null, array $options = [])
+ * @method \App\Model\Entity\User patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
+ * @method array<\App\Model\Entity\User> patchEntities(iterable $entities, array $data, array $options = [])
+ * @method \App\Model\Entity\User|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
+ * @method \App\Model\Entity\User saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
+ * @method iterable<\App\Model\Entity\User>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\User>|false saveMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\User>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\User> saveManyOrFail(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\User>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\User>|false deleteMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\User>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\User> deleteManyOrFail(iterable $entities, array $options = [])
+ *
+ * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class UsersTable extends Table
 {
     /**
-     * テーブル名・表示項目・関連テーブルを設定する。
+     * Initialize method
      *
-     * @param array<string, mixed> $config 設定
+     * @param array<string, mixed> $config The configuration for the Table.
      * @return void
      */
     public function initialize(array $config): void
@@ -38,44 +56,69 @@ class UsersTable extends Table
         $this->setTable('users');
         $this->setDisplayField('email');
         $this->setPrimaryKey('id');
-        $this->addBehavior('Timestamp'); // created / modified
 
-        // users.id -> 各テーブルの user_id（1対多）
+        $this->addBehavior('Timestamp');
+
+        $this->hasOne('DogProfiles', [
+            'foreignKey' => 'user_id',
+        ]);
+        $this->hasMany('AiConversations', [
+            'foreignKey' => 'user_id',
+        ]);
+        $this->hasMany('AuditLogs', [
+            'foreignKey' => 'user_id',
+        ]);
         $this->hasMany('EmailVerificationTokens', [
             'foreignKey' => 'user_id',
-            'dependent' => true, // DB側: ON DELETE CASCADE
         ]);
-        $this->hasMany('PasswordResetTokens', [
+        $this->hasMany('ExpertApplications', [
             'foreignKey' => 'user_id',
-            'dependent' => true, // DB側: ON DELETE CASCADE
+        ]);
+        $this->hasMany('ExpertEvaluations', [
+            'foreignKey' => 'user_id',
+        ]);
+        $this->hasMany('FacilityManagers', [
+            'foreignKey' => 'user_id',
+        ]);
+        $this->hasMany('Favorites', [
+            'foreignKey' => 'user_id',
         ]);
         $this->hasMany('LoginAuditLogs', [
             'foreignKey' => 'user_id',
-            'dependent' => false, // DB側: ON DELETE SET NULL（履歴を保持）
+        ]);
+        $this->hasMany('PasswordResetTokens', [
+            'foreignKey' => 'user_id',
+        ]);
+        $this->hasMany('QuizAttempts', [
+            'foreignKey' => 'user_id',
+        ]);
+        $this->hasMany('ReportActionHistories', [
+            'foreignKey' => 'user_id',
+        ]);
+        $this->hasMany('Reviews', [
+            'foreignKey' => 'user_id',
         ]);
     }
 
     /**
-     * 入力チェックのルールを定義する。
+     * Default validation rules.
      *
-     * @param \Cake\Validation\Validator $validator バリデータ
+     * @param \Cake\Validation\Validator $validator Validator instance.
      * @return \Cake\Validation\Validator
      */
     public function validationDefault(Validator $validator): Validator
     {
         $validator
-            ->scalar('public_user_id')
-            ->maxLength('public_user_id', 36)
             ->uuid('public_user_id')
             ->requirePresence('public_user_id', 'create')
-            ->notEmptyString('public_user_id');
+            ->notEmptyString('public_user_id')
+            ->add('public_user_id', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
 
         $validator
-            ->scalar('email')
-            ->maxLength('email', 255)
             ->email('email')
             ->requirePresence('email', 'create')
-            ->notEmptyString('email');
+            ->notEmptyString('email')
+            ->add('email', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
 
         $validator
             ->scalar('password')
@@ -86,13 +129,11 @@ class UsersTable extends Table
         $validator
             ->scalar('role')
             ->maxLength('role', 20)
-            ->inList('role', ['general', 'expert', 'facility_manager', 'admin'])
             ->notEmptyString('role');
 
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
-            ->inList('status', ['pending', 'active', 'suspended', 'withdrawn'])
             ->notEmptyString('status');
 
         $validator
@@ -106,21 +147,14 @@ class UsersTable extends Table
             ->requirePresence('terms_version', 'create')
             ->notEmptyString('terms_version');
 
-        $validator
-            ->dateTime('created')
-            ->allowEmptyDateTime('created');
-
-        $validator
-            ->dateTime('modified')
-            ->allowEmptyDateTime('modified');
-
         return $validator;
     }
 
     /**
-     * 保存前のチェック（会員ID・メールアドレスの重複禁止）を定義する。
+     * Returns a rules checker object that will be used for validating
+     * application integrity.
      *
-     * @param \Cake\ORM\RulesChecker $rules ルールチェッカー
+     * @param \Cake\ORM\RulesChecker $rules The rules object to be modified.
      * @return \Cake\ORM\RulesChecker
      */
     public function buildRules(RulesChecker $rules): RulesChecker

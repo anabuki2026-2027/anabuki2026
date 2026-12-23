@@ -1,20 +1,13 @@
 <?php
 declare(strict_types=1);
 
-/*
- * 【このファイルは？】
- * users テーブルの 1 件分（会員 1 人分）をあつかうファイル。
- * パスワードを保存する前にハッシュ化する処理などを書く。
- *
- * 【担当】B チーム
- * 【くわしく】docs/FILES.md
- */
-
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
 
 /**
+ * User Entity
+ *
  * @property int $id
  * @property string $public_user_id
  * @property string $email
@@ -25,40 +18,63 @@ use Cake\ORM\Entity;
  * @property string $terms_version
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
+ *
+ * @property \App\Model\Entity\DogProfile $dog_profile
+ * @property \App\Model\Entity\AiConversation[] $ai_conversations
+ * @property \App\Model\Entity\AuditLog[] $audit_logs
  * @property \App\Model\Entity\EmailVerificationToken[] $email_verification_tokens
- * @property \App\Model\Entity\PasswordResetToken[] $password_reset_tokens
+ * @property \App\Model\Entity\ExpertApplication[] $expert_applications
+ * @property \App\Model\Entity\ExpertEvaluation[] $expert_evaluations
+ * @property \App\Model\Entity\FacilityManager[] $facility_managers
+ * @property \App\Model\Entity\Favorite[] $favorites
  * @property \App\Model\Entity\LoginAuditLog[] $login_audit_logs
+ * @property \App\Model\Entity\PasswordResetToken[] $password_reset_tokens
+ * @property \App\Model\Entity\QuizAttempt[] $quiz_attempts
+ * @property \App\Model\Entity\ReportActionHistory[] $report_action_histories
+ * @property \App\Model\Entity\Review[] $reviews
  */
 class User extends Entity
 {
+    /**
+     * Fields that can be mass assigned using newEntity() or patchEntity().
+     *
+     * Note that when '*' is set to true, this allows all unspecified fields to
+     * be mass assigned. For security purposes, it is advised to set '*' to false
+     * (or remove it), and explicitly make individual fields accessible as needed.
+     *
+     * @var array<string, bool>
+     */
     protected array $_accessible = [
         'public_user_id' => true,
         'email' => true,
         'password' => true,
+        'role' => true,
+        'status' => true,
         'terms_agreed_at' => true,
         'terms_version' => true,
-        // role/status は一般ユーザーからの mass assignment を禁止
-        'role' => false,
-        'status' => false,
-        'created' => false,
-        'modified' => false,
-        'email_verification_tokens' => false,
-        'password_reset_tokens' => false,
-        'login_audit_logs' => false,
-        'id' => false,
-    ];
-
-    protected array $_hidden = [
-        'password',
+        'created' => true,
+        'modified' => true,
+        'dog_profile' => true,
+        'ai_conversations' => true,
+        'audit_logs' => true,
+        'email_verification_tokens' => true,
+        'expert_applications' => true,
+        'expert_evaluations' => true,
+        'facility_managers' => true,
+        'favorites' => true,
+        'login_audit_logs' => true,
+        'password_reset_tokens' => true,
+        'quiz_attempts' => true,
+        'report_action_histories' => true,
+        'reviews' => true,
     ];
 
     /**
-     * 平文パスワード設定時に bcrypt ハッシュ化。
-     * CakePHP Authentication プラグインのデフォルトハッシュ方式と互換。
-     * （事前にハッシュ済みの値は渡さないこと）
+     * Fields that are excluded from JSON versions of the entity.
+     *
+     * @var array<string>
      */
-    protected function _setPassword(string $password): string
-    {
-        return $password === '' ? '' : password_hash($password, PASSWORD_BCRYPT);
-    }
+    protected array $_hidden = [
+        'password',
+    ];
 }

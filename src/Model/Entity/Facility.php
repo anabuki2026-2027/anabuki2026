@@ -1,15 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/*
- * 【このファイルは？】
- * facilities テーブルの 1 件分（施設 1 件分）をあつかうファイル。
- * 施設の基本情報と、関連する位置情報・写真などのつながりを持つ。
- *
- * 【担当】B チーム
- * 【くわしく】docs/FILES.md
- */
-
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
@@ -29,10 +20,11 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\Date|null $reopen_date
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
+ *
  * @property \App\Model\Entity\FacilityCategory $facility_category
- * @property \App\Model\Entity\FacilityLocation|null $facility_location
- * @property \App\Model\Entity\FacilityPetCondition|null $facility_pet_condition
- * @property \App\Model\Entity\FacilityAccessibility|null $facility_accessibility
+ * @property \App\Model\Entity\FacilityLocation $facility_location
+ * @property \App\Model\Entity\FacilityPetCondition $facility_pet_condition
+ * @property \App\Model\Entity\FacilityAccessibility $facility_accessibility
  * @property \App\Model\Entity\FacilityOpeningHour[] $facility_opening_hours
  * @property \App\Model\Entity\FacilitySpecialHour[] $facility_special_hours
  * @property \App\Model\Entity\FacilityPhoto[] $facility_photos
@@ -41,7 +33,11 @@ use Cake\ORM\Entity;
 class Facility extends Entity
 {
     /**
-     * newEntity() / patchEntity() で、まとめて代入してよい項目。
+     * Fields that can be mass assigned using newEntity() or patchEntity().
+     *
+     * Note that when '*' is set to true, this allows all unspecified fields to
+     * be mass assigned. For security purposes, it is advised to set '*' to false
+     * (or remove it), and explicitly make individual fields accessible as needed.
      *
      * @var array<string, bool>
      */
@@ -53,18 +49,17 @@ class Facility extends Entity
         'phone_number' => true,
         'budget' => true,
         'is_all_year_open' => true,
-        'status' => false, // 公開状態は運営側で決める
+        'status' => true,
         'reopen_date' => true,
-        'created' => false,
-        'modified' => false,
-        'id' => false,
-        'facility_category' => false,
-        'facility_location' => false,
-        'facility_pet_condition' => false,
-        'facility_accessibility' => false,
-        'facility_opening_hours' => false,
-        'facility_special_hours' => false,
-        'facility_photos' => false,
-        'facility_managers' => false,
+        'created' => true,
+        'modified' => true,
+        'facility_category' => true,
+        'facility_location' => true,
+        'facility_pet_condition' => true,
+        'facility_accessibility' => true,
+        'facility_opening_hours' => true,
+        'facility_special_hours' => true,
+        'facility_photos' => true,
+        'facility_managers' => true,
     ];
 }

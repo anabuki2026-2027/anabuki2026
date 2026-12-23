@@ -1,39 +1,40 @@
 <?php
 declare(strict_types=1);
 
-/*
- * 【このファイルは？】
- * facility_photos テーブル（施設写真）全体をあつかうファイル。
- * 画像パス・表示順・代表画像の入力チェックを書く。
- *
- * 【担当】B チーム
- * 【くわしく】docs/FILES.md
- */
-
 namespace App\Model\Table;
 
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
 /**
- * FacilityPhotos テーブル
+ * FacilityPhotos Model
  *
  * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
+ *
  * @method \App\Model\Entity\FacilityPhoto newEmptyEntity()
  * @method \App\Model\Entity\FacilityPhoto newEntity(array $data, array $options = [])
+ * @method array<\App\Model\Entity\FacilityPhoto> newEntities(array $data, array $options = [])
  * @method \App\Model\Entity\FacilityPhoto get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
+ * @method \App\Model\Entity\FacilityPhoto findOrCreate($search, ?callable $callback = null, array $options = [])
  * @method \App\Model\Entity\FacilityPhoto patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
+ * @method array<\App\Model\Entity\FacilityPhoto> patchEntities(iterable $entities, array $data, array $options = [])
  * @method \App\Model\Entity\FacilityPhoto|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
  * @method \App\Model\Entity\FacilityPhoto saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
+ * @method iterable<\App\Model\Entity\FacilityPhoto>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPhoto>|false saveMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\FacilityPhoto>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPhoto> saveManyOrFail(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\FacilityPhoto>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPhoto>|false deleteMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\FacilityPhoto>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPhoto> deleteManyOrFail(iterable $entities, array $options = [])
+ *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityPhotosTable extends Table
 {
     /**
-     * テーブル名・表示項目・関連テーブルを設定する。
+     * Initialize method
      *
-     * @param array<string, mixed> $config 設定
+     * @param array<string, mixed> $config The configuration for the Table.
      * @return void
      */
     public function initialize(array $config): void
@@ -43,6 +44,7 @@ class FacilityPhotosTable extends Table
         $this->setTable('facility_photos');
         $this->setDisplayField('id');
         $this->setPrimaryKey('id');
+
         $this->addBehavior('Timestamp');
 
         $this->belongsTo('Facilities', [
@@ -52,53 +54,47 @@ class FacilityPhotosTable extends Table
     }
 
     /**
-     * 入力チェックのルールを定義する。
+     * Default validation rules.
      *
-     * @param \Cake\Validation\Validator $validator バリデータ
+     * @param \Cake\Validation\Validator $validator Validator instance.
      * @return \Cake\Validation\Validator
      */
     public function validationDefault(Validator $validator): Validator
     {
         $validator
-            ->integer('facility_id')
-            ->requirePresence('facility_id', 'create', '施設IDを指定してください');
+            ->notEmptyString('facility_id');
 
         $validator
             ->scalar('image_path')
-            ->maxLength('image_path', 255, '画像パスは255文字以内で入力してください')
-            ->requirePresence('image_path', 'create', '画像パスを入力してください')
-            ->notEmptyString('image_path', '画像パスを入力してください');
+            ->maxLength('image_path', 255)
+            ->requirePresence('image_path', 'create')
+            ->notEmptyString('image_path');
 
         $validator
-            ->boolean('is_main');
+            ->boolean('is_main')
+            ->notEmptyString('is_main');
 
         $validator
-            ->integer('display_order');
-
-        // 掲載権限の確認は運営側で行うので、必須チェックはしない
-        $validator
-            ->boolean('rights_confirmed');
+            ->integer('display_order')
+            ->notEmptyString('display_order');
 
         $validator
-            ->dateTime('created')
-            ->allowEmptyDateTime('created');
-
-        $validator
-            ->dateTime('modified')
-            ->allowEmptyDateTime('modified');
+            ->boolean('rights_confirmed')
+            ->notEmptyString('rights_confirmed');
 
         return $validator;
     }
 
     /**
-     * 保存前のチェック（施設の存在）を定義する。
+     * Returns a rules checker object that will be used for validating
+     * application integrity.
      *
-     * @param \Cake\ORM\RulesChecker $rules ルールチェッカー
+     * @param \Cake\ORM\RulesChecker $rules The rules object to be modified.
      * @return \Cake\ORM\RulesChecker
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['facility_id'], 'Facilities'));
+        $rules->add($rules->existsIn(['facility_id'], 'Facilities'), ['errorField' => 'facility_id']);
 
         return $rules;
     }

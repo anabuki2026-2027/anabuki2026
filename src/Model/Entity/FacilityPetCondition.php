@@ -1,14 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/*
- * 【このファイルは？】
- * facility_pet_conditions テーブルの 1 件分（施設の同伴条件 1 件分）をあつかうファイル。
- *
- * 【担当】B チーム
- * 【くわしく】docs/FILES.md
- */
-
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
@@ -26,12 +18,17 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime|null $last_confirmed
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
+ *
  * @property \App\Model\Entity\Facility $facility
  */
 class FacilityPetCondition extends Entity
 {
     /**
-     * newEntity() / patchEntity() で、まとめて代入してよい項目。
+     * Fields that can be mass assigned using newEntity() or patchEntity().
+     *
+     * Note that when '*' is set to true, this allows all unspecified fields to
+     * be mass assigned. For security purposes, it is advised to set '*' to false
+     * (or remove it), and explicitly make individual fields accessible as needed.
      *
      * @var array<string, bool>
      */
@@ -41,11 +38,10 @@ class FacilityPetCondition extends Entity
         'lead_rule' => true,
         'facility_rules' => true,
         'notes' => true,
-        'status' => false, // 確認状態は運営側で決める
-        'last_confirmed' => false, // 最終確認日時はプログラム側で入れる
-        'created' => false,
-        'modified' => false,
-        'id' => false,
-        'facility' => false,
+        'status' => true,
+        'last_confirmed' => true,
+        'created' => true,
+        'modified' => true,
+        'facility' => true,
     ];
 }

@@ -1,44 +1,42 @@
 <?php
 declare(strict_types=1);
 
-/*
- * 【このファイルは？】
- * regions テーブル（地域・エリアマスタ）全体をあつかうファイル。
- * 都道府県・市区町村の親子関係と、施設位置情報とのつながりを書く。
- *
- * 【担当】B チーム
- * 【くわしく】docs/FILES.md
- */
-
 namespace App\Model\Table;
 
-use ArrayObject;
-use Cake\Datasource\EntityInterface;
-use Cake\Event\EventInterface;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
 /**
- * Regions テーブル
+ * Regions Model
  *
  * @property \App\Model\Table\RegionsTable&\Cake\ORM\Association\BelongsTo $ParentRegions
- * @property \App\Model\Table\RegionsTable&\Cake\ORM\Association\HasMany $ChildRegions
  * @property \App\Model\Table\FacilityLocationsTable&\Cake\ORM\Association\HasMany $FacilityLocations
+ * @property \App\Model\Table\RegionsTable&\Cake\ORM\Association\HasMany $ChildRegions
+ *
  * @method \App\Model\Entity\Region newEmptyEntity()
  * @method \App\Model\Entity\Region newEntity(array $data, array $options = [])
+ * @method array<\App\Model\Entity\Region> newEntities(array $data, array $options = [])
  * @method \App\Model\Entity\Region get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
+ * @method \App\Model\Entity\Region findOrCreate($search, ?callable $callback = null, array $options = [])
  * @method \App\Model\Entity\Region patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
+ * @method array<\App\Model\Entity\Region> patchEntities(iterable $entities, array $data, array $options = [])
  * @method \App\Model\Entity\Region|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
  * @method \App\Model\Entity\Region saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
+ * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region>|false saveMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region> saveManyOrFail(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region>|false deleteMany(iterable $entities, array $options = [])
+ * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region> deleteManyOrFail(iterable $entities, array $options = [])
+ *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class RegionsTable extends Table
 {
     /**
-     * テーブル名・表示項目・関連テーブルを設定する。
+     * Initialize method
      *
-     * @param array<string, mixed> $config 設定
+     * @param array<string, mixed> $config The configuration for the Table.
      * @return void
      */
     public function initialize(array $config): void
@@ -48,27 +46,26 @@ class RegionsTable extends Table
         $this->setTable('regions');
         $this->setDisplayField('name');
         $this->setPrimaryKey('id');
+
         $this->addBehavior('Timestamp');
 
-        // 親子関係（parent_id が自分自身の regions.id を指す）
         $this->belongsTo('ParentRegions', [
             'className' => 'Regions',
             'foreignKey' => 'parent_id',
+        ]);
+        $this->hasMany('FacilityLocations', [
+            'foreignKey' => 'region_id',
         ]);
         $this->hasMany('ChildRegions', [
             'className' => 'Regions',
             'foreignKey' => 'parent_id',
         ]);
-
-        $this->hasMany('FacilityLocations', [
-            'foreignKey' => 'region_id',
-        ]);
     }
 
     /**
-     * 入力チェックのルールを定義する。
+     * Default validation rules.
      *
-     * @param \Cake\Validation\Validator $validator バリデータ
+     * @param \Cake\Validation\Validator $validator Validator instance.
      * @return \Cake\Validation\Validator
      */
     public function validationDefault(Validator $validator): Validator
@@ -79,64 +76,38 @@ class RegionsTable extends Table
 
         $validator
             ->scalar('name')
-            ->maxLength('name', 50, '地域名は50文字以内で入力してください')
-            ->requirePresence('name', 'create', '地域名を入力してください')
-            ->notEmptyString('name', '地域名を入力してください');
+            ->maxLength('name', 50)
+            ->requirePresence('name', 'create')
+            ->notEmptyString('name');
 
         $validator
             ->scalar('region_code')
-            ->maxLength('region_code', 20, '地域コードは20文字以内で入力してください')
-            ->allowEmptyString('region_code');
+            ->maxLength('region_code', 20)
+            ->allowEmptyString('region_code')
+            ->add('region_code', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
 
         $validator
-            ->integer('level')
-            ->requirePresence('level', 'create', '種別を入力してください')
-            ->inList('level', [1, 2], '種別は1（都道府県）または2（市区町村）を選んでください');
+            ->notEmptyString('level');
 
         $validator
             ->integer('display_order')
-            ->requirePresence('display_order', 'create', '表示順を入力してください');
-
-        $validator
-            ->dateTime('created')
-            ->allowEmptyDateTime('created');
-
-        $validator
-            ->dateTime('modified')
-            ->allowEmptyDateTime('modified');
+            ->notEmptyString('display_order');
 
         return $validator;
     }
 
     /**
-     * 保存前のチェック（重複禁止・親地域の存在）を定義する。
+     * Returns a rules checker object that will be used for validating
+     * application integrity.
      *
-     * @param \Cake\ORM\RulesChecker $rules ルールチェッカー
+     * @param \Cake\ORM\RulesChecker $rules The rules object to be modified.
      * @return \Cake\ORM\RulesChecker
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['region_code'], [
-            'errorField' => 'region_code',
-            'allowMultipleNulls' => true,
-        ]));
-        $rules->add($rules->existsIn(['parent_id'], 'ParentRegions'));
+        $rules->add($rules->isUnique(['region_code'], ['allowMultipleNulls' => true]), ['errorField' => 'region_code']);
+        $rules->add($rules->existsIn(['parent_id'], 'ParentRegions'), ['errorField' => 'parent_id']);
 
         return $rules;
-    }
-
-    /**
-     * 空文字の地域コードを NULL にそろえる。
-     *
-     * @param \Cake\Event\EventInterface $event イベント
-     * @param \Cake\Datasource\EntityInterface $entity 保存するデータ
-     * @param \ArrayObject<string, mixed> $options 保存の設定
-     * @return void
-     */
-    public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
-    {
-        if ($entity->get('region_code') === '') {
-            $entity->set('region_code', null);
-        }
     }
 }
