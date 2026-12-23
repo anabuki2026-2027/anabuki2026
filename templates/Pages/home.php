@@ -1,256 +1,241 @@
 <?php
-/*
- * 【このファイルは？】
- * 今のトップページ（CakePHP の最初の画面）。データベースにつながっているかなどを確認できる。
- * あとで自分たちのトップページに作りかえる。
+/**
+ * イヌノコトのトップページ（SCR-001）。
+ * 一覧データや遷移先は仮のものを含みます。各チームとの仕様確認後に合わせます。
  *
  * 【担当】C チーム
  * 【くわしく】docs/FILES.md
- */
-
-/**
- * CakePHP(tm) : Rapid Development Framework (https://cakephp.org)
- * Copyright (c) Cake Software Foundation, Inc. (https://cakefoundation.org)
  *
- * Licensed under The MIT License
- * For full copyright and license information, please see the LICENSE.txt
- * Redistributions of files must retain the above copyright notice.
- *
- * @copyright Copyright (c) Cake Software Foundation, Inc. (https://cakefoundation.org)
- * @link      https://cakephp.org CakePHP(tm) Project
- * @since     0.10.0
- * @license   https://opensource.org/licenses/mit-license.php MIT License
  * @var \App\View\AppView $this
  */
-use Cake\Cache\Cache;
-use Cake\Core\Configure;
-use Cake\Core\Plugin;
-use Cake\Datasource\ConnectionManager;
-use Cake\Error\Debugger;
-use Cake\Http\Exception\NotFoundException;
 
-$this->disableAutoLayout();
-
-$checkConnection = function (string $name) {
-    $error = null;
-    $connected = false;
-    try {
-        ConnectionManager::get($name)->getDriver()->connect();
-        $connected = true;
-    } catch (Exception $connectionError) {
-        $error = $connectionError->getMessage();
-        if (method_exists($connectionError, 'getAttributes')) {
-            $attributes = $connectionError->getAttributes();
-            if (isset($attributes['message'])) {
-                $error .= '<br />' . $attributes['message'];
-            }
-        }
-        if ($name === 'debug_kit') {
-            $error = 'Try adding your current <b>top level domain</b> to the
-                <a href="https://book.cakephp.org/debugkit/5/configuration.html" target="_blank">DebugKit.safeTld</a>
-            config and reload.';
-            if (!in_array('sqlite', \PDO::getAvailableDrivers())) {
-                $error .= '<br />You need to install the PHP extension <code>pdo_sqlite</code> so DebugKit can work properly.';
-            }
-        }
-    }
-
-    return compact('connected', 'error');
-};
-
-if (!Configure::read('debug')) :
-    throw new NotFoundException(
-        'Please replace templates/Pages/home.php with your own version or re-enable debug mode.'
-    );
-endif;
-
+$this->assign('title', 'トップページ | イヌノコト');
+$this->assign('navCurrent', 'top');
+$this->Html->meta('description', '愛犬と一緒に安心して出かけられる場所を探せる、イヌノコト。');
 ?>
-<!DOCTYPE html>
-<html>
-<head>
-    <?= $this->Html->charset() ?>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>
-        CakePHP: the rapid development PHP framework:
-        <?= $this->fetch('title') ?>
-    </title>
-    <?= $this->Html->meta('icon') ?>
 
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake', 'home']) ?>
-
-    <?= $this->fetch('meta') ?>
-    <?= $this->fetch('css') ?>
-    <?= $this->fetch('script') ?>
-</head>
-<body>
-    <header>
-        <div class="container text-center">
-            <a href="https://cakephp.org/" target="_blank" rel="noopener">
-                <img alt="CakePHP" src="https://cakephp.org/v2/img/logos/CakePHP_Logo.svg" width="350" />
-            </a>
-            <h1>
-                Welcome to CakePHP <?= h(Configure::version()) ?> Chiffon (🍰)
+<div class="top-page">
+    <section class="top-hero" aria-labelledby="top-hero-title">
+        <div class="top-hero__content">
+            <p class="top-hero__eyebrow">GOOD PLACES, TOGETHER.</p>
+            <h1 class="top-hero__title" id="top-hero-title">
+                愛犬と、迷わず。<br>
+                安心して出かけよう。
             </h1>
+            <p class="top-hero__lead">
+                犬が入れる、その先へ。同伴条件も、営業時間も。<br>
+                あなたと愛犬にやさしいお店を見つけよう。
+            </p>
+
+            <form
+                class="top-search"
+                method="get"
+                action="<?= $this->Url->build('/search') ?>"
+                role="search"
+            >
+                <label class="top-search__label" for="top-keyword">お店を検索</label>
+                <div class="top-search__controls">
+                    <input
+                        class="top-search__input"
+                        id="top-keyword"
+                        name="q"
+                        type="search"
+                        placeholder="店名・キーワード（例：カフェ テラス）"
+                    >
+                    <button class="top-search__submit" type="submit">検索</button>
+                </div>
+                <p class="top-search__hint">
+                    スペースで区切ると、複数のキーワードで検索できます。
+                </p>
+            </form>
         </div>
-    </header>
-    <main class="main">
-        <div class="container">
-            <div class="content">
-                <div class="row">
-                    <div class="column">
-                        <div class="message default text-center">
-                            <small>Please be aware that this page will not be shown if you turn off debug mode unless you replace templates/Pages/home.php with your own version.</small>
-                        </div>
-                        <div id="url-rewriting-warning" style="padding: 1rem; background: #fcebea; color: #cc1f1a; border-color: #ef5753;">
-                            <ul>
-                                <li class="bullet problem">
-                                    URL rewriting is not properly configured on your server.<br />
-                                    1) <a target="_blank" rel="noopener" href="https://book.cakephp.org/5/en/installation.html#url-rewriting">Help me configure it</a><br />
-                                    2) <a target="_blank" rel="noopener" href="https://book.cakephp.org/5/en/development/configuration.html#general-configuration">I don't / can't use URL rewriting</a>
-                                </li>
-                            </ul>
-                        </div>
-                        <?php Debugger::checkSecurityKeys(); ?>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="column">
-                        <h4>Environment</h4>
-                        <ul>
-                        <?php if (version_compare(PHP_VERSION, '8.1.0', '>=')) : ?>
-                            <li class="bullet success">Your version of PHP is 8.1.0 or higher (detected <?= PHP_VERSION ?>).</li>
-                        <?php else : ?>
-                            <li class="bullet problem">Your version of PHP is too low. You need PHP 8.1.0 or higher to use CakePHP (detected <?= PHP_VERSION ?>).</li>
-                        <?php endif; ?>
 
-                        <?php if (extension_loaded('mbstring')) : ?>
-                            <li class="bullet success">Your version of PHP has the mbstring extension loaded.</li>
-                        <?php else : ?>
-                            <li class="bullet problem">Your version of PHP does NOT have the mbstring extension loaded.</li>
-                        <?php endif; ?>
-
-                        <?php if (extension_loaded('openssl')) : ?>
-                            <li class="bullet success">Your version of PHP has the openssl extension loaded.</li>
-                        <?php else : ?>
-                            <li class="bullet problem">Your version of PHP does NOT have the openssl extension loaded.</li>
-                        <?php endif; ?>
-
-                        <?php if (extension_loaded('intl')) : ?>
-                            <li class="bullet success">Your version of PHP has the intl extension loaded.</li>
-                        <?php else : ?>
-                            <li class="bullet problem">Your version of PHP does NOT have the intl extension loaded.</li>
-                        <?php endif; ?>
-
-                        <?php if (ini_get('zend.assertions') !== '1') : ?>
-                            <li class="bullet problem">You should set <code>zend.assertions</code> to <code>1</code> in your <code>php.ini</code> for your development environment.</li>
-                        <?php endif; ?>
-                        </ul>
-                    </div>
-                    <div class="column">
-                        <h4>Filesystem</h4>
-                        <ul>
-                        <?php if (is_writable(TMP)) : ?>
-                            <li class="bullet success">Your tmp directory is writable.</li>
-                        <?php else : ?>
-                            <li class="bullet problem">Your tmp directory is NOT writable.</li>
-                        <?php endif; ?>
-
-                        <?php if (is_writable(LOGS)) : ?>
-                            <li class="bullet success">Your logs directory is writable.</li>
-                        <?php else : ?>
-                            <li class="bullet problem">Your logs directory is NOT writable.</li>
-                        <?php endif; ?>
-
-                        <?php $settings = Cache::getConfig('_cake_translations_'); ?>
-                        <?php if (!empty($settings)) : ?>
-                            <li class="bullet success">The <em><?= h($settings['className']) ?></em> engine is being used for translations caching. To change the config edit <code>config/app.php</code></li>
-                        <?php else : ?>
-                            <li class="bullet problem">Your translations cache is NOT working. Please check the settings in config/app.php</li>
-                        <?php endif; ?>
-                        </ul>
-                    </div>
-                </div>
-                <hr>
-                <div class="row">
-                    <div class="column">
-                        <h4>Database</h4>
-                        <?php
-                        $result = $checkConnection('default');
-                        ?>
-                        <ul>
-                        <?php if ($result['connected']) : ?>
-                            <li class="bullet success">CakePHP is able to connect to the database.</li>
-                        <?php else : ?>
-                            <li class="bullet problem">CakePHP is NOT able to connect to the database.<br /><?= h($result['error']) ?></li>
-                        <?php endif; ?>
-
-                        <?php $settings = Cache::getConfig('_cake_model_'); ?>
-                        <?php if (!empty($settings)) : ?>
-                            <li class="bullet success">The <em><?= h($settings['className']) ?></em> engine is being used for database schema caching. To change the config edit config/app.php</li>
-                        <?php else : ?>
-                            <li class="bullet problem">Your database schema cache is NOT working. Please check the settings in <code>config/app.php</code></li>
-                        <?php endif; ?>
-                        </ul>
-                    </div>
-                    <div class="column">
-                        <h4>DebugKit</h4>
-                        <ul>
-                        <?php if (Plugin::isLoaded('DebugKit')) : ?>
-                            <li class="bullet success">DebugKit is loaded.</li>
-                            <?php
-                            $result = $checkConnection('debug_kit');
-                            ?>
-                            <?php if ($result['connected']) : ?>
-                                <li class="bullet success">DebugKit can connect to the database.</li>
-                            <?php else : ?>
-                                <li class="bullet problem">There are configuration problems present which need to be fixed:<br /><?= $result['error'] ?></li>
-                            <?php endif; ?>
-                        <?php else : ?>
-                            <li class="bullet problem">DebugKit is <strong>not</strong> loaded.</li>
-                        <?php endif; ?>
-                        </ul>
-                    </div>
-                </div>
-                <hr>
-                <div class="row">
-                    <div class="column links">
-                        <h3>Getting Started</h3>
-                        <a target="_blank" rel="noopener" href="https://book.cakephp.org/5/en/">CakePHP Documentation</a>
-                        <a target="_blank" rel="noopener" href="https://book.cakephp.org/5/en/tutorials-and-examples/cms/installation.html">The 20 min CMS Tutorial</a>
-                    </div>
-                </div>
-                <hr>
-                <div class="row">
-                    <div class="column links">
-                        <h3>Help and Bug Reports</h3>
-                        <a target="_blank" rel="noopener" href="https://slack-invite.cakephp.org/">Slack</a>
-                        <a target="_blank" rel="noopener" href="https://github.com/cakephp/cakephp/issues">CakePHP Issues</a>
-                        <a target="_blank" rel="noopener" href="https://discourse.cakephp.org/">CakePHP Forum</a>
-                    </div>
-                </div>
-                <hr>
-                <div class="row">
-                    <div class="column links">
-                        <h3>Docs and Downloads</h3>
-                        <a target="_blank" rel="noopener" href="https://api.cakephp.org/">CakePHP API</a>
-                        <a target="_blank" rel="noopener" href="https://bakery.cakephp.org">The Bakery</a>
-                        <a target="_blank" rel="noopener" href="https://book.cakephp.org/5/en/">CakePHP Documentation</a>
-                        <a target="_blank" rel="noopener" href="https://plugins.cakephp.org">CakePHP plugins repo</a>
-                        <a target="_blank" rel="noopener" href="https://github.com/cakephp/">CakePHP Code</a>
-                        <a target="_blank" rel="noopener" href="https://github.com/FriendsOfCake/awesome-cakephp">CakePHP Awesome List</a>
-                        <a target="_blank" rel="noopener" href="https://www.cakephp.org">CakePHP</a>
-                    </div>
-                </div>
-                <hr>
-                <div class="row">
-                    <div class="column links">
-                        <h3>Training and Certification</h3>
-                        <a target="_blank" rel="noopener" href="https://cakefoundation.org/">Cake Software Foundation</a>
-                        <a target="_blank" rel="noopener" href="https://training.cakephp.org/">CakePHP Training</a>
-                    </div>
-                </div>
-            </div>
+        <div class="top-hero__visual" role="img" aria-label="愛犬と出かける人のイメージ">
+            <span class="top-hero__image-note">写真はイメージです</span>
+            <p class="top-hero__message">
+                犬にも、人にも、心地よく。<br>
+                <small>同伴条件 × 有識者の評価</small>
+            </p>
         </div>
-    </main>
-</body>
-</html>
+    </section>
+
+    <section class="top-notice" aria-label="お知らせ">
+        <h2 class="top-notice__heading">お知らせ</h2>
+        <p class="top-notice__body">最新のお知らせをここに表示します。</p>
+        <!-- URLは仮置きです。ルート確定後に変更します。 -->
+        <a class="top-notice__link" href="<?= $this->Url->build('/notices') ?>">
+            お知らせ一覧を見る
+        </a>
+    </section>
+
+    <section class="top-discovery" aria-labelledby="top-discovery-title">
+        <h2 class="top-discovery__heading" id="top-discovery-title">施設の探し方</h2>
+
+        <a class="top-discovery-card top-discovery-card--map"
+           href="<?= $this->Url->build('/map') ?>">
+            <span class="top-discovery-card__visual" aria-hidden="true">地図で探す</span>
+            <span class="top-discovery-card__title">地図から探す</span>
+            <span class="top-discovery-card__description">
+                現在地のまわりのお店を、地図で直感的に。
+            </span>
+            <span class="top-discovery-card__arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="top-discovery-card top-discovery-card--list"
+           href="<?= $this->Url->build('/search') ?>">
+            <span class="top-discovery-card__visual" aria-hidden="true">リストから探す</span>
+            <span class="top-discovery-card__title">リストから探す</span>
+            <span class="top-discovery-card__description">
+                一覧で並べて、情報を比べながら。
+            </span>
+            <span class="top-discovery-card__arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="top-discovery-card top-discovery-card--ai"
+           href="<?= $this->Url->build('/chat') ?>">
+            <span class="top-discovery-card__visual" aria-hidden="true">AIと探す</span>
+            <span class="top-discovery-card__title">AIに聞く</span>
+            <span class="top-discovery-card__description">
+                「大型犬と入れるテラス席のカフェ」のように文章で。
+            </span>
+            <span class="top-discovery-card__arrow" aria-hidden="true">→</span>
+        </a>
+    </section>
+
+    <ul class="top-benefits" aria-label="検索でできること">
+        <li class="top-benefits__item">犬のサイズ・同伴条件から探せる</li>
+        <li class="top-benefits__item">営業時間・定休日もひと目で</li>
+        <li class="top-benefits__item">有識者の評価を参考にできる</li>
+    </ul>
+
+    <section class="top-lower" aria-label="おすすめ情報">
+        <section class="top-expert" aria-labelledby="top-expert-title">
+            <p class="top-section-eyebrow">EXPERT PICKS</p>
+            <h2 class="top-section-title" id="top-expert-title">
+                有識者の評価が高いお店
+            </h2>
+            <p class="top-section-description">
+                JDLI認定資格を運営が確認した有識者の評価です。
+            </p>
+
+            <!-- 以下はモックの表示例です。施設データ連携後に差し替えます。 -->
+            <ol class="top-expert-list"
+                aria-label="有識者評価施設ランキング（表示例）">
+                <li class="top-expert-list__item">
+                    <span class="top-expert-list__rank">1</span>
+                    <span class="top-expert-list__image" aria-hidden="true">施設写真</span>
+                    <span class="top-expert-list__details">
+                        <strong>森のよりみちロッジ</strong>
+                        <small>宿泊施設・軽井沢町</small>
+                    </span>
+                    <span class="top-expert-list__rating">
+                        <strong>4.5</strong><small>2件</small>
+                    </span>
+                </li>
+                <li class="top-expert-list__item">
+                    <span class="top-expert-list__rank">2</span>
+                    <span class="top-expert-list__image" aria-hidden="true">施設写真</span>
+                    <span class="top-expert-list__details">
+                        <strong>犬とアトリエ</strong>
+                        <small>その他・武蔵野市</small>
+                    </span>
+                    <span class="top-expert-list__rating">
+                        <strong>4.5</strong><small>1件</small>
+                    </span>
+                </li>
+                <li class="top-expert-list__item">
+                    <span class="top-expert-list__rank">3</span>
+                    <span class="top-expert-list__image" aria-hidden="true">施設写真</span>
+                    <span class="top-expert-list__details">
+                        <strong>みなとテラスキッチン</strong>
+                        <small>レストラン・横浜市</small>
+                    </span>
+                    <span class="top-expert-list__rating">
+                        <strong>4.4</strong><small>1件</small>
+                    </span>
+                </li>
+                <li class="top-expert-list__item">
+                    <span class="top-expert-list__rank">4</span>
+                    <span class="top-expert-list__image" aria-hidden="true">施設写真</span>
+                    <span class="top-expert-list__details">
+                        <strong>つきのわ珈琲</strong>
+                        <small>カフェ・目黒区</small>
+                    </span>
+                    <span class="top-expert-list__rating">
+                        <strong>4.4</strong><small>1件</small>
+                    </span>
+                </li>
+                <li class="top-expert-list__item">
+                    <span class="top-expert-list__rank">5</span>
+                    <span class="top-expert-list__image" aria-hidden="true">施設写真</span>
+                    <span class="top-expert-list__details">
+                        <strong>そらの丘パーク</strong>
+                        <small>公園・千葉市</small>
+                    </span>
+                    <span class="top-expert-list__rating">
+                        <strong>4.4</strong><small>1件</small>
+                    </span>
+                </li>
+            </ol>
+            <p class="top-expert__note">※施設名・評価は画面モックの表示例です。</p>
+        </section>
+
+        <div class="top-promos">
+            <section class="top-promo top-promo--ai" aria-labelledby="top-ai-title">
+                <p class="top-section-eyebrow">YOUR OUTING ASSISTANT</p>
+                <h2 class="top-promo__title" id="top-ai-title">
+                    どこに行こう？<br>まずは、話してみよう。
+                </h2>
+                <p>「雨の日に、大型犬と行けるカフェ」あなたと愛犬に合う場所を一緒に。</p>
+                <a class="top-promo__link" href="<?= $this->Url->build('/chat') ?>">
+                    AIとおでかけ先を探す
+                </a>
+            </section>
+
+            <section class="top-promo top-promo--quiz" aria-labelledby="top-quiz-title">
+                <p class="top-section-eyebrow">LEARN ABOUT YOUR BEST FRIEND</p>
+                <h2 class="top-promo__title" id="top-quiz-title">
+                    知るほど、もっと。<br>犬との毎日が豊かに。
+                </h2>
+                <p>犬の歴史から、一緒に暮らすヒントまで。全10問のわんこ知識チェック。</p>
+                <a class="top-promo__link" href="<?= $this->Url->build('/quiz') ?>">
+                    わんこ知識チェックに挑戦
+                </a>
+            </section>
+
+            <!-- 施設IDの送信先・パラメーター名はDチーム確認後に合わせます。 -->
+            <form class="top-facility-id"
+                  method="get"
+                  action="<?= $this->Url->build('/facilities') ?>">
+                <div class="top-facility-id__content">
+                    <strong>施設IDで開く</strong>
+                    <label for="facility-id">施設ID</label>
+                    <small>店舗のQRコードが読み取れない場合はこちら</small>
+                </div>
+                <input class="top-facility-id__input"
+                       id="facility-id"
+                       name="id"
+                       inputmode="numeric"
+                       placeholder="例：1001">
+                <button class="top-facility-id__submit" type="submit">開く</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="top-idea" aria-labelledby="top-idea-title">
+        <p class="top-section-eyebrow">OUR IDEA</p>
+        <h2 class="top-section-title" id="top-idea-title">
+            「入れる場所」から、「安心できる場所」へ。
+        </h2>
+        <p>
+            おでかけ前の小さな不安を減らし、犬も飼い主も、
+            自分に合った場所を選べるサービスを目指しています。
+        </p>
+        <ol class="top-idea__steps">
+            <li><strong>01 探す</strong><span>地図・リスト・店名検索・絞り込み</span></li>
+            <li><strong>02 知る</strong><span>営業時間・定休日・同伴条件・電話</span></li>
+            <li><strong>03 評価する</strong><span>利用者の評価・有識者評価</span></li>
+            <li><strong>04 管理する</strong><span>休業中はチェックひとつで非公開</span></li>
+        </ol>
+    </section>
+</div>
