@@ -1,0 +1,838 @@
+/*
+ * 【このファイルは？】
+ * トップページ（templates/Pages/home.php）だけの見た目。
+ * 色・文字・ボタンなどの共通の見た目は style.css にあるので、style.css より後に読み込む。
+ *
+ * 【担当】E チーム
+ * 【くわしく】docs/FILES.md
+ */
+
+/* ==========================================================
+   1. このページで使うアイコン
+   画像の形だけを使い、色は background-color で塗る（style.css の 5 と同じやり方）。
+   ========================================================== */
+.top-page {
+    --icon-next: url("../img/icons/navigation/next.png");
+    --icon-concept: url("../img/illustrations/concept.png");
+    --icon-dog: url("../img/icons/facility/dog-policy.png");
+    --icon-hours: url("../img/icons/shop/hours.png");
+    --icon-expert: url("../img/icons/user/expert.png");
+    --icon-qr: url("../img/icons/shop/qr-code.png");
+    --icon-pin: url("../img/icons/shop/map-pin.png");
+}
+
+.top-search__controls::before,
+.top-search__submit::before,
+.top-discovery-card__arrow,
+.top-discovery-card--list .top-discovery-card__visual::before,
+.top-discovery-card--ai .top-discovery-card__visual::before,
+.top-benefits__item::before,
+.top-promo__link::after {
+    background-color: currentColor;
+    content: "";
+    display: inline-block;
+    flex: none;
+    height: 2rem;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+    width: 2rem;
+}
+
+/* モックで見えない文字。画面では隠して、読み上げ用に残す */
+.top-search__label,
+.top-discovery__heading,
+.top-facility-id__content label {
+    clip-path: inset(50%);
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+/* 見出しの上の小さな英字 */
+.top-hero__eyebrow,
+.top-section-eyebrow {
+    color: var(--color-primary);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.6;
+    margin: 0 0 1.2rem;
+}
+
+/* ==========================================================
+   2. メイン（スマートフォンでは写真が上、PC では右）
+   ========================================================== */
+.top-hero {
+    display: grid;
+    gap: 4rem;
+    margin-bottom: 4.8rem;
+}
+
+.top-hero__visual {
+    /* 犬の写真が用意できたら、次の 1 行に置きかえる
+       background: url("../img/top-hero.jpg") center / cover no-repeat; */
+    background: linear-gradient(135deg, var(--color-soft) 0%, var(--color-soft-strong) 100%);
+    border-radius: 2.4rem 2.4rem 2.4rem 8rem;
+    min-height: 22rem;
+    order: -1;
+    position: relative;
+}
+
+.top-hero__image-note {
+    background: var(--color-deep);
+    border-radius: 0.6rem;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    padding: 0.5rem 0.9rem;
+    position: absolute;
+    right: 1.6rem;
+    top: 1.4rem;
+}
+
+/* 写真に重ねる白いカード。スマートフォンのモックにはないので、PC だけで出す */
+.top-hero__message {
+    display: none;
+}
+
+.top-hero__title {
+    font-size: 3rem;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    margin: 0 0 1.6rem;
+}
+
+.top-hero__lead {
+    color: var(--color-text-sub);
+    font-size: 1.4rem;
+    line-height: 2;
+    margin: 0 0 2rem;
+}
+
+.top-search {
+    margin: 0;
+}
+
+.top-search__controls {
+    align-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 1.4rem;
+    box-shadow: var(--shadow-float);
+    display: flex;
+    padding: 0.6rem;
+}
+
+.top-search__controls::before {
+    --icon: var(--icon-search);
+
+    color: var(--color-text-sub);
+    margin: 0 0.8rem 0 1rem;
+}
+
+/* 枠は外側（controls）に付けているので、入力欄そのものの枠は消す */
+.top-search .top-search__input {
+    background: transparent;
+    border: 0;
+    color: var(--color-text);
+    flex: 1 1 auto;
+    font-size: 1.5rem;
+    height: 4.4rem;
+    margin: 0;
+    min-width: 0;
+    outline: none;
+    padding: 0;
+}
+
+.top-search__controls:has(.top-search__input:focus-visible) {
+    outline: 0.3rem solid var(--color-focus);
+    outline-offset: 0.2rem;
+}
+
+/* スマートフォンでは矢印だけのボタンにする。「検索」の文字は読み上げ用に残る */
+.top-search__submit {
+    flex: none;
+    font-size: 0;
+    gap: 0;
+    padding: 0 1.8rem;
+}
+
+.top-search__submit::before {
+    --icon: var(--icon-next);
+}
+
+.top-search__hint {
+    color: var(--color-text-sub);
+    font-size: 1.3rem;
+    margin: 1.2rem 0 0;
+}
+
+/* ==========================================================
+   3. お知らせの帯
+   ========================================================== */
+.top-notice {
+    align-items: center;
+    background: var(--color-soft-strong);
+    border-radius: 1.6rem;
+    display: flex;
+    gap: 1.4rem;
+    margin-bottom: 2.4rem;
+    min-height: 5.4rem;
+    padding: 1rem 1.4rem;
+}
+
+.top-notice__heading {
+    background: var(--color-deep);
+    border-radius: 0.6rem;
+    color: #fff;
+    flex: none;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0.5rem 0.9rem;
+}
+
+/* 長いお知らせは「…」で省略する */
+.top-notice__body {
+    flex: 1 1 auto;
+    font-size: 1.4rem;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.top-notice__link {
+    color: var(--color-text);
+    flex: none;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 0.6rem 0;
+}
+
+.top-notice__link:hover,
+.top-notice__link:focus {
+    text-decoration: underline;
+}
+
+/* ==========================================================
+   4. 施設の探し方（地図・リスト・AI）
+   ========================================================== */
+.top-discovery {
+    display: grid;
+    gap: 1.8rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 4.8rem;
+    position: relative;
+}
+
+.top-discovery-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 2.4rem;
+    color: var(--color-text);
+    display: grid;
+    gap: 0.4rem 1rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto auto;
+    padding: 1.8rem;
+    transition: box-shadow 0.2s ease-out;
+}
+
+.top-discovery-card:hover,
+.top-discovery-card:focus {
+    box-shadow: var(--shadow-float);
+    color: var(--color-text);
+}
+
+.top-discovery-card__visual {
+    /* 中の文字は飾り（aria-hidden）なので、絵だけを見せる */
+    font-size: 0;
+    grid-column: 1 / -1;
+    margin-bottom: 1.6rem;
+}
+
+.top-discovery-card__title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    grid-column: 1 / -1;
+    line-height: 1.5;
+}
+
+.top-discovery-card__description {
+    color: var(--color-text-sub);
+    font-size: 1.2rem;
+    line-height: 1.8;
+}
+
+.top-discovery-card__arrow {
+    --icon: var(--icon-next);
+
+    align-self: end;
+    color: var(--color-primary);
+    font-size: 0;
+    height: 2.4rem;
+    width: 2.4rem;
+}
+
+.top-discovery-card--map {
+    grid-column: 1 / -1;
+}
+
+/* 地図の絵。画像は使わず、線と円を重ねて描いている */
+.top-discovery-card--map .top-discovery-card__visual {
+    background:
+        radial-gradient(circle at 50% 50%, #3b7ddd 0 0.4rem, #fff 0.45rem 0.7rem, transparent 0.75rem),
+        radial-gradient(circle at 50% 50%, rgba(23, 119, 104, 0.16) 0 3.8rem, transparent 3.85rem),
+        linear-gradient(8deg, transparent 47%, #f0dfb4 47.5% 52%, transparent 52.5%),
+        linear-gradient(98deg, transparent 28%, #fff 28.3% 29.3%, transparent 29.6%),
+        linear-gradient(98deg, transparent 68%, #fff 68.3% 69.3%, transparent 69.6%),
+        linear-gradient(174deg, transparent 74%, #cfe3ea 75% 83%, transparent 84%),
+        #e6efe6;
+    border-radius: 1.4rem;
+    height: 9.6rem;
+    position: relative;
+}
+
+.top-discovery-card--map .top-discovery-card__visual::before,
+.top-discovery-card--map .top-discovery-card__visual::after {
+    background: var(--color-primary);
+    content: "";
+    height: 2.2rem;
+    -webkit-mask: var(--icon-pin) center / contain no-repeat;
+    mask: var(--icon-pin) center / contain no-repeat;
+    position: absolute;
+    width: 2.2rem;
+}
+
+.top-discovery-card--map .top-discovery-card__visual::before {
+    left: 36%;
+    top: 22%;
+}
+
+.top-discovery-card--map .top-discovery-card__visual::after {
+    left: 66%;
+    top: 46%;
+}
+
+.top-discovery-card--list .top-discovery-card__visual::before,
+.top-discovery-card--ai .top-discovery-card__visual::before {
+    height: 3.2rem;
+    width: 3.2rem;
+}
+
+.top-discovery-card--list .top-discovery-card__visual::before {
+    --icon: var(--icon-menu);
+
+    color: var(--color-primary);
+}
+
+.top-discovery-card--ai .top-discovery-card__visual::before {
+    --icon: var(--icon-ai);
+}
+
+.top-discovery-card--ai,
+.top-discovery-card--ai:hover,
+.top-discovery-card--ai:focus {
+    background: var(--color-deep);
+    border-color: var(--color-deep);
+    color: #fff;
+}
+
+.top-discovery-card--ai .top-discovery-card__description,
+.top-discovery-card--ai .top-discovery-card__arrow {
+    color: var(--color-soft-strong);
+}
+
+/* ==========================================================
+   5. 検索でできること
+   ========================================================== */
+.top-benefits {
+    border-bottom: 1px solid var(--color-border);
+    border-top: 1px solid var(--color-border);
+    display: grid;
+    gap: 0.8rem;
+    list-style: none;
+    margin: 0 0 3.6rem;
+    padding: 1.6rem 0.4rem;
+}
+
+.top-benefits__item {
+    align-items: center;
+    display: flex;
+    font-size: 1.2rem;
+    gap: 0.9rem;
+    margin: 0;
+}
+
+.top-benefits__item::before {
+    color: var(--color-primary);
+}
+
+.top-benefits__item:nth-child(1)::before {
+    --icon: var(--icon-dog);
+}
+
+.top-benefits__item:nth-child(2)::before {
+    --icon: var(--icon-hours);
+}
+
+.top-benefits__item:nth-child(3)::before {
+    --icon: var(--icon-expert);
+}
+
+/* ==========================================================
+   6. 有識者ランキングと、右側の案内
+   ========================================================== */
+.top-lower {
+    display: grid;
+    gap: 2.4rem;
+    margin-bottom: 5.6rem;
+}
+
+.top-section-title {
+    font-size: 2.4rem;
+    margin: 0 0 1rem;
+}
+
+.top-expert {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 2.4rem;
+    padding: 2.4rem 1.8rem;
+}
+
+.top-section-description {
+    color: var(--color-text-sub);
+    font-size: 1.2rem;
+    margin: 0 0 1rem;
+}
+
+.top-expert-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.top-expert-list__item {
+    align-items: center;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 1.2rem 0;
+}
+
+.top-expert-list__rank {
+    background: var(--color-deep);
+    border-radius: 1rem;
+    color: #fff;
+    flex: none;
+    font-size: 1.4rem;
+    font-weight: 700;
+    height: 3.4rem;
+    line-height: 3.4rem;
+    text-align: center;
+    width: 3.4rem;
+}
+
+/* 施設の写真が入るまでの仮の四角。「施設写真」の文字は飾りなので見せない */
+.top-expert-list__image {
+    background: var(--color-soft-strong);
+    border-radius: 1rem;
+    flex: none;
+    font-size: 0;
+    height: 4.6rem;
+    width: 4.6rem;
+}
+
+.top-expert-list__details {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.top-expert-list__details strong,
+.top-expert-list__details small,
+.top-expert-list__rating strong,
+.top-expert-list__rating small {
+    display: block;
+}
+
+.top-expert-list__details small,
+.top-expert-list__rating small {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+}
+
+.top-expert-list__rating {
+    flex: none;
+    text-align: right;
+}
+
+.top-expert-list__rating strong {
+    font-size: 2.1rem;
+    line-height: 1.4;
+}
+
+.top-expert__note {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.top-promos {
+    display: grid;
+    gap: 1.8rem;
+}
+
+.top-promo {
+    border-radius: 2.4rem;
+    padding: 3rem;
+}
+
+.top-promo--ai {
+    background: var(--color-soft);
+}
+
+.top-promo--quiz {
+    background: var(--color-beige);
+}
+
+.top-promo__title {
+    font-size: 2.1rem;
+    line-height: 1.6;
+    margin: 0 0 1rem;
+}
+
+.top-promo p:not(.top-section-eyebrow) {
+    color: var(--color-text-sub);
+    font-size: 1.2rem;
+    margin: 0 0 0.8rem;
+}
+
+.top-promo__link {
+    align-items: center;
+    display: inline-flex;
+    font-size: 1.3rem;
+    font-weight: 700;
+    gap: 0.4rem;
+    padding: 0.4rem 0;
+}
+
+.top-promo__link::after {
+    --icon: var(--icon-next);
+
+    height: 1.6rem;
+    width: 1.6rem;
+}
+
+.top-facility-id {
+    align-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 2.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem 0.8rem;
+    margin: 0;
+    padding: 2rem 2.4rem;
+}
+
+.top-facility-id__content {
+    display: grid;
+    flex: 1 1 100%;
+    gap: 0 1.4rem;
+    grid-template-columns: 4.4rem minmax(0, 1fr);
+    position: relative;
+}
+
+/* 丸い背景の上に、QR コードのアイコンを重ねる */
+.top-facility-id__content::before {
+    background: var(--icon-qr) center / 2.4rem no-repeat var(--color-soft);
+    border-radius: 50%;
+    content: "";
+    grid-row: 1 / 3;
+    height: 4.4rem;
+    width: 4.4rem;
+}
+
+.top-facility-id__content strong {
+    color: var(--color-primary);
+    font-size: 1.3rem;
+}
+
+.top-facility-id__content small {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+    grid-column: 2;
+}
+
+.top-facility-id .top-facility-id__input {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-small);
+    color: var(--color-text);
+    flex: 1 1 0;
+    font-size: 1.4rem;
+    height: 4.4rem;
+    margin: 0;
+    min-width: 0;
+    padding: 0 1.2rem;
+}
+
+.top-facility-id .top-facility-id__submit {
+    background: var(--color-surface);
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+    flex: none;
+    font-size: 1.3rem;
+}
+
+.top-facility-id .top-facility-id__submit:hover,
+.top-facility-id .top-facility-id__submit:focus {
+    background: var(--color-soft);
+    border-color: var(--color-primary);
+}
+
+/* ==========================================================
+   7. 私たちの考え
+   ========================================================== */
+.top-idea {
+    background: var(--color-soft);
+    border-radius: 1.6rem;
+    padding: 2.4rem 2rem;
+}
+
+.top-idea::before {
+    background: var(--icon-concept) center / 3rem no-repeat var(--color-surface);
+    border-radius: 50%;
+    content: "";
+    display: block;
+    height: 6.2rem;
+    margin-bottom: 2.8rem;
+    width: 6.2rem;
+}
+
+.top-idea .top-section-title {
+    font-size: 2.2rem;
+    line-height: 1.6;
+}
+
+.top-idea > p:not(.top-section-eyebrow) {
+    color: var(--color-text-sub);
+    font-size: 1.2rem;
+    margin: 0 0 1.6rem;
+}
+
+.top-idea__steps {
+    display: grid;
+    gap: 1.4rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.top-idea__steps li {
+    background: var(--color-surface);
+    border-radius: 1.2rem;
+    margin: 0;
+    padding: 1.4rem 1.6rem;
+}
+
+.top-idea__steps strong,
+.top-idea__steps span {
+    display: block;
+}
+
+.top-idea__steps strong {
+    color: var(--color-primary);
+}
+
+.top-idea__steps span {
+    font-size: 1.2rem;
+}
+
+/* ==========================================================
+   8. 画面の幅ごとの調整（600px・1200px が境目）
+   ========================================================== */
+
+/* タブレット以上 */
+@media (min-width: 600px) {
+    .top-hero__visual {
+        min-height: 32rem;
+    }
+
+    .top-hero__title {
+        font-size: 4rem;
+    }
+
+    .top-search__submit {
+        font-size: 1.4rem;
+        gap: 0.8rem;
+        padding: 0 1.8rem;
+    }
+
+    .top-benefits {
+        grid-template-columns: repeat(3, auto);
+        justify-content: space-around;
+        padding: 2rem 0;
+    }
+
+    .top-expert {
+        padding: 3rem 2.6rem;
+    }
+
+    .top-expert-list__item {
+        gap: 1.6rem;
+    }
+
+    .top-expert-list__image {
+        height: 5.6rem;
+        width: 5.6rem;
+    }
+
+    .top-facility-id {
+        flex-wrap: nowrap;
+    }
+
+    .top-facility-id__content {
+        flex: 1 1 auto;
+    }
+
+    .top-facility-id .top-facility-id__input {
+        flex: 0 0 12rem;
+    }
+}
+
+/* PC */
+@media (min-width: 1200px) {
+    .top-hero {
+        align-items: center;
+        gap: 6.8rem;
+        grid-template-columns: minmax(0, 52rem) minmax(0, 1fr);
+        margin-bottom: 5.8rem;
+    }
+
+    .top-hero__visual {
+        min-height: 41rem;
+        order: 0;
+    }
+
+    .top-hero__title {
+        font-size: 4.8rem;
+        line-height: 1.55;
+        margin-bottom: 2rem;
+        white-space: nowrap;
+    }
+
+    .top-hero__lead {
+        font-size: 1.5rem;
+    }
+
+    .top-search__hint {
+        font-size: 1.4rem;
+    }
+
+    .top-hero__message {
+        background: var(--color-surface);
+        border-radius: 1.2rem;
+        bottom: 2.6rem;
+        box-shadow: var(--shadow-float);
+        display: block;
+        font-size: 1.3rem;
+        font-weight: 700;
+        left: -2.4rem;
+        line-height: 1.7;
+        margin: 0;
+        min-height: 7.6rem;
+        padding: 1.6rem 2.8rem 1.6rem 8.2rem;
+        position: absolute;
+    }
+
+    .top-hero__message::before {
+        background: var(--icon-concept) center / 2.4rem no-repeat var(--color-soft);
+        border-radius: 50%;
+        content: "";
+        height: 4.4rem;
+        left: 2.3rem;
+        position: absolute;
+        top: 1.6rem;
+        width: 4.4rem;
+    }
+
+    .top-hero__message small {
+        color: var(--color-text-sub);
+        font-size: 1.1rem;
+        font-weight: 400;
+    }
+
+    .top-notice {
+        padding: 1rem 2rem;
+    }
+
+    .top-discovery {
+        grid-template-columns: 1.15fr 1fr 1fr;
+        margin-left: 2rem;
+        margin-right: 2rem;
+        min-height: 21rem;
+    }
+
+    .top-discovery-card {
+        padding: 1.6rem 2.6rem 2.4rem;
+    }
+
+    .top-discovery-card--map {
+        grid-column: auto;
+    }
+
+    .top-discovery-card--map .top-discovery-card__visual {
+        margin-left: -1rem;
+        margin-right: -1rem;
+    }
+
+    .top-discovery-card--list .top-discovery-card__visual,
+    .top-discovery-card--ai .top-discovery-card__visual {
+        padding-top: 0.8rem;
+    }
+
+    .top-discovery-card__title {
+        font-size: 2.1rem;
+    }
+
+    .top-lower {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-left: 2rem;
+        margin-right: 2rem;
+    }
+
+    .top-promos {
+        grid-template-rows: 1fr 1fr auto;
+    }
+
+    .top-idea {
+        column-gap: 2.4rem;
+        display: grid;
+        grid-template-columns: 6.2rem minmax(0, 1fr);
+        padding: 4.2rem 4.5rem 3.8rem;
+    }
+
+    .top-idea::before {
+        align-self: center;
+        grid-row: 1 / 5;
+        margin: 0;
+    }
+
+    .top-idea > * {
+        grid-column: 2;
+    }
+
+    .top-idea__steps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

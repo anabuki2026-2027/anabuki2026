@@ -387,6 +387,7 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | `cake.css` | CakePHP の最初から付いている見た目。 | 👀 |
 | `home.css` | 今のトップページ（`Pages/home.php`）専用の見た目。 | 👀 |
 | `style.css` | イヌノコトの全画面で使う共通の見た目（色、文字、ボタン、ヘッダー、フッター、下部ナビ）。`normalize`・`milligram`・`fonts`・`cake` より後に読み込んで、上書きする。1 つの画面だけの見た目は、画面ごとの CSS に書く。 | E |
+| `top.css` | トップページ（`Pages/home.php`）だけの見た目。`style.css` より後に読み込む。 | E |
 
 > 自分たちのデザインは、**新しい CSS ファイルを作って**書くのがおすすめです（例：`style.css`）。
 > 作ったファイルは `templates/layout/default.php` で読み込みます（C チームと相談）。

@@ -11,6 +11,7 @@
 
 $this->assign('title', 'トップページ | イヌノコト');
 $this->assign('navCurrent', 'top');
+$this->Html->css('top', ['block' => true]);
 $this->Html->meta('description', '愛犬と一緒に安心して出かけられる場所を探せる、イヌノコト。');
 ?>
 
