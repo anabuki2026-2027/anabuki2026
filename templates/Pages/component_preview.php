@@ -107,6 +107,47 @@
  * 戻り先 /review?id=1001 は /login?redirect=%2Freview%3Fid%3D1001、戻り先なしと外部サイト（//example.com）は
  * /login になる。ログインしているときは何も出ない（このページはログインの仕組みがまだないので、いつも出る）。
  *
+ * 【マイページ見出し・会員向け案内（MEM-001）の確認】
+ * ページの下の「マイページ見出し・会員向け案内」は、ログインしているときだけ出る。
+ * そのまま開いたときは、何も出ない（見出しの下が空になる）ことを見る。
+ * http://localhost:8765/pages/component_preview?previewLogin=1 で開くと（仮のログイン状態）、
+ * 「MY PAGE」「マイページ」の見出しと、確認・管理できることの案内が出る。
+ *
+ * 【会員情報変更画面への導線（MEM-007）の確認】
+ * ページの下の「会員情報変更画面への導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 「会員情報を変更」にマウスを乗せて、行き先の URL が /member/edit であることを見る
+ * （会員情報変更の画面はまだないので、押すと 404 の画面になる）。
+ * F12 の開発者ツールの Elements で、リンクに aria-describedby="mypage-profile-edit-description" が付き、
+ * 変更できる内容の説明の文を指していることを見る。
+ *
+ * 【パスワード変更導線（MEM-008）の確認】
+ * ページの下の「パスワード変更導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 「パスワードを変更」にマウスを乗せて、行き先の URL が /member/password であることを見る
+ * （ログインしていない人向けの再設定 /password/forgot ではない。パスワード変更の画面はまだないので、押すと 404 の画面になる）。
+ * F12 の開発者ツールの Elements で、リンクに aria-describedby="mypage-password-description" が付き、
+ * 再設定との違いの説明の文を指していることを見る。
+ *
+ * 【愛犬プロフィール管理への導線（MEM-011）の確認】
+ * ページの下の「愛犬プロフィール管理への導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 登録済みは「愛犬情報を管理」、未登録は「愛犬を登録」になり、どちらも行き先の URL が /member/dog であることを見る
+ * （愛犬プロフィール管理の画面はまだないので、押すと 404 の画面になる）。
+ * 登録の状態が分からないとき（取り出しに失敗したとき）は、何も出ない。
+ *
+ * 【お気に入り一覧への導線（MEM-013）の確認】
+ * ページの下の「お気に入り一覧への導線」も、ログインしているときだけ出る（previewLogin=1 で開く）。
+ * 1 件以上と件数が分からないときは「お気に入りをすべて見る」が出て、行き先の URL が /favorites であることを見る
+ * （お気に入り一覧の画面はまだないので、押すと 404 の画面になる）。0 件のときは何も出ない。
+ *
+ * 【各領域の取得失敗・空状態表示（MEM-016）の確認】
+ * ページの下の「各領域の取得失敗・空状態表示」で、領域ごとに「まだない」と「読み込めなかった」の表示を見比べる。
+ * ・「まだない」は「ありません」「登録されていません」の文、「読み込めなかった」は「読み込めませんでした」の文になり、
+ *   見まちがえないことを見る。
+ * ・お気に入りと口コミの「まだない」には「お店を探す」（/search）が出る。
+ * ・「読み込めなかった」には「もう一度読み込む」が出て、押すとこのページを開き直す（URL の条件はそのまま）。
+ *   最後の例（再読み込みしない）には出ない。
+ * ・愛犬の「まだない」と、お気に入りの「読み込めなかった」は、previewLogin=1 で開くと、
+ *   下に MEM-011・MEM-013 のリンクも出る（画面で組み合わせたときの見え方）。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -830,6 +871,67 @@ if (!$previewRegisterErrorSelected) {
 <?= $this->element('register_login_link') ?>
 <h3>戻り先が外部サイトのとき（//example.com。引き継がない）</h3>
 <?= $this->element('register_login_link', ['redirect' => '//example.com']) ?>
+
+<h2>マイページ見出し・会員向け案内（MEM-001）</h2>
+<p>
+    ログインしているときだけ出ます。URL に previewLogin=1 を付けると、仮のログイン状態になって表示されます。
+    確認用なので、このページには「マイページ」の大きい見出し（h1）が出ます。本番のマイページでは、この部品を 1 つだけ置きます。
+</p>
+<?= $this->element('mypage_guide') ?>
+
+<h2>会員情報変更画面への導線（MEM-007）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<?= $this->element('mypage_profile_edit_link') ?>
+
+<h2>パスワード変更導線（MEM-008）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<?= $this->element('mypage_password_link') ?>
+
+<h2>愛犬プロフィール管理への導線（MEM-011）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<h3>愛犬を登録済みのとき</h3>
+<?= $this->element('mypage_dog_link', ['hasDog' => true]) ?>
+<h3>愛犬が未登録のとき</h3>
+<?= $this->element('mypage_dog_link', ['hasDog' => false]) ?>
+<h3>登録の状態が分からないとき（取り出しに失敗したとき。何も出ない）</h3>
+<?= $this->element('mypage_dog_link') ?>
+
+<h2>お気に入り一覧への導線（MEM-013）</h2>
+<p>ログインしているときだけ出ます（previewLogin=1 で確認します）。</p>
+<h3>お気に入りが 3 件のとき</h3>
+<?= $this->element('mypage_favorites_link', ['count' => 3]) ?>
+<h3>お気に入りが 0 件のとき（何も出ない）</h3>
+<?= $this->element('mypage_favorites_link', ['count' => 0]) ?>
+<h3>件数が分からないとき（取り出しに失敗したとき）</h3>
+<?= $this->element('mypage_favorites_link') ?>
+
+<h2>各領域の取得失敗・空状態表示（MEM-016）</h2>
+<p>
+    マイページの各領域で、表示するものがないときの表示です。
+    会員情報と資格の確認の状態は、「まだない」状態がないので、「読み込めなかった」だけです。
+</p>
+<h3>会員情報：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'profile', 'state' => 'failed']) ?>
+<h3>資格の確認の状態：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'expert', 'state' => 'failed']) ?>
+<h3>愛犬：まだない（previewLogin=1 で「愛犬を登録」も出る）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'dog', 'state' => 'empty']) ?>
+<?= $this->element('mypage_dog_link', ['hasDog' => false]) ?>
+<h3>愛犬：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'dog', 'state' => 'failed']) ?>
+<?= $this->element('mypage_dog_link') ?>
+<h3>お気に入り：まだない</h3>
+<?= $this->element('mypage_region_status', ['region' => 'favorites', 'state' => 'empty']) ?>
+<?= $this->element('mypage_favorites_link', ['count' => 0]) ?>
+<h3>お気に入り：読み込めなかった（previewLogin=1 で「お気に入りをすべて見る」も出る）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'favorites', 'state' => 'failed']) ?>
+<?= $this->element('mypage_favorites_link') ?>
+<h3>口コミ：まだない</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'empty']) ?>
+<h3>口コミ：読み込めなかった</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'failed']) ?>
+<h3>口コミ：読み込めなかった（再読み込みしない。reload を false にしたとき）</h3>
+<?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'failed', 'reload' => false]) ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
