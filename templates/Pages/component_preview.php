@@ -44,6 +44,32 @@
  * 入力中は「専門家評価入力」、投稿完了は「投稿完了」に aria-current="step" が付き、その前の工程が「（完了）」になる。
  * 「（完了）」などの文字は読み上げ用なので、E チームの CSS ができると画面からは消える。
  *
+ * 【ログイン案内・利用フロー表示（LOGIN-001）の確認】
+ * ページの下の「ログイン案内・利用フロー表示」で、戻り先が口コミの投稿・施設詳細・なし・外部サイトの 4 つを見る。
+ * 戻り先ごとに理由の文と流れが変わり、「ログイン」に aria-current="step" が付く。
+ * 戻り先なしと外部サイト（//example.com）は、どちらもマイページへ移動する案内になる。ポイントの文は出ない。
+ *
+ * 【メールアドレス入力（LOGIN-003）の確認】
+ * ページの下の「メールアドレス入力」で、空のときと、入力エラーで戻ったときの 2 つを見る。
+ * 1 つ目を空のまま、または「abc」のまま「確認」を押すと、ブラウザーが止めて案内を出す（送られない）。
+ * 2 つ目は、入力したメールアドレスが残り、欄の下にエラーが出て、入力欄に aria-invalid="true" が付く。
+ *
+ * 【パスワード入力（LOGIN-005）の確認】
+ * ページの下の「パスワード入力」で、入力した文字が伏せ字になることを見る。
+ * 1 つ目に入力して「送って戻る」を押すと、このページに戻り、メールアドレスは残るが、パスワードは空になる。
+ * 2 つ目は、欄の下に未入力のエラーが出て、入力欄に aria-invalid="true" が付く。
+ *
+ * 【パスワード表示切替・再設定導線（LOGIN-006）の確認】
+ * 上の「パスワード入力」の 2 つの欄で、「パスワードを忘れた場合」のリンクにマウスを乗せて、行き先の URL を見る。
+ * 1 つ目（戻り先 /review?id=1001）は /password/forgot?redirect=%2Freview%3Fid%3D1001、2 つ目（戻り先なし）は
+ * /password/forgot になる。切りかえのボタンは、E チームの JavaScript ができるまで hidden で見えない
+ * （F12 の開発者ツールの Elements で、data-password-toggle のボタンに aria-pressed="false" が付いていることを見る）。
+ *
+ * 【新規会員登録画面への遷移（LOGIN-012）の確認】
+ * ページの下の「新規会員登録画面への遷移」で、「新規会員登録」にマウスを乗せて、行き先の URL を見る。
+ * 戻り先 /review?id=1001 は /register?redirect=%2Freview%3Fid%3D1001、戻り先なしと外部サイト（//example.com）は
+ * /register になる。ログインしているときは何も出ない（このページはログインの仕組みがまだないので、いつも出る）。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -610,6 +636,57 @@ $mapPreviews = [
 <?= $this->element('expert_review_flow') ?>
 <h3>投稿完了の表示</h3>
 <?= $this->element('expert_review_flow', ['current' => 'complete']) ?>
+
+<h2>ログイン案内・利用フロー表示（LOGIN-001）</h2>
+<p>
+    確認用なので、このページには「ログイン」の大きい見出し（h1）が 4 つ出る。
+    本番のログイン画面では、この部品を 1 つだけ置く。
+</p>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('login_guide', ['redirect' => '/review?id=1001']) ?>
+<h3>戻り先が施設詳細のとき（/facilities/1001?tab=general）</h3>
+<?= $this->element('login_guide', ['redirect' => '/facilities/1001?tab=general']) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('login_guide') ?>
+<h3>戻り先が外部サイトのとき（//example.com。マイページへの案内になる）</h3>
+<?= $this->element('login_guide', ['redirect' => '//example.com']) ?>
+
+<h2>メールアドレス入力（LOGIN-003）</h2>
+<p>確認用なので、2 つの欄の id（login-email）が重なる。本番のログイン画面では、この部品を 1 つだけ置く。</p>
+<h3>はじめて開いたとき（空）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-login-email', 'url' => '#']) ?>
+<?= $this->element('login_email_input') ?>
+<?= $this->Form->button('確認') ?>
+<?= $this->Form->end() ?>
+<h3>入力エラーで戻ったとき（形が違う）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-login-email-error', 'url' => '#']) ?>
+<?= $this->element('login_email_input', [
+    'value' => 'yuki@example',
+    'errors' => ['メールアドレスの形で入力してください。'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>パスワード入力（LOGIN-005）</h2>
+<p>確認用なので、欄の id（login-email・login-password）が重なる。本番のログイン画面では、それぞれ 1 つだけ置く。</p>
+<h3>メールアドレスと並べたとき（送って戻ると、パスワードだけ空になる。戻り先 /review?id=1001）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-login-password']) ?>
+<?= $this->element('login_email_input') ?>
+<?= $this->element('login_password_input', ['redirect' => '/review?id=1001']) ?>
+<?= $this->Form->button('送って戻る') ?>
+<?= $this->Form->end() ?>
+<h3>入力エラーで戻ったとき（未入力）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-login-password-error', 'url' => '#']) ?>
+<?= $this->element('login_password_input', ['errors' => ['パスワードを入力してください。']]) ?>
+<?= $this->Form->end() ?>
+
+<h2>新規会員登録画面への遷移（LOGIN-012）</h2>
+<p>確認用なので、見出しの id（login-register-title）が重なる。本番のログイン画面では、この部品を 1 つだけ置く。</p>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('login_register_link', ['redirect' => '/review?id=1001', 'headingLevel' => 4]) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('login_register_link', ['headingLevel' => 4]) ?>
+<h3>戻り先が外部サイトのとき（//example.com。引き継がない）</h3>
+<?= $this->element('login_register_link', ['redirect' => '//example.com', 'headingLevel' => 4]) ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
