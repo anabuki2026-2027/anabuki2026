@@ -148,6 +148,27 @@
  * ・愛犬の「まだない」と、お気に入りの「読み込めなかった」は、previewLogin=1 で開くと、
  *   下に MEM-011・MEM-013 のリンクも出る（画面で組み合わせたときの見え方）。
  *
+ * 【愛犬画像プレビュー（DOG-008）の確認】
+ * ページの下の「愛犬画像プレビュー」のリンクで、写真を登録しているとき・していないときを切り替えて見る。
+ * ・登録しているときは、写真（仮に cake-logo.png）と「今の写真」が出て、F12 の開発者ツールの Elements で、
+ *   画像の alt が「こむぎの写真」になっていることを見る。
+ * ・登録していないときは、共通の画像（dog-fallback.svg。まだないので画像は出ない）と「まだ写真が登録されていません」が出て、
+ *   画像の alt が空（alt=""）になっていることを見る。
+ * ・E チームの JavaScript ができるまでは、ファイルを選んでもプレビューは出ず、「保存する前にここで確認できません」の
+ *   代わりの表示が出たままになる。プレビューの枠（data-image-preview）は hidden で隠れていて、
+ *   data-image-preview-alt が「こむぎの新しい写真」（登録していないときは「愛犬の新しい写真」）になっていることを見る。
+ *
+ * 【マイページへ戻る（DOG-012）の確認】
+ * ページの下の「マイページへ戻る」で、次のことを見る。
+ * ・3 つの「マイページへ戻る」は、どれも行き先の URL が /mypage になっている
+ *   （マイページの画面はまだないので、押すと 404 の画面になる）。
+ * ・F12 の開発者ツールの Elements で、フォームがあるときの 2 つには data-discard-form="preview-dog-image-form" と
+ *   data-discard-modal="dog-profile-discard" が付き、フォームがないときの 1 つには付いていないことを見る。
+ * ・</body> の直前に、id="dog-profile-discard" の <dialog> が 1 つだけあることを見る。
+ * ・入力があるときの確認は、E チームの JavaScript ができるまで出ない。確認用モーダルの見た目は、
+ *   Console で「document.getElementById('dog-profile-discard').showModal()」を実行して見る。
+ *   「入力に戻る」で閉じ、「破棄して戻る」で /mypage へ移動する。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -932,6 +953,52 @@ if (!$previewRegisterErrorSelected) {
 <?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'failed']) ?>
 <h3>口コミ：読み込めなかった（再読み込みしない。reload を false にしたとき）</h3>
 <?= $this->element('mypage_region_status', ['region' => 'reviews', 'state' => 'failed', 'reload' => false]) ?>
+
+<h2 id="preview-dog-image">愛犬画像プレビュー（DOG-008）</h2>
+<?php
+$previewDogImageCase = $this->getRequest()->getQuery('dogImage') === 'none' ? 'none' : 'photo';
+$previewDogImageLinks = ['写真を登録しているとき' => 'photo', '写真を登録していないとき' => 'none'];
+?>
+<ul>
+    <?php foreach ($previewDogImageLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'dogImage' => $previewLinkValue,
+            ])) ?>#preview-dog-image"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<p>
+    確認用のため、送信のボタンは置いていません。写真のファイルを選ぶ欄は DOG-007 の範囲なので、
+    この部品とつなぐための目印だけを付けた仮の欄です。
+</p>
+<?= $this->Form->create(null, ['type' => 'file', 'id' => 'preview-dog-image-form']) ?>
+<?= $this->element('dog_image_preview', [
+    'dogName' => $previewDogImageCase === 'photo' ? 'こむぎ' : null,
+    'imageSrc' => $previewDogImageCase === 'photo' ? 'cake-logo.png' : null,
+]) ?>
+<label for="dog-image-file">愛犬の写真（確認用の仮の欄）</label>
+<?= $this->Form->file('dog_image_file', [
+    'id' => 'dog-image-file',
+    'accept' => 'image/png,image/jpeg,image/webp',
+    'aria-describedby' => 'dog-image-file-error',
+    'data-image-input' => true,
+    'data-image-accept' => 'image/png,image/jpeg,image/webp',
+    'data-image-max-bytes' => 2 * 1024 * 1024,
+]) ?>
+<p id="dog-image-file-error"></p>
+<?= $this->Form->end() ?>
+
+<h2>マイページへ戻る（DOG-012）</h2>
+<h3>フォームがあるとき（画面上部とフォーム下部の 2 か所に置いた例）</h3>
+<p>
+    入力があるかを調べるフォームには、上の「愛犬画像プレビュー」のフォームを指定しています。
+    2 か所に置いても、確認用モーダルは 1 つだけ作られます。
+</p>
+<?= $this->element('dog_back_to_mypage', ['formId' => 'preview-dog-image-form']) ?>
+<?= $this->element('dog_back_to_mypage', ['formId' => 'preview-dog-image-form']) ?>
+<h3>フォームがないとき（取得失敗・利用停止。確認なしで戻る）</h3>
+<?= $this->element('dog_back_to_mypage') ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
