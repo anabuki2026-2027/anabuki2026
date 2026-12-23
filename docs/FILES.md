@@ -410,6 +410,104 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 
 > 自分たちの画像は、E チームがこのフォルダに入れます。
 
+#### イヌノコトの素材
+
+同じ用途の別ファイルには `-alt` や番号を付けています。同一画像をまとめた後の素材は全91点です。
+
+| ファイル | 何をするもの？（元の素材名） | 担当 |
+| --- | --- | --- |
+| `icons/facility/accessibility.png` | バリアフリーアイコン（車椅子マーク） | E |
+| `icons/facility/accessible-toilet.png` | 対応トイレ多機能トイレアイコン（トイレマーク） | E |
+| `icons/facility/dog-policy.png` | 犬の同伴条件アイコン（犬マーク  同伴条件・設備） | E |
+| `icons/facility/dog-run.png` | ドッグランアイコン | E |
+| `icons/facility/elevator.png` | エレベーターアイコン（人物と昇降矢印マーク） | E |
+| `icons/facility/paw-wash.png` | 犬の足洗い場アイコン | E |
+| `icons/facility/terrace.png` | テラス席アイコン | E |
+| `icons/facility/water.png` | 水飲み場アイコン | E |
+| `icons/navigation/add.png` | プラス _ 作成アイコン（「＋」マーク）修正版 | E |
+| `icons/navigation/assistant.png` | AI・アシスタントアイコン（キラキラ _ 星マーク _ AI検索 _ AIチャット欄）修正版 | E |
+| `icons/navigation/back.png` | 戻る  前へアイコン（左矢印 ←  戻る矢印） | E |
+| `icons/navigation/bookmark.png` | 保存・ブックマーク | E |
+| `icons/navigation/close.png` | 閉じる  キャンセルアイコン（「×」マーク） | E |
+| `icons/navigation/edit.png` | 編集アイコン（ペン _ 鉛筆マーク _ 編集中）修正版 | E |
+| `icons/navigation/external-link.png` | 外部リンクアイコン（斜め右上矢印マーク  別サイトに飛ぶ矢印） | E |
+| `icons/navigation/favorite.png` | お気に入り | E |
+| `icons/navigation/gallery.png` | 写真・ギャラリー | E |
+| `icons/navigation/home.png` | ホーム（4つの四角 _ グリッドアイコン）修正版 | E |
+| `icons/navigation/list.png` | メニュー _ リスト表示アイコン（ハンバーガーメニュー・3本線マーク）修正版 | E |
+| `icons/navigation/next.png` | 次へ  展開アイコン（右矢印 →） | E |
+| `icons/navigation/no-time-limit.png` | 時間制限なし・条件 | E |
+| `icons/navigation/public-view.png` | 利用者側の表示を見る（ビュー切り替えアイコン アカウント関連アイコン | E |
+| `icons/navigation/public-view-2.png` | 利用者側の表示を見る（アカウント関連アイコン | E |
+| `icons/navigation/public-view-3.png` | 利用者側の表示を見る（・アカウント関連アイコン | E |
+| `icons/navigation/quiz.png` | ナレッジ・問題数アイコン1 | E |
+| `icons/navigation/reset.png` | 初期化・更新アイコン（リロード  矢印の円マーク） | E |
+| `icons/navigation/search.png` | 検索アイコン（虫眼鏡マーク _ 検索するところ）修正版 | E |
+| `icons/navigation/send.png` | 投稿  コメント送信ボタン（紙飛行機等  ） | E |
+| `icons/navigation/text-size.png` | 文字サイズ変更アイコン（テキスト切替マーク） | E |
+| `icons/shop/access.png` | アクセスアイコン（徒歩・足跡マーク） | E |
+| `icons/shop/access-alt.png` | アクセスアイコン（電車） | E |
+| `icons/shop/budget.png` | 予算・料金アイコン（お金  円マーク  財布等） | E |
+| `icons/shop/calendar.png` | 定休日・カレンダーアイコン（カレンダーマーク） | E |
+| `icons/shop/category.png` | お店カテゴリ表示アイコン | E |
+| `icons/shop/current-location.png` | 現在地  GPS使用アイコン（青い二重丸ターゲットマーク） | E |
+| `icons/shop/directions-alt.png` | 地図アプリ連携アイコン（方位磁針  案内マーク） | E |
+| `icons/shop/hours.png` | 営業時間・所要時間アイコン（時計マーク） | E |
+| `icons/shop/map-pin.png` | マップピン・地図アプリ連携（修正版） | E |
+| `icons/shop/no-results.png` | お店が見つからなかった時のアイコン（未検出・404等） | E |
+| `icons/shop/phone.png` | 電話・発信アイコン（受話器マーク） | E |
+| `icons/shop/pin-1.png` | ピン1  位置情報アイコン（マップピンマーク、数字付きピン） (2) | E |
+| `icons/shop/pin-2.png` | ピン2  位置情報アイコン（マップピンマーク、数字付きピン） | E |
+| `icons/shop/pin-3.png` | ピン3  位置情報アイコン（マップピンマーク、数字付きピン） | E |
+| `icons/shop/pin-4.png` | ピン4  位置情報アイコン（マップピンマーク、数字付きピン） | E |
+| `icons/shop/pin-5.png` | ピン5  位置情報アイコン（マップピンマーク、数字付きピン） | E |
+| `icons/shop/qr-code.png` | QRコードアイコン（店舗用QRコード） | E |
+| `icons/shop/store.png` | 店舗  お店アイコン（建物マーク  店舗情報） | E |
+| `icons/status/attention.png` | 重要  注意アイコン1 | E |
+| `icons/status/checklist.png` | TO DO・チェックリスト | E |
+| `icons/status/dashboard.png` | ダッシュボードアイコン | E |
+| `icons/status/data.png` | データアイコン（データベース  ストレージマーク  運営用データ確認）1 | E |
+| `icons/status/important.png` | 重要バッジ（「重要」強調ラベルマーク）2 | E |
+| `icons/status/notice-alt.png` | お知らせ (1) | E |
+| `icons/status/points.png` | ポイントアイコン（「P」マーク  肉球ポイントマーク）1 | E |
+| `icons/status/published.png` | 掲載中バッジ（緑色ラベル表示）  管理ページ 営業中店舗分類 | E |
+| `icons/status/rating.png` | 評価・レビュー | E |
+| `icons/status/report.png` | 通報・報告1 | E |
+| `icons/status/reviews.png` | 届いた評価・クチコミ管理（届いた評価  評価割合  有識者評価・同伴評価の分析） | E |
+| `icons/status/reviews-alt.png` | 届いた評価・クチコミ管理（届いた評価 ／ 評価割合 ／ 有識者評価・同伴評価の分析） | E |
+| `icons/status/shop-badge.png` | 店舗バッジ付きショップアイコン1 | E |
+| `icons/status/unpublished.png` | 掲載停止  休業中  非公開バッジ（灰色ラベル  目隠しマーク） | E |
+| `icons/status/unpublished-alt.png` | 掲載停止 ／ 休業中 ／ 非公開バッジ（灰色ラベル ／ 目隠しマーク） | E |
+| `icons/status/warning.png` | 警告・エラー | E |
+| `icons/user/account.png` | 利用者 ／ アカウント名アイコン（人物シルエットマーク） | E |
+| `icons/user/account-alt.png` | 利用者  アカウント名アイコン（人物シルエットマーク） | E |
+| `icons/user/allergy.png` | 犬アレルギー表示アイコン（アレルギーマーク） | E |
+| `icons/user/allergy-alt.png` | 犬アレルギー表示アイコン（アレルギーマーク） (1) | E |
+| `icons/user/email.png` | メールアイコン | E |
+| `icons/user/email-alt.png` | メールアイコン | E |
+| `icons/user/expert.png` | 有識者バッジ（確認中・不可も同じ画像） | E |
+| `icons/user/logout.png` | ログアウトボタン | E |
+| `icons/user/logout-alt.png` | ログアウトボタン (1) | E |
+| `icons/user/non-expert.png` | 非有識者マーク | E |
+| `icons/user/non-owner.png` | 非飼育者アイコン ／ バッジ | E |
+| `icons/user/non-owner-2.png` | 非飼育者アイコン  バッジ | E |
+| `icons/user/non-owner-3.png` | 非飼育者アイコン  バッジ (1) | E |
+| `icons/user/owner.png` | 飼育者アイコン ／ バッジ（犬の顔シルエットマーク ／ 飼い主カテゴリ） | E |
+| `icons/user/owner-alt.png` | 飼育者アイコン  バッジ（犬の顔シルエットマーク  飼い主カテゴリ） | E |
+| `icons/user/password.png` | パスワードアイコン（鍵マーク） (1) | E |
+| `icons/user/password-alt.png` | パスワードアイコン（鍵マーク） | E |
+| `icons/user/password-toggle.png` | パスワード表示切替アイコン（目の開マーク） | E |
+| `icons/user/password-toggle-alt.png` | パスワード表示切替アイコン（目の閉マーク） | E |
+| `icons/user/signed-in.png` | ログイン中表示アイコン | E |
+| `icons/user/signed-in-alt.png` | ログイン中表示アイコン (1) | E |
+| `illustrations/concept.png` | 私たちの考え（コンセプト）アイコン | E |
+| `illustrations/concept-2.png` | 私たちの考え（コンセプト）アイコン2 | E |
+| `illustrations/event.png` | 各種イベント用のイラスト | E |
+| `illustrations/event-alt.png` | 各種イベント用のイラスト | E |
+| `illustrations/tagline.png` | キャッチコピーのイラスト | E |
+| `illustrations/tagline-alt.png` | キャッチコピーのイラスト | E |
+| `logo/inunokoto.png` | イヌノコト公式ロゴ（肉球付きイヌマーク） | E |
+
 ### webroot/js フォルダ（動き）
 
 JavaScript（画面に動きをつけるプログラム）を入れるフォルダです。今は空っぽです。
