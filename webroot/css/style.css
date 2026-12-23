@@ -31,19 +31,19 @@
 
     --shadow-float: 0 0.8rem 2.4rem rgba(34, 64, 59, 0.12);
 
-    --font-base: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    --font-base: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
 
     --bottom-nav-height: 6rem;
 
-    --icon-logo: url("../img/logo/logo-mark.png");
-    --icon-menu: url("../img/icons/navigation/menu.png");
+    --icon-logo: url("../img/logo/inunokoto.png");
+    --icon-menu: url("../img/icons/navigation/list.png");
     --icon-close: url("../img/icons/navigation/close.png");
-    --icon-login: url("../img/icons/user/login.png");
+    --icon-login: url("../img/icons/user/signed-in.png");
     --icon-home: url("../img/icons/navigation/home.png");
     --icon-search: url("../img/icons/navigation/search.png");
-    --icon-ai: url("../img/icons/navigation/ai.png");
-    --icon-quiz: url("../img/icons/status/quiz.png");
-    --icon-account: url("../img/icons/navigation/account.png");
+    --icon-ai: url("../img/icons/navigation/assistant.png");
+    --icon-quiz: url("../img/icons/navigation/quiz.png");
+    --icon-account: url("../img/icons/user/account.png");
 }
 
 /* ==========================================================
@@ -304,7 +304,7 @@ input[type="submit"]:focus {
     font-size: 2.3rem;
     font-weight: 800;
     gap: 0.8rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     line-height: 1.4;
     white-space: nowrap;
 }
@@ -314,8 +314,8 @@ input[type="submit"]:focus {
     --icon: var(--icon-logo);
 
     background-color: var(--color-primary);
-    height: 3.2rem;
-    width: 3.2rem;
+    height: 3.1rem;
+    width: 3.1rem;
 }
 
 .site-header__tagline,
@@ -645,6 +645,7 @@ input[type="submit"]:focus {
     }
 
     .site-header {
+        flex-wrap: wrap;
         gap: 2.4rem;
         justify-content: space-between;
         min-height: 9.4rem;
@@ -710,6 +711,7 @@ input[type="submit"]:focus {
     .site-footer__inner {
         align-items: center;
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: space-between;
         padding: 4rem clamp(2.4rem, 5.5vw, 8rem);
     }
