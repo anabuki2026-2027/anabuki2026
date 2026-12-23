@@ -44,6 +44,62 @@
  * 入力中は「専門家評価入力」、投稿完了は「投稿完了」に aria-current="step" が付き、その前の工程が「（完了）」になる。
  * 「（完了）」などの文字は読み上げ用なので、E チームの CSS ができると画面からは消える。
  *
+ * 【口コミ投稿フロー表示（REV-001）の確認】
+ * ページの下の「口コミ投稿フロー表示」で、投稿の入力中・投稿完了・編集の入力中・更新完了の 4 つを見る。
+ * 投稿は「口コミ入力 → 投稿完了」、編集は「口コミ編集 → 更新完了」の名前になる。
+ * 入力中は 3 番目、完了は 4 番目に aria-current="step" が付き、その前の工程が「（完了）」になる。
+ *
+ * 【口コミの投稿対象施設・投稿者表示（REV-004）の確認】
+ * ページの下の「口コミの投稿対象施設・投稿者表示」で、飼育者・承認済みの専門家・確認待ちの専門家・情報が少ないときの 4 つを見る。
+ * 承認済みの専門家だけ「（専門家）」と「一般口コミとして投稿します」の案内が出る。
+ * 確認待ちの専門家と、区分がないときは「〇〇 さんとして投稿します」になる。
+ *
+ * 【口コミの総合評価入力（REV-006）の確認】
+ * ページの下の「口コミの総合評価入力」で、次のことを見る（送信先はないので、送らずに見る）。
+ * ・「総合評価（必須）」のまとまりに 1～5 のラジオボタンが並び、3 が選ばれている（編集のときの保存済みの評価の例）。
+ * ・点数の下にエラーが出て、ラジオボタンに aria-invalid="true" が付いている。
+ * ・Tab で評価へ移動し、矢印キーで点数を選び直せる。
+ * 同じページに 2 つ置くと id とラジオボタンのまとまりが重なるので、例は 1 つだけにしている。
+ *
+ * 【口コミの星評価の選択状態・アクセシビリティ（REV-009）の確認】
+ * 上の「口コミの総合評価入力」で、次のことを見る。
+ * ・点数ごとに ★ と「5 段階中 3」などの文字が出る（文字は読み上げ用なので、E チームの CSS ができると画面からは消える）。
+ * ・★ には aria-hidden="true" が付いている。
+ * ・「選んでいる評価：5 段階中 3」の行は hidden なので、E チームの JavaScript ができるまでは見えない（F12 の Elements で見る）。
+ *
+ * 【口コミのコメント入力（REV-010）の確認】
+ * ページの下の「口コミのコメント入力」で、次のことを見る（送信先はないので、送らずに見る）。
+ * ・書く内容の案内と注意事項が、入力欄の上に出ている。
+ * ・前の入力（2 行）が入っていて、文字数が「39 / 1000 文字」になっている（改行を 1 文字として数える）。
+ * ・入力欄の下にエラーが出て、入力欄に aria-invalid="true" が付いている。
+ * ・文字を入力しても、E チームの JavaScript ができるまでは、文字数は変わらない。
+ * 同じページに 2 つ置くと id が重なるので、例は 1 つだけにしている。
+ *
+ * 【口コミのフォームエラー表示・キャンセル（REV-011）の確認】
+ * ・ページの下の「口コミのフォームエラー表示・キャンセル」の「エラーで戻ってきたときの表示にする」を押す。
+ *   押したあとは、ページを開いたときに、フォーカスがエラーの概要へ移る（リンクを押さずに開いたときは移さない）。
+ * ・概要の見出しは「入力内容を確認してください（3 か所）」。「総合評価」のリンクで上の総合評価の 1 つ目の星へ、
+ *   「コメント」のリンクで上のコメントの入力欄へ移る。項目にないエラーは、リンクなしで最後に出る。
+ * ・「キャンセル」は、施設詳細（/facilities/1）へのリンクになっている。施設詳細の画面はまだないので、押すと 404 になる。
+ * ・入力があるときの確認は、E チームの JavaScript ができるまで出ない。確認用モーダルの見た目は、
+ *   F12 で開発者ツールの Console を開き「document.getElementById('review-discard').showModal()」で見る。
+ *   「入力に戻る」で閉じ、「破棄して戻る」で /facilities/1 へ移動する。
+ *
+ * 【口コミの投稿・更新完了表示（REV-014）の確認】
+ * ページの下の「口コミの投稿・更新完了表示」のリンクで、公開中・確認待ち・結果が分からない、と、投稿・更新を切り替えて見る。
+ * ・見出しは「口コミを投稿しました」（更新では「口コミを更新しました」）で、説明の文に施設名「こもれびカフェ」が入る。
+ * ・公開中・確認待ちでは「公開状態」が出る。確認待ちでは「施設の詳細画面にはまだ出ない」ことが書かれている。
+ * ・結果が分からないときは、公開状態の代わりに、確認の方法の案内が出る（「もう一度投稿してください」は出ない）。
+ * ・リンク：公開中は「施設の詳細で口コミを見る」（/facilities/1?tab=general#reviews）が先、マイページが後。
+ *   確認待ちはマイページが先で、施設詳細のリンクに #reviews が付かない。結果が分からないときはマイページが先。
+ * ・本番では完了の見出しへフォーカスが移るが、このページでは移さない（autofocus を false にしている）。
+ * 施設詳細とマイページの画面はまだないので、押すと 404 の画面になる（リンク先の確認だけ）。
+ *
+ * 【口コミ画面の専門家評価画面への案内（REV-007）の確認】
+ * ページの下の「口コミ画面の専門家評価画面への案内」で、まだ投稿していない専門家・投稿済みの専門家・専門家でない人の 3 つを見る。
+ * リンクは「専門家評価を投稿する」と「自分の専門家評価を編集する」で、どちらも /expert-review?id=1001 へ行く。
+ * 専門家でない人（資格の確認待ちを含む）のときは、何も出ない。
+ *
  * 【ログイン案内・利用フロー表示（LOGIN-001）の確認】
  * ページの下の「ログイン案内・利用フロー表示」で、戻り先が口コミの投稿・施設詳細・なし・外部サイトの 4 つを見る。
  * 戻り先ごとに理由の文と流れが変わり、「ログイン」に aria-current="step" が付く。
@@ -735,6 +791,127 @@ $mapPreviews = [
 <?= $this->element('expert_review_flow') ?>
 <h3>投稿完了の表示</h3>
 <?= $this->element('expert_review_flow', ['current' => 'complete']) ?>
+
+<h2>口コミ投稿フロー表示（REV-001）</h2>
+<h3>投稿の入力中</h3>
+<?= $this->element('review_flow') ?>
+<h3>投稿完了の表示</h3>
+<?= $this->element('review_flow', ['current' => 'complete']) ?>
+<h3>編集の入力中</h3>
+<?= $this->element('review_flow', ['mode' => 'edit']) ?>
+<h3>更新完了の表示</h3>
+<?= $this->element('review_flow', ['mode' => 'edit', 'current' => 'complete']) ?>
+
+<h2>口コミの投稿対象施設・投稿者表示（REV-004）</h2>
+<h3>飼育者が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'imageSrc' => 'cake-logo.png',
+    'reviewerName' => 'ゆき',
+    'memberCategory' => 'owner',
+]) ?>
+<h3>承認済みの専門家が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'imageSrc' => 'cake-logo.png',
+    'reviewerName' => '佐藤 あおい',
+    'memberCategory' => 'expert',
+    'isExpert' => true,
+]) ?>
+<h3>資格の確認待ちの専門家が投稿するとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'area' => '渋谷区',
+    'reviewerName' => '田中 ひろ',
+    'memberCategory' => 'expert',
+    'isExpert' => false,
+]) ?>
+<h3>画像・地域・会員区分がないとき</h3>
+<?= $this->element('review_target', [
+    'facilityName' => 'こもれびカフェ',
+    'category' => 'カフェ',
+    'reviewerName' => 'ゆき',
+]) ?>
+
+<h2>口コミの総合評価入力（REV-006・REV-009）</h2>
+<p>確認用のため、送信のボタンは置いていません。前の入力とエラーは、value と errors で渡しています。</p>
+<?= $this->Form->create(null, ['id' => 'preview-review-rating']) ?>
+<?= $this->element('review_rating_input', [
+    'value' => 3,
+    'errors' => ['_required' => '総合評価を 1～5 から選んでください。（確認用）'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2>口コミのコメント入力（REV-010）</h2>
+<p>確認用のため、送信のボタンは置いていません。前の入力とエラーは、value と errors で渡しています。</p>
+<?= $this->Form->create(null, ['id' => 'preview-review-comment']) ?>
+<?= $this->element('review_comment_input', [
+    'value' => "テラス席は日陰が多く、夏でも休みやすかったです。\r\n水入れも用意されていました。",
+    'errors' => ['maxLength' => 'コメントは 1000 文字以内で入力してください。（確認用）'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2 id="preview-review-errors">口コミのフォームエラー表示・キャンセル（REV-011）</h2>
+<?php $previewReviewErrorsSelected = $this->getRequest()->getQuery('reviewErrors') === '1'; ?>
+<p>
+    <a href="<?= $this->Url->build('/pages/component_preview?reviewErrors=1') ?>">エラーで戻ってきたときの表示にする</a>
+</p>
+<h3>エラーの概要</h3>
+<?= $this->element('review_error_summary', [
+    'errors' => [
+        'rating' => ['_required' => '総合評価を 1～5 から選んでください。（確認用）'],
+        'body' => ['maxLength' => 'コメントは 1000 文字以内で入力してください。（確認用）'],
+        'facility_id' => 'この施設には口コミを投稿できません。（確認用。項目にないエラー）',
+    ],
+    'autofocus' => $previewReviewErrorsSelected,
+]) ?>
+<h3>キャンセル</h3>
+<p>上の「口コミのコメント入力」のフォームを、入力があるかを調べるフォームとして結び付けています。</p>
+<?= $this->element('review_cancel', ['facilityId' => 1, 'formId' => 'preview-review-comment']) ?>
+
+<h2 id="preview-review-complete">口コミの投稿・更新完了表示（REV-014）</h2>
+<?php
+$previewReviewCompleteStatus = $this->getRequest()->getQuery('reviewComplete');
+if (!in_array($previewReviewCompleteStatus, ['published', 'pending', 'unknown'], true)) {
+    $previewReviewCompleteStatus = 'published';
+}
+$previewReviewCompleteUpdate = $this->getRequest()->getQuery('reviewUpdate') === '1';
+$previewReviewCompleteLinks = [
+    '公開中' => ['reviewComplete' => 'published'],
+    '確認待ち' => ['reviewComplete' => 'pending'],
+    '結果が分からない' => ['reviewComplete' => 'unknown'],
+    '公開中（更新）' => ['reviewComplete' => 'published', 'reviewUpdate' => '1'],
+    '結果が分からない（更新）' => ['reviewComplete' => 'unknown', 'reviewUpdate' => '1'],
+];
+?>
+<ul>
+    <?php foreach ($previewReviewCompleteLinks as $previewLinkLabel => $previewLinkQuery) : ?>
+        <li>
+            <?php $previewLinkUrl = $this->Url->build('/pages/component_preview?' . http_build_query($previewLinkQuery)); ?>
+            <a href="<?= $previewLinkUrl ?>#preview-review-complete"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('review_complete', [
+    'facilityId' => 1,
+    'facilityName' => 'こもれびカフェ',
+    'status' => $previewReviewCompleteStatus,
+    'isUpdate' => $previewReviewCompleteUpdate,
+    'autofocus' => false,
+]) ?>
+
+<h2>口コミ画面の専門家評価画面への案内（REV-007）</h2>
+<h3>専門家評価をまだ投稿していない専門家</h3>
+<?= $this->element('review_expert_guide', ['facilityId' => 1001, 'isExpert' => true]) ?>
+<h3>専門家評価を投稿済みの専門家</h3>
+<?= $this->element('review_expert_guide', ['facilityId' => 1001, 'isExpert' => true, 'hasExpertReview' => true]) ?>
+<h3>専門家でない人（この下に何も出なければ正しい）</h3>
+<?= $this->element('review_expert_guide', ['facilityId' => 1001, 'isExpert' => false]) ?>
 
 <h2>ログイン案内・利用フロー表示（LOGIN-001）</h2>
 <p>
