@@ -19,7 +19,8 @@
 $current = isset($current) && is_string($current) ? $current : '';
 
 // 切り替えの項目（名前と順番は設計書 SRC-002 とモック 02-search-list.png のとおり）。
-// URL は設計書のとおり（リストは SCR-002 の /search、地図は SCR-003 の /search?view=map、AI は SCR-005 の /chat）。
+// URL は、リストが SCR-002 の /search、地図が SCR-003 の /map、AI が SCR-005 の /chat。
+// 地図は、設計書の基本案では /search?view=map だが、今ある MapController とヘッダーの「地図で探す」に合わせている。
 // ただし最終的なルートは未定なので仮。D チーム（config/routes.php は A チーム）と決まったら書きかえる。
 // query：その表示にするために URL に付ける値。
 // keepConditions：true なら今の検索条件を引き継ぐ（リストと地図の間だけ。AI へは引き継がない）。
@@ -28,8 +29,8 @@ $viewItems = [
     'list' => ['label' => 'リスト', 'url' => '/search', 'query' => [], 'keepConditions' => true, 'icon' => 'list'],
     'map' => [
         'label' => '地図',
-        'url' => '/search',
-        'query' => ['view' => 'map'],
+        'url' => '/map',
+        'query' => [],
         'keepConditions' => true,
         'icon' => 'map',
     ],
