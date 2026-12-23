@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $ConfirmedByUsers
- *
  * @method \App\Model\Entity\FacilityAccessibility newEmptyEntity()
  * @method \App\Model\Entity\FacilityAccessibility newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\FacilityAccessibility> newEntities(array $data, array $options = [])
@@ -27,7 +25,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\FacilityAccessibility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityAccessibility> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\FacilityAccessibility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityAccessibility>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\FacilityAccessibility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityAccessibility> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityAccessibilitiesTable extends Table
@@ -73,17 +70,20 @@ class FacilityAccessibilitiesTable extends Table
         $validator
             ->scalar('wheelchair_toilet')
             ->maxLength('wheelchair_toilet', 20)
-            ->notEmptyString('wheelchair_toilet');
+            ->notEmptyString('wheelchair_toilet')
+            ->inList('wheelchair_toilet', ['yes', 'no', 'unconfirmed'], '車椅子対応トイレの値が正しくありません。');
 
         $validator
             ->scalar('elevator')
             ->maxLength('elevator', 20)
-            ->notEmptyString('elevator');
+            ->notEmptyString('elevator')
+            ->inList('elevator', ['yes', 'no', 'unconfirmed'], 'エレベーターの値が正しくありません。');
 
         $validator
             ->scalar('assistance_dog_info')
             ->maxLength('assistance_dog_info', 20)
-            ->notEmptyString('assistance_dog_info');
+            ->notEmptyString('assistance_dog_info')
+            ->inList('assistance_dog_info', ['yes', 'no', 'unconfirmed'], '補助犬対応の値が正しくありません。');
 
         $validator
             ->date('confirmed_date')

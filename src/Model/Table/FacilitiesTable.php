@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -19,7 +18,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\FacilityOpeningHoursTable&\Cake\ORM\Association\HasMany $FacilityOpeningHours
  * @property \App\Model\Table\FacilityPhotosTable&\Cake\ORM\Association\HasMany $FacilityPhotos
  * @property \App\Model\Table\FacilitySpecialHoursTable&\Cake\ORM\Association\HasMany $FacilitySpecialHours
- *
  * @method \App\Model\Entity\Facility newEmptyEntity()
  * @method \App\Model\Entity\Facility newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Facility> newEntities(array $data, array $options = [])
@@ -33,7 +31,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Facility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Facility> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Facility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Facility>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Facility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Facility> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilitiesTable extends Table
@@ -75,6 +72,16 @@ class FacilitiesTable extends Table
         ]);
         $this->hasMany('FacilityDogSizes', [
             'foreignKey' => 'facility_id',
+        ]);
+        $this->belongsToMany('ConditionTags', [
+            'foreignKey' => 'facility_id',
+            'targetForeignKey' => 'condition_tag_id',
+            'joinTable' => 'facility_condition_tags',
+        ]);
+        $this->belongsToMany('DogSizes', [
+            'foreignKey' => 'facility_id',
+            'targetForeignKey' => 'dog_size_id',
+            'joinTable' => 'facility_dog_sizes',
         ]);
         $this->hasMany('FacilityManagers', [
             'foreignKey' => 'facility_id',
@@ -144,7 +151,8 @@ class FacilitiesTable extends Table
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
-            ->notEmptyString('status');
+            ->notEmptyString('status')
+            ->inList('status', ['draft', 'published', 'closed', 'private'], '施設の状態が正しくありません。');
 
         $validator
             ->date('reopen_date')

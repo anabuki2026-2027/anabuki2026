@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -24,7 +23,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\QuizAttemptsTable&\Cake\ORM\Association\HasMany $QuizAttempts
  * @property \App\Model\Table\ReportActionHistoriesTable&\Cake\ORM\Association\HasMany $ReportActionHistories
  * @property \App\Model\Table\ReviewsTable&\Cake\ORM\Association\HasMany $Reviews
- *
  * @method \App\Model\Entity\User newEmptyEntity()
  * @method \App\Model\Entity\User newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\User> newEntities(array $data, array $options = [])
@@ -38,7 +36,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\User>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\User> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\User>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\User>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\User>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\User> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class UsersTable extends Table
@@ -109,43 +106,45 @@ class UsersTable extends Table
     public function validationDefault(Validator $validator): Validator
     {
         $validator
-            ->uuid('public_user_id')
-            ->requirePresence('public_user_id', 'create')
-            ->notEmptyString('public_user_id')
-            ->add('public_user_id', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
+            ->uuid('public_user_id', '公開用IDの形式が正しくありません。')
+            ->requirePresence('public_user_id', 'create', '公開用IDは必須です。')
+            ->notEmptyString('public_user_id', '公開用IDは必須です。')
+            ->add('public_user_id', 'unique', ['rule' => 'validateUnique', 'provider' => 'table', 'message' => 'この公開用IDは既に使われています。']);
 
         $validator
-            ->email('email')
-            ->requirePresence('email', 'create')
-            ->notEmptyString('email')
-            ->add('email', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
+            ->email('email', false, 'メールアドレスの形式が正しくありません。')
+            ->requirePresence('email', 'create', 'メールアドレスは必須です。')
+            ->notEmptyString('email', 'メールアドレスを入力してください。')
+            ->add('email', 'unique', ['rule' => 'validateUnique', 'provider' => 'table', 'message' => 'このメールアドレスは既に登録されています。']);
 
         $validator
             ->scalar('password')
-            ->maxLength('password', 255)
-            ->requirePresence('password', 'create')
-            ->notEmptyString('password');
+            ->maxLength('password', 255, 'パスワードは255文字以内で入力してください。')
+            ->requirePresence('password', 'create', 'パスワードは必須です。')
+            ->notEmptyString('password', 'パスワードを入力してください。');
 
         $validator
             ->scalar('role')
             ->maxLength('role', 20)
-            ->notEmptyString('role');
+            ->notEmptyString('role')
+            ->inList('role', ['general', 'expert', 'facility_manager', 'admin'], '権限の値が正しくありません。');
 
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
-            ->notEmptyString('status');
+            ->notEmptyString('status')
+            ->inList('status', ['pending', 'active', 'suspended', 'withdrawn'], '状態の値が正しくありません。');
 
         $validator
             ->dateTime('terms_agreed_at')
-            ->requirePresence('terms_agreed_at', 'create')
-            ->notEmptyDateTime('terms_agreed_at');
+            ->requirePresence('terms_agreed_at', 'create', '規約同意日時は必須です。')
+            ->notEmptyDateTime('terms_agreed_at', '規約同意日時は必須です。');
 
         $validator
             ->scalar('terms_version')
-            ->maxLength('terms_version', 20)
-            ->requirePresence('terms_version', 'create')
-            ->notEmptyString('terms_version');
+            ->maxLength('terms_version', 20, '規約バージョンは20文字以内で入力してください。')
+            ->requirePresence('terms_version', 'create', '規約バージョンは必須です。')
+            ->notEmptyString('terms_version', '規約バージョンは必須です。');
 
         return $validator;
     }

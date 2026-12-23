@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -14,7 +13,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
  * @property \App\Model\Table\ReviewReportsTable&\Cake\ORM\Association\HasMany $ReviewReports
- *
  * @method \App\Model\Entity\ExpertEvaluation newEmptyEntity()
  * @method \App\Model\Entity\ExpertEvaluation newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\ExpertEvaluation> newEntities(array $data, array $options = [])
@@ -28,7 +26,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\ExpertEvaluation>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ExpertEvaluation> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\ExpertEvaluation>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ExpertEvaluation>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\ExpertEvaluation>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ExpertEvaluation> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ExpertEvaluationsTable extends Table
@@ -78,28 +75,33 @@ class ExpertEvaluationsTable extends Table
 
         $validator
             ->decimal('rating_safety')
-            ->requirePresence('rating_safety', 'create')
-            ->notEmptyString('rating_safety');
+            ->requirePresence('rating_safety', 'create', '安全性の評価は必須です。')
+            ->notEmptyString('rating_safety', '安全性の評価を入力してください。')
+            ->range('rating_safety', [1.0, 5.0], '安全性の評価は1.0〜5.0で入力してください。');
 
         $validator
             ->decimal('rating_comfort')
-            ->requirePresence('rating_comfort', 'create')
-            ->notEmptyString('rating_comfort');
+            ->requirePresence('rating_comfort', 'create', '快適性の評価は必須です。')
+            ->notEmptyString('rating_comfort', '快適性の評価を入力してください。')
+            ->range('rating_comfort', [1.0, 5.0], '快適性の評価は1.0〜5.0で入力してください。');
 
         $validator
             ->decimal('rating_cleanliness')
-            ->requirePresence('rating_cleanliness', 'create')
-            ->notEmptyString('rating_cleanliness');
+            ->requirePresence('rating_cleanliness', 'create', '清潔さの評価は必須です。')
+            ->notEmptyString('rating_cleanliness', '清潔さの評価を入力してください。')
+            ->range('rating_cleanliness', [1.0, 5.0], '清潔さの評価は1.0〜5.0で入力してください。');
 
         $validator
             ->decimal('rating_equipment')
-            ->requirePresence('rating_equipment', 'create')
-            ->notEmptyString('rating_equipment');
+            ->requirePresence('rating_equipment', 'create', '設備の評価は必須です。')
+            ->notEmptyString('rating_equipment', '設備の評価を入力してください。')
+            ->range('rating_equipment', [1.0, 5.0], '設備の評価は1.0〜5.0で入力してください。');
 
         $validator
             ->decimal('rating_service')
-            ->requirePresence('rating_service', 'create')
-            ->notEmptyString('rating_service');
+            ->requirePresence('rating_service', 'create', '対応の評価は必須です。')
+            ->notEmptyString('rating_service', '対応の評価を入力してください。')
+            ->range('rating_service', [1.0, 5.0], '対応の評価は1.0〜5.0で入力してください。');
 
         $validator
             ->scalar('comment')
@@ -113,7 +115,8 @@ class ExpertEvaluationsTable extends Table
         $validator
             ->scalar('status')
             ->maxLength('status', 20)
-            ->notEmptyString('status');
+            ->notEmptyString('status')
+            ->inList('status', ['published', 'under_review', 'private', 'deleted'], '専門家評価の状態が正しくありません。');
 
         return $validator;
     }
