@@ -392,6 +392,74 @@
  * ・「確認画面の上部の帯」の下書き・非公開のリンクで、帯の文を切り替えて見る。下書きでは「下書きの確認（公開されていません）」と
  *   「最後に保存した日時：2026年12月1日 14:30」、非公開では「非公開の施設の確認（公開されていません）」が出る（日時はない）。
  *
+ * 【お気に入りボタンの初期表示（FAV-003）の確認】
+ * ページのいちばん下の「お気に入りボタンの初期表示（FAV-003）」で、施設詳細用（detail）とカード用（card）の
+ * それぞれで、未登録・登録済み・操作不可の 3 つを見る。
+ * ・未登録は「お気に入りに追加」、登録済みは「お気に入りを解除」の文字になる（card では文字は読み上げ用。
+ *   E チームの CSS ができるまでは、card でも文字が見える）。
+ * ・F12 の開発者ツールで、どの状態でも、登録のフォーム（action が /favorites/add・method が post）と
+ *   解除のフォーム（action が /favorites/delete。隠し項目の _method が DELETE）と操作不可の表示の 3 つがあり、
+ *   今の状態のもの以外に hidden が付いていることを見る。どちらのフォームも facility_id は 1001。
+ * ・押すと送られるが、お気に入りの画面（Controller）はまだないので、404 の画面になる。
+ * ・操作不可は、ボタンを押しても何も起きない（aria-disabled="true"）。下に「お気に入りの状態を読み込めませんでした。」と
+ *   「再読み込み」のリンクが出て、リンク先は今のページ（/pages/component_preview）になる。
+ * ・読み上げ用の文字（visually-hidden）に「：こもれびカフェ（未登録）」などが入っていることを、開発者ツールで見る。
+ *
+ * 【お気に入り状態の画面内同期（FAV-005）の確認】
+ * ページのいちばん下の「お気に入り状態の画面内同期（FAV-005）」に、同じ施設（id 1002）のボタンが、施設詳細用と
+ * カード用で 2 つある。E チームの JavaScript ができるまでは、成功したときに JavaScript がする hidden の付けかえを、
+ * Console で次のように試せる（登録済みにする例。未登録にするなら added を none に、delete を add にかえる）。
+ *
+ *     document.querySelectorAll('[data-favorite-button][data-favorite-facility="1002"]').forEach((el) => {
+ *         el.dataset.favoriteState = 'added';
+ *         el.querySelectorAll('[data-favorite-action], [data-favorite-unavailable]').forEach((part) => {
+ *             part.hidden = part.dataset.favoriteAction !== 'delete';
+ *         });
+ *     });
+ *
+ * ・2 つのボタンが両方とも「お気に入りを解除」に変わり、施設 1001 のボタンは変わらないことを見る。
+ * ・一覧で行を消す動き（data-favorite-list など）は、お気に入り一覧の画面（FAV-007〜FAV-009）を作ってから確認する。
+ *
+ * 【公開中のお気に入り施設表示（FAV-007）の確認】
+ * ページのいちばん下の「公開中のお気に入り施設表示（FAV-007）」に、カードが 3 枚並ぶ。
+ * ・1 枚目（こもれびカフェ）：画像、「東京都 渋谷区」「カフェ」、施設名、「専門家 4.3」「一般 3.0」（3 は 3.0 と出る）。
+ * ・2 枚目（はるいろガーデン）：既定の写真（「写真はイメージです」）、専門家評価がないので「専門家 未評価」と出る。
+ *   一般評価に 0 を渡しているが、1〜5 の数ではないので、0.0 ではなく「未評価」と出る。
+ * ・3 枚目（森のよりみちロッジ）：画像・地域・カテゴリがないとき。代替画像が出て、地域とカテゴリの行は出ない。
+ *   評価は、文字の "4.55" が「4.6」、5 が「5.0」と、小数 1 けたにそろって出る。
+ * ・施設名と「詳細を見る」のリンク先が /facilities/（施設の id）であることを見る（施設詳細の画面はまだないので 404 になる）。
+ * ・どのカードも、お気に入りのボタンは「お気に入りを解除」（登録済み）で出る。
+ * ・開発者ツールで、一覧の <ul> に data-favorite-list、各 <li> に data-favorite-item が付いていることを見る。
+ *   Console で次を実行すると、解除に成功したときに E チームの JavaScript がする「行を消す」を試せる。
+ *
+ *     document.querySelector('[data-favorite-list] [data-favorite-facility="2002"]').closest('[data-favorite-item]').remove();
+ *
+ * 【休業・非公開施設の表示（FAV-008）の確認】
+ * ページのいちばん下の「休業・非公開施設の表示（FAV-008）」に、施設の状態ごとのカードが 4 枚並ぶ。
+ * ・休業（みなとテラスキッチン）：通常のカードに「休業中」の印が出る。施設名と「詳細を見る」のリンクはあり、
+ *   読み上げ用の文字に「（休業中）」が付く。
+ * ・非公開（id 3002）・削除（id 3003）・状態の指定なし（id 3004）：どれも「現在表示できない施設」の見出しと、
+ *   「この施設は現在公開されていないため、…お気に入りから解除できます。」と、文字の見える「お気に入りを解除」のボタンだけが出る。
+ *   施設名（例では「ひみつの施設」を渡している）・画像・地域・カテゴリ・評価・施設詳細へのリンクは出ない。
+ *   ページのソースで「ひみつの施設」を検索して、どこにも出ていないことを見る。
+ *
+ * 【お気に入り 0 件表示・施設検索導線（FAV-009）の確認】
+ * ページのいちばん下の「お気に入り 0 件表示・施設検索導線（FAV-009）」で見る。
+ * ・「お気に入りが 0 件のとき」：「お気に入りはまだありません。」「検索結果や施設の詳細の画面で、…追加できます。」と
+ *   「お店を探す」のリンク（/search）が出る。開発者ツールで、一覧の <ul> に hidden が付いていることを見る。
+ * ・「1 件あって、ほかのページにもあるとき」：カードが 1 枚出て、0 件の表示は hidden で隠れている。
+ *   Console で次を実行すると、解除に成功して行がなくなったときに E チームの JavaScript がする切りかえを試せる。
+ *   「このページのお気に入りは、すべて解除しました。」と「お気に入り一覧を読み込み直す」（/favorites）が出る。
+ *
+ *     const list = document.querySelector('[data-favorite-facility="4001"]').closest('[data-favorite-list]');
+ *     list.querySelector('[data-favorite-item]').remove();
+ *     list.hidden = true;
+ *     const empty = list.nextElementSibling;
+ *     empty.hidden = false;
+ *     empty.focus();
+ *
+ * ・ほかの一覧（FAV-007・FAV-008 の例）にも、0 件の表示が hidden で隠れて入っている（画面には出ない）。
+ *
  * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
@@ -1717,4 +1785,135 @@ $previewDraftBanner = $this->getRequest()->getQuery('draftBanner') === 'private'
 <?= $this->element('facility_draft_banner', [
     'status' => $previewDraftBanner,
     'savedAt' => $previewDraftBanner === FacilityStatuses::DRAFT ? '2026-12-01 14:30:00' : null,
+]) ?>
+
+<h2 id="preview-favorite-button">お気に入りボタンの初期表示（FAV-003）</h2>
+<?php
+$previewFavoriteCases = [
+    'none' => ['未登録', false],
+    'added' => ['登録済み', true],
+    'unavailable' => ['操作不可（状態を取得できない）', null],
+];
+?>
+<?php foreach (['detail' => '施設詳細用（detail）', 'card' => '検索結果のカード用（card）'] as $previewVariant => $previewVariantLabel) : ?>
+    <h3><?= h($previewVariantLabel) ?></h3>
+    <?php foreach ($previewFavoriteCases as [$previewCaseLabel, $previewFavorited]) : ?>
+        <h4><?= h($previewCaseLabel) ?></h4>
+        <?= $this->element('favorite_button', [
+            'facilityId' => 1001,
+            'facilityName' => 'こもれびカフェ',
+            'favorited' => $previewFavorited,
+            'variant' => $previewVariant,
+        ]) ?>
+    <?php endforeach; ?>
+<?php endforeach; ?>
+
+<h2 id="preview-favorite-sync">お気に入り状態の画面内同期（FAV-005）</h2>
+<p>同じ施設（id 1002）のボタンが 2 つある。登録・解除に成功したら、両方が同じ状態に変わる（E チームの JavaScript）。</p>
+<h3>施設詳細用（detail）</h3>
+<?= $this->element('favorite_button', [
+    'facilityId' => 1002,
+    'facilityName' => 'みなとテラスキッチン',
+    'favorited' => false,
+]) ?>
+<h3>検索結果のカード用（card）</h3>
+<?= $this->element('favorite_button', [
+    'facilityId' => 1002,
+    'facilityName' => 'みなとテラスキッチン',
+    'favorited' => false,
+    'variant' => 'card',
+]) ?>
+
+<h2 id="preview-favorite-card">公開中のお気に入り施設表示（FAV-007）</h2>
+<?php
+$previewFavoriteCards = [
+    [
+        'facilityId' => 2001,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => 'こもれびカフェ',
+        'region' => '東京都 渋谷区',
+        'category' => 'カフェ',
+        'imageSrc' => 'cake-logo.png',
+        'expertRating' => 4.3,
+        'generalRating' => 3,
+    ],
+    [
+        'facilityId' => 2002,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => 'はるいろガーデン',
+        'region' => '東京都 世田谷区',
+        'category' => '公園',
+        'imageSrc' => 'cake-logo.png',
+        'imageStock' => true,
+        'expertRating' => null,
+        'generalRating' => 0,
+    ],
+    [
+        'facilityId' => 2003,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => '森のよりみちロッジ',
+        'expertRating' => '4.55',
+        'generalRating' => 5,
+    ],
+];
+$previewFavoriteCardHtml = [];
+foreach ($previewFavoriteCards as $previewFavoriteCard) {
+    $previewFavoriteCardHtml[] = $this->element('favorite_card', $previewFavoriteCard + ['headingLevel' => 3]);
+}
+?>
+<?= $this->element('favorite_list', ['cards' => $previewFavoriteCardHtml]) ?>
+
+<h2 id="preview-favorite-unavailable">休業・非公開施設の表示（FAV-008）</h2>
+<?php
+$previewHiddenFacility = [
+    'name' => 'ひみつの施設',
+    'region' => '東京都 港区',
+    'category' => 'カフェ',
+    'imageSrc' => 'cake-logo.png',
+    'expertRating' => 4.0,
+    'generalRating' => 4.0,
+];
+$previewUnavailableCards = [
+    [
+        'facilityId' => 3001,
+        'status' => FacilityStatuses::CLOSED,
+        'name' => 'みなとテラスキッチン',
+        'region' => '神奈川県 横浜市',
+        'category' => 'レストラン',
+        'imageSrc' => 'cake-logo.png',
+        'expertRating' => 4.4,
+        'generalRating' => 4.0,
+    ],
+    ['facilityId' => 3002, 'status' => FacilityStatuses::PRIVATE] + $previewHiddenFacility,
+    ['facilityId' => 3003, 'status' => 'deleted'] + $previewHiddenFacility,
+    ['facilityId' => 3004] + $previewHiddenFacility,
+];
+$previewUnavailableCardHtml = [];
+foreach ($previewUnavailableCards as $previewUnavailableCard) {
+    $previewUnavailableCardHtml[] = $this->element('favorite_card', $previewUnavailableCard);
+}
+?>
+<?= $this->element('favorite_list', [
+    'cards' => $previewUnavailableCardHtml,
+    'label' => '休業・非公開のお気に入りの施設（確認用）',
+]) ?>
+
+<h2 id="preview-favorite-empty">お気に入り 0 件表示・施設検索導線（FAV-009）</h2>
+<h3>お気に入りが 0 件のとき</h3>
+<?= $this->element('favorite_list', ['cards' => [], 'label' => 'お気に入りの施設（0 件の確認用）']) ?>
+<h3>1 件あって、ほかのページにもあるとき（行をすべて解除したときの表示が隠れている）</h3>
+<?= $this->element('favorite_list', [
+    'cards' => [
+        $this->element('favorite_card', [
+            'facilityId' => 4001,
+            'status' => FacilityStatuses::PUBLIC,
+            'name' => 'つきのわ珈琲',
+            'region' => '東京都 目黒区',
+            'category' => 'カフェ',
+            'expertRating' => 4.4,
+            'generalRating' => 4.0,
+        ]),
+    ],
+    'label' => 'お気に入りの施設（ページの確認用）',
+    'paged' => true,
 ]) ?>
