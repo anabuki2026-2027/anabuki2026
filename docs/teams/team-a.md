@@ -261,12 +261,12 @@ A チームのメンバーは、`git switch main` → `git pull` で最新版を
 
 | 変えたいこと | 直す場所 | いっしょに直す場所 |
 | --- | --- | --- |
-| PHP の版 | `Dockerfile` の `FROM php:8.4.28-apache` | `composer.json` の `require.php` と `config.platform.php`、`.vscode/settings.json`、README・`docs/plugins.md` |
+| PHP の版 | `Dockerfile` の `FROM php:8.4.29-apache` | `composer.json` の `require.php` と `config.platform.php`、`.vscode/settings.json`、README・`docs/plugins.md` |
 | DB（MariaDB）の版 | `compose.yml` の `image: mariadb:10.11` | Xserver の版と同じにする（`docs/concerns.md` の C-02） |
 | PHP の設定 | `docker/php/php.ini` | — |
 | DB のパスワードなどの項目 | `compose.yml` と `.env.example` | 全員に、自分の `.env` を直してもらう |
 
-- 版はいつも **最後の番号まで** 書いて固定します（`8.4` ではなく `8.4.28`）。人によって版がずれるのを防ぐためです。
+- 版はいつも **最後の番号まで** 書いて固定します（`8.4` ではなく `8.4.29`）。人によって版がずれるのを防ぐためです。
 - 変えたら、全員に「`docker compose up -d --build` してね」と連絡します。
 - **Docker を使うのは開発だけです。** 公開サーバー（Xserver）では Docker は使わず、Xserver の PHP と MariaDB で動かします。
 - 12/9（水）の授業のあとに、README から XAMPP の説明（「XAMPP で作業するとき」）を消します。

@@ -44,6 +44,7 @@ class PagesControllerTest extends TestCase
         $this->assertResponseOk();
         $this->assertResponseContains('トップページ | イヌノコト');
         $this->assertResponseContains('<html');
+        $this->assertResponseContains('name="description"');
     }
 
     /**

@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
  * @property \App\Model\Table\ConditionTagsTable&\Cake\ORM\Association\BelongsTo $ConditionTags
- *
  * @method \App\Model\Entity\FacilityConditionTag newEmptyEntity()
  * @method \App\Model\Entity\FacilityConditionTag newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\FacilityConditionTag> newEntities(array $data, array $options = [])
@@ -27,7 +25,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\FacilityConditionTag>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityConditionTag> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\FacilityConditionTag>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityConditionTag>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\FacilityConditionTag>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityConditionTag> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityConditionTagsTable extends Table
@@ -85,7 +82,13 @@ class FacilityConditionTagsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['facility_id', 'condition_tag_id']), ['errorField' => 'facility_id', 'message' => __('This combination of facility_id and condition_tag_id already exists')]);
+        $rules->add(
+            $rules->isUnique(['facility_id', 'condition_tag_id']),
+            [
+                'errorField' => 'facility_id',
+                'message' => __('This combination of facility_id and condition_tag_id already exists'),
+            ],
+        );
         $rules->add($rules->existsIn(['facility_id'], 'Facilities'), ['errorField' => 'facility_id']);
         $rules->add($rules->existsIn(['condition_tag_id'], 'ConditionTags'), ['errorField' => 'condition_tag_id']);
 

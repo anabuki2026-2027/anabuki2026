@@ -119,7 +119,7 @@ PHP やデータベースは、自分のパソコンには入れずに、Docker 
 
 | 箱・中身 | バージョン | 何に使う？ |
 | --- | --- | --- |
-| `web`：PHP | **8.4.28** | アプリを動かす言語。`composer.json` の `platform` と同じ番号にそろえる。 |
+| `web`：PHP | **8.4.29** | アプリを動かす言語。`composer.json` の `platform` と同じ番号にそろえる。 |
 | `web`：Apache | 2.4 | Web サーバー。<http://localhost:8765> でアプリを見せる。 |
 | `web`：Composer | 2.x | 1 の部品をダウンロードする（`docker compose exec web composer install`）。 |
 | `db`：MariaDB | **10.11** | データベース（データベース名 `anabukiit_app`）。公開する Xserver と同じ。 |

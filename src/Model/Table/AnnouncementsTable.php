@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -12,7 +11,6 @@ use Cake\Validation\Validator;
  * Announcements Model
  *
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $CreatedByUsers
- *
  * @method \App\Model\Entity\Announcement newEmptyEntity()
  * @method \App\Model\Entity\Announcement newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Announcement> newEntities(array $data, array $options = [])
@@ -26,7 +24,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Announcement>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Announcement> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Announcement>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Announcement>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Announcement>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Announcement> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class AnnouncementsTable extends Table

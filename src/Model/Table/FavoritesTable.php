@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
  * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
- *
  * @method \App\Model\Entity\Favorite newEmptyEntity()
  * @method \App\Model\Entity\Favorite newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Favorite> newEntities(array $data, array $options = [])
@@ -27,7 +25,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Favorite>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Favorite> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Favorite>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Favorite>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Favorite>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Favorite> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FavoritesTable extends Table
@@ -88,8 +85,20 @@ class FavoritesTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['user_id', 'facility_id'], ['allowMultipleNulls' => true]), ['errorField' => 'user_id', 'message' => __('This combination of user_id and facility_id already exists')]);
-        $rules->add($rules->isUnique(['visitor_key', 'facility_id'], ['allowMultipleNulls' => true]), ['errorField' => 'visitor_key', 'message' => __('This combination of visitor_key and facility_id already exists')]);
+        $rules->add(
+            $rules->isUnique(['user_id', 'facility_id'], ['allowMultipleNulls' => true]),
+            [
+                'errorField' => 'user_id',
+                'message' => __('This combination of user_id and facility_id already exists'),
+            ],
+        );
+        $rules->add(
+            $rules->isUnique(['visitor_key', 'facility_id'], ['allowMultipleNulls' => true]),
+            [
+                'errorField' => 'visitor_key',
+                'message' => __('This combination of visitor_key and facility_id already exists'),
+            ],
+        );
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
         $rules->add($rules->existsIn(['facility_id'], 'Facilities'), ['errorField' => 'facility_id']);
 

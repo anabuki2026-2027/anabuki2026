@@ -53,8 +53,8 @@ Codex はこのファイルを直接読みます。Claude Code は `.claude/CLAU
 - **応答は、すべて日本語で書く。例外はない。** 作業の途中の短い報告（「〇〇を確かめます」など）、最後のまとめ、表・見出し・箇条書きの中も、すべて日本語にする。会話が長くなっても、英語の資料やコマンドの結果を読んだあとでも、英語に切りかえない。コマンド・ファイル名・エラーメッセージなど、そのまま写す必要があるものだけは原文のままでよい。
 - 言葉づかいは、その年代の人を相手にした普通の丁寧語（です・ます）にする。子ども向けにくだく必要はない。
 - チーム開発・Git・CakePHP に慣れていない人が多い。CakePHP や Git に特有の用語、エラーの原因は、省略せずに説明する。
-- CakePHP 5.4 / PHP 8.4.28 / MariaDB 10.11（データベース名 `anabukiit_app`）。
-- 開発環境は **Docker**（Docker Desktop）。`compose.yml` で、アプリ（`web`：PHP 8.4.28 + Apache）・DB（`db`：MariaDB 10.11）・phpMyAdmin の 3 つの箱を動かす。
+- CakePHP 5.4 / PHP 8.4.29 / MariaDB 10.11（データベース名 `anabukiit_app`）。
+- 開発環境は **Docker**（Docker Desktop）。`compose.yml` で、アプリ（`web`：PHP 8.4.29 + Apache）・DB（`db`：MariaDB 10.11）・phpMyAdmin の 3 つの箱を動かす。
   - アプリは <http://localhost:8765>、phpMyAdmin は <http://localhost:8081>、DB は `127.0.0.1:3307`。
   - `vendor/`・`tmp/`・`logs/` は、速さのために Docker の保管庫（名前付きボリューム）に置いている。Windows 側の `vendor/` は VS Code の候補表示用で、アプリはこれを使わない。
   - **本番は Xserver のレンタルサーバーで、PHP と MariaDB で動かす。本番では Docker は一切使わない**（本番用の Docker の設定を提案しない）。

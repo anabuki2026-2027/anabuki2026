@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -12,7 +11,6 @@ use Cake\Validation\Validator;
  * AiMessages Model
  *
  * @property \App\Model\Table\AiConversationsTable&\Cake\ORM\Association\BelongsTo $AiConversations
- *
  * @method \App\Model\Entity\AiMessage newEmptyEntity()
  * @method \App\Model\Entity\AiMessage newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\AiMessage> newEntities(array $data, array $options = [])
@@ -26,7 +24,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\AiMessage>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\AiMessage> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\AiMessage>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\AiMessage>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\AiMessage>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\AiMessage> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class AiMessagesTable extends Table
@@ -92,7 +89,12 @@ class AiMessagesTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['ai_conversation_id'], 'AiConversations'), ['errorField' => 'ai_conversation_id']);
+        $rules->add(
+            $rules->existsIn(['ai_conversation_id'], 'AiConversations'),
+            [
+                'errorField' => 'ai_conversation_id',
+            ],
+        );
 
         return $rules;
     }

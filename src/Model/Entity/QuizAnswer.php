@@ -17,7 +17,7 @@ use Cake\ORM\Entity;
  *
  * @property \App\Model\Entity\QuizAttempt $quiz_attempt
  * @property \App\Model\Entity\QuizQuestion $quiz_question
- * @property \App\Model\Entity\SelectedOption $selected_option
+ * @property \App\Model\Entity\QuizOption $selected_option
  */
 class QuizAnswer extends Entity
 {

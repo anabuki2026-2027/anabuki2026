@@ -11,3 +11,12 @@ parameters:
 		- config/bootstrap.php
 	paths:
 		- src/
+	ignoreErrors:
+		# Bake が Table に自動で書くコメント（@method・@property）の型の書き方だけを、対象外にする。
+		# プログラム本体のミスは、今までどおり見つける。
+		-
+			identifiers:
+				- missingType.iterableValue
+				- propertyTag.unresolvableType
+			path: src/Model/Table/*
+			reportUnmatched: false

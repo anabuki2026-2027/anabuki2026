@@ -52,6 +52,7 @@ PHP 8.2 は **2026/12/31 でサポートが終わり**、それ以降はセキ�
 - 2026-11-25 に、`composer.json`（`require.php` と `config.platform.php`）・`composer.lock`・CI・`.vscode/settings.json`・README などの「8.2」を「8.4（8.4.28）」に書きかえた。開発チームには PHP 8.4.28 への入れかえを呼びかけている。
 - 2026-11-25 に、開発環境を XAMPP から Docker に移すことにした（`docker-migration-plan.pdf`）。Docker の箱の PHP は `Dockerfile` で 8.4.28 に固定しているので、これからは全員の PHP の版が自動でそろう（1 人ずつ入れかえる必要がなくなる）。
 - 残っている作業：全員の Docker への移行（12/1 まで）。12/9 まで予備として残す XAMPP の PHP は、そのあいだ XAMPP で作業する人だけ 8.4.28 に入れかえておく。
+- 2026-12-23 に、Docker の箱の PHP を 8.4.29 に上げ、`composer.json` の `config.platform.php`・`.vscode/settings.json`・README などの番号をそろえた。`require.php` は、公開サーバーの版が確認できるまで `>=8.4.28` のままにしている。
 
 **先方へ伝えること**
 公開サーバーの PHP は 8.4 を選ぶこと。8.4 のサポートは 2028/12/31 で終わること。

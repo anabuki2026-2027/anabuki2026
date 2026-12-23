@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
  * @property \App\Model\Table\DogSizesTable&\Cake\ORM\Association\BelongsTo $DogSizes
- *
  * @method \App\Model\Entity\FacilityDogSize newEmptyEntity()
  * @method \App\Model\Entity\FacilityDogSize newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\FacilityDogSize> newEntities(array $data, array $options = [])
@@ -27,7 +25,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\FacilityDogSize>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityDogSize> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\FacilityDogSize>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityDogSize>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\FacilityDogSize>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityDogSize> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityDogSizesTable extends Table
@@ -94,7 +91,13 @@ class FacilityDogSizesTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['facility_id', 'dog_size_id']), ['errorField' => 'facility_id', 'message' => __('This combination of facility_id and dog_size_id already exists')]);
+        $rules->add(
+            $rules->isUnique(['facility_id', 'dog_size_id']),
+            [
+                'errorField' => 'facility_id',
+                'message' => __('This combination of facility_id and dog_size_id already exists'),
+            ],
+        );
         $rules->add($rules->existsIn(['facility_id'], 'Facilities'), ['errorField' => 'facility_id']);
         $rules->add($rules->existsIn(['dog_size_id'], 'DogSizes'), ['errorField' => 'dog_size_id']);
 

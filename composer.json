@@ -37,7 +37,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.4.28"
+            "php": "8.4.29"
         },
         "allow-plugins": {
             "cakephp/plugin-installer": true,

@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -14,7 +13,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
  * @property \App\Model\Table\DogBreedsTable&\Cake\ORM\Association\BelongsTo $DogBreeds
  * @property \App\Model\Table\DogSizesTable&\Cake\ORM\Association\BelongsTo $DogSizes
- *
  * @method \App\Model\Entity\DogProfile newEmptyEntity()
  * @method \App\Model\Entity\DogProfile newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\DogProfile> newEntities(array $data, array $options = [])
@@ -28,7 +26,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\DogProfile>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogProfile> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\DogProfile>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogProfile>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\DogProfile>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogProfile> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class DogProfilesTable extends Table

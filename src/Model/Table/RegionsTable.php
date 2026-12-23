@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -14,7 +13,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\RegionsTable&\Cake\ORM\Association\BelongsTo $ParentRegions
  * @property \App\Model\Table\FacilityLocationsTable&\Cake\ORM\Association\HasMany $FacilityLocations
  * @property \App\Model\Table\RegionsTable&\Cake\ORM\Association\HasMany $ChildRegions
- *
  * @method \App\Model\Entity\Region newEmptyEntity()
  * @method \App\Model\Entity\Region newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\Region> newEntities(array $data, array $options = [])
@@ -28,7 +26,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class RegionsTable extends Table

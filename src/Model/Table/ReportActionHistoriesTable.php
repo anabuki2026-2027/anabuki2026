@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -13,7 +12,6 @@ use Cake\Validation\Validator;
  *
  * @property \App\Model\Table\ReviewReportsTable&\Cake\ORM\Association\BelongsTo $ReviewReports
  * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- *
  * @method \App\Model\Entity\ReportActionHistory newEmptyEntity()
  * @method \App\Model\Entity\ReportActionHistory newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\ReportActionHistory> newEntities(array $data, array $options = [])
@@ -27,7 +25,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\ReportActionHistory>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReportActionHistory> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\ReportActionHistory>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReportActionHistory>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\ReportActionHistory>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReportActionHistory> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ReportActionHistoriesTable extends Table

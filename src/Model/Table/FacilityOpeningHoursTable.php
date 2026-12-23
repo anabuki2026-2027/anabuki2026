@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -12,7 +11,6 @@ use Cake\Validation\Validator;
  * FacilityOpeningHours Model
  *
  * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
- *
  * @method \App\Model\Entity\FacilityOpeningHour newEmptyEntity()
  * @method \App\Model\Entity\FacilityOpeningHour newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\FacilityOpeningHour> newEntities(array $data, array $options = [])
@@ -26,7 +24,6 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\FacilityOpeningHour>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityOpeningHour> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\FacilityOpeningHour>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityOpeningHour>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\FacilityOpeningHour>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityOpeningHour> deleteManyOrFail(iterable $entities, array $options = [])
- *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityOpeningHoursTable extends Table
