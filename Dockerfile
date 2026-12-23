@@ -29,7 +29,7 @@
 #   8.4 とだけ書くと、人によって 8.4.x の x がちがってしまい、
 #   「あの人のパソコンでは動くのに」が起きる（11 月の PHP の入れかえで困ったのと同じこと）。
 #   上げるときは composer.json の "php" と "platform" も同じ番号にそろえること。
-FROM php:8.4.28-apache AS base
+FROM php:8.4.29-apache AS base
 
 ENV TZ=Asia/Tokyo
 
