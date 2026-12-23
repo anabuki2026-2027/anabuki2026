@@ -407,6 +407,14 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | `cake-logo.png`、`cake.logo.svg` | CakePHP のロゴ。今のトップページで使っている。 | 👀 |
 | `cake.icon.png` | CakePHP の小さなアイコン。 | 👀 |
 | `cake.power.gif` | 「Powered by CakePHP（CakePHP で作りました）」の画像。 | 👀 |
+| `logo/` | イヌノコトのロゴ（肉球のマーク）。 | E |
+| `icons/navigation/` | ナビ・基本操作のアイコン（検索、メニュー、矢印など）。 | E |
+| `icons/user/` | ユーザー・アカウントのアイコン（人物、鍵、メールなど）。 | E |
+| `icons/shop/` | 店舗・地図・アクセスのアイコン（ピン、時計、電話など）。 | E |
+| `icons/facility/` | 設備・サービスのアイコン（車いす、ドッグランなど）。 | E |
+| `icons/status/` | 評価・通知・管理のアイコン（星、ベル、警告など）。 | E |
+| `illustrations/` | キャッチコピーやイベントなどのイラスト。 | E |
+| `needs-review/` | 確認・修正待ちの画像。直すまで画面では使わない。`important-badge.png`（重要バッジ）は、右端に白いゴミが残っている。`dog-allergy-new.webp`（犬アレルギー）と `paw-wash-new.webp`（足洗い場）は新しい絵の案で、背景の透過と 128×128px への調整がまだ。 | E |
 
 > 自分たちの画像は、E チームがこのフォルダに入れます。
 
