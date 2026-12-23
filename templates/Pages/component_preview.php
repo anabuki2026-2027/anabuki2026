@@ -285,6 +285,65 @@
  * ・「届いた評価」に 6 件、「運営からのお知らせ」に 2 件が出る。
  * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
  *
+ * 【運営管理画面の管理メニュー（ADM-002）の確認】
+ * ページの下の「運営管理画面の管理メニュー」で、次のことを見る。
+ * ・5 つの項目が、ホーム、施設、会員・有識者、口コミ・通報、お知らせ、の順に並ぶ。
+ * ・各項目のリンク先が /admin、/admin/facilities、/admin/users、/admin/reviews、/admin/notices になっている。
+ *   運営管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・「選ぶ項目を切り替える」のリンクで項目を変えると、その項目にだけ aria-current="page" が付く。
+ *   「指定なし」では、このページは管理画面ではないので、どの項目にも付かない。
+ * ・「権限を切り替える」で「施設とお知らせだけ」にすると、ホーム・施設・お知らせの 3 つだけが出る。
+ *   そのとき「会員・有識者」を選んでいても、どの項目にも aria-current が付かない。
+ * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
+ *
+ * 【資格申請確認への導線（ADM-008）の確認】
+ * ページの下の「資格申請確認への導線」で、次のことを見る。
+ * ・1 つ目：「資格の確認」の札、「けんじ さん（ドッグインタープリター 3級）」、申請日 2026.10.19
+ *   （UTC の 10/18 18:30 を日本時間で表示）、状態「確認待ち」、「確認する」が出る。
+ * ・2 つ目：名前の <b> がそのまま文字で出る（HTML が動かない）。資格の名前がないので「（1級）」だけ、
+ *   申請日がないので「—」が出る。
+ * ・認定番号とメールアドレスは、どちらにも出ない。
+ * ・「確認する」のリンク先が /admin/users?application=12、/admin/users?application=15 になっている。
+ *   会員管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・「確認する」のリンクの文字に「（けんじ さんの資格申請）」が入っている（E チームの CSS で見た目だけ隠す予定）。
+ *
+ * 【通報確認への導線（ADM-009）の確認】
+ * ページの下の「通報確認への導線」で、次のことを見る。
+ * ・1 つ目：「評価への通報」の札、「こもれびカフェの一般口コミ」、本文の先頭 40 文字と「…」（改行は空白になる）、
+ *   理由「個人情報が含まれている、不適切な表現が含まれている」（同じ理由は 1 回だけ）、
+ *   受付日時 2026.10.20 14:05（UTC の 05:05 を日本時間で表示）、通報 2件、「確認する」が出る。
+ * ・2 つ目：投稿の種類がないので「やまの葉カフェの評価」。本文の抜粋は出ず、受付日時は「—」。
+ * ・通報者と投稿者の名前は、どちらにも出ない。
+ * ・「確認する」のリンク先が /admin/reviews?report=31、/admin/reviews?report=32 になっている。
+ *   口コミ・通報管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ *
+ * 【お知らせ作成ショートカット（ADM-011）の確認】
+ * ページの下の「お知らせ作成ショートカット」で、次のことを見る。
+ * ・作成権限がある管理者の例にだけ「お知らせを作成」のリンクが出て、リンク先が /admin/notices/add になっている。
+ *   お知らせ管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・作成権限がない管理者の例と、渡し忘れた例には、何も出ない（F12 で見ると、枠の div の中が空）。
+ *
+ * 【利用者サイト・施設管理画面の確認（ADM-012）の確認】
+ * ページの下の「利用者サイト・施設管理画面の確認」で、次のことを見る。
+ * ・「利用者サイトを確認する」を押すと、新しい画面（タブ）でトップページが開く。
+ * ・「施設管理画面を確認する（閲覧のみ）」のリンク先が、1 つ目は /manage、2 つ目は /manage/1 になっている。
+ *   施設管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・どちらのリンクにも target="_blank" と rel="noopener" が付き、リンクの文字に「（新しい画面で開きます）」が入っている。
+ * ・施設管理画面のリンクの下に「運営管理者のまま表示します。…」の説明が出る。
+ *
+ * 【モーダル共通操作（ADM-014）の確認】
+ * ページの下の「モーダル共通操作」で、次のことを見る。
+ * ・今は、1 つ目の例に「確認する」のリンク（/admin/users?application=12）だけが見える。ボタンは hidden で隠れている。
+ *   2 つ目の例は、何も見えない（ボタンだけで、代わりのリンクがないため）。
+ * ・F12 で見ると、ボタンに aria-haspopup="dialog"、aria-controls="preview-admin-confirm"、
+ *   data-modal-open="preview-admin-confirm" が付いている。リンクには data-modal-fallback が付いている。
+ * ・E チームの JavaScript ができるまでの、開いたときの動きの確認：F12 の Console で次の 2 行を実行する。
+ *     document.querySelector('[data-modal-open]').hidden = false;
+ *     document.querySelector('[data-modal-open]').focus();
+ *   そのあと、Enter キーの代わりに Console で document.getElementById('preview-admin-confirm').showModal() を
+ *   実行すると、モーダルが開き、「キャンセル」にフォーカスが移る。Tab キーはモーダルの中だけを回る。
+ *   Escape キーで閉じると、「確認する」のボタンにフォーカスが戻る（ブラウザーの機能）。
+ *
  * 【施設基本情報・営業時間入力（SHOP-008）の確認】
  * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
  * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
@@ -475,11 +534,14 @@
  *   警告・エラーは、"success" を "warning"・"error" に、"status" を "alert" にかえる。
  */
 
+use App\View\AdminSections;
 use App\View\BarrierFree;
 use App\View\BusinessHours;
+use App\View\CredentialStatuses;
 use App\View\DogConditions;
 use App\View\FacilityStatuses;
 use App\View\NoticeMessages;
+use App\View\ReportReasons;
 use App\View\ReviewCategories;
 use App\View\ReviewTabs;
 use App\View\ShopSections;
@@ -1373,6 +1435,149 @@ if (!in_array($previewQrStatus, ['public', 'closed', 'draft', 'private'], true))
         'facilityId' => 1,
         'current' => $previewSection,
         'counts' => [ShopSections::REVIEWS => 6, ShopSections::NOTICES => 2, ShopSections::PHOTOS => 0],
+    ]) ?>
+</div>
+
+<h2>運営管理画面の管理メニュー（ADM-002）</h2>
+<p>
+    本番では、選んでいる項目は表示中の画面の Controller から決まり、権限で使える項目は D チームが渡します。
+    このページでは、URL の adminSection と adminAllowed の値で同じことをしています。
+</p>
+<?php
+$previewAdminSection = $this->getRequest()->getQuery('adminSection');
+$previewAdminLimited = $this->getRequest()->getQuery('adminAllowed') === 'limited';
+$previewAdminLink = fn(array $query): string => $this->Url->build('/pages/component_preview?' . http_build_query(
+    $query + array_filter([
+        'adminSection' => AdminSections::isValid($previewAdminSection) ? $previewAdminSection : null,
+        'adminAllowed' => $previewAdminLimited ? 'limited' : null,
+    ]),
+)) . '#preview-admin-menu';
+?>
+<p>選ぶ項目を切り替える：</p>
+<ul>
+    <?php foreach (array_merge(array_keys(AdminSections::LABELS), ['']) as $previewAdminKey) : ?>
+        <li>
+            <a href="<?= $previewAdminLink(['adminSection' => $previewAdminKey]) ?>">
+                <?= h($previewAdminKey !== '' ? $previewAdminKey : '指定なし') ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<p>権限を切り替える：</p>
+<ul>
+    <li><a href="<?= $previewAdminLink(['adminAllowed' => '']) ?>">すべての項目（運営管理者）</a></li>
+    <li><a href="<?= $previewAdminLink(['adminAllowed' => 'limited']) ?>">施設とお知らせだけ</a></li>
+</ul>
+<div id="preview-admin-menu">
+    <?= $this->element('admin_menu', array_filter([
+        'current' => AdminSections::isValid($previewAdminSection) ? $previewAdminSection : null,
+        'allowed' => $previewAdminLimited ? [AdminSections::FACILITIES, AdminSections::NOTICES] : null,
+    ])) ?>
+</div>
+
+<h2>資格申請確認への導線（ADM-008）</h2>
+<p>管理者ダッシュボードの要対応一覧に並べる、資格申請の項目の例です。</p>
+<ul class="admin-todo-list">
+    <li>
+        <?= $this->element('admin_credential_todo', [
+            'applicationId' => 12,
+            'applicantName' => 'けんじ',
+            'qualification' => 'ドッグインタープリター',
+            'grade' => '3級',
+            // UTC の 10/18 18:30 は、日本時間では 10/19 03:30。表示は 2026.10.19 になる
+            'appliedAt' => new DateTimeImmutable('2026-10-18 18:30:00', new DateTimeZone('UTC')),
+            'status' => CredentialStatuses::PENDING,
+        ]) ?>
+    </li>
+    <li>
+        <?= $this->element('admin_credential_todo', [
+            'applicationId' => 15,
+            'applicantName' => '<b>さくら</b>',
+            'grade' => '1級',
+            'status' => CredentialStatuses::PENDING,
+        ]) ?>
+    </li>
+</ul>
+
+<h2>通報確認への導線（ADM-009）</h2>
+<p>管理者ダッシュボードの要対応一覧に並べる、通報の項目の例です。本番では、上の資格申請の項目と同じ一覧に並べます。</p>
+<ul class="admin-todo-list">
+    <li>
+        <?= $this->element('admin_report_todo', [
+            'reportId' => 31,
+            'facilityName' => 'こもれびカフェ',
+            'reviewType' => ReviewTabs::GENERAL,
+            'excerpt' => "店員の田中さんの携帯番号は 090-0000-0000 です。\n予約はこちらに直接どうぞ。とても親切でした。",
+            'reasons' => [ReportReasons::PERSONAL_INFO, ReportReasons::INAPPROPRIATE, ReportReasons::PERSONAL_INFO],
+            // UTC の 10/20 05:05 は、日本時間では 10/20 14:05
+            'receivedAt' => new DateTimeImmutable('2026-10-20 05:05:00', new DateTimeZone('UTC')),
+            'count' => 2,
+        ]) ?>
+    </li>
+    <li>
+        <?= $this->element('admin_report_todo', [
+            'reportId' => 32,
+            'facilityName' => 'やまの葉カフェ',
+            'reasons' => [ReportReasons::INCORRECT],
+            'count' => 1,
+        ]) ?>
+    </li>
+</ul>
+
+<h2>お知らせ作成ショートカット（ADM-011）</h2>
+<p>作成権限がある管理者（canCreate が true）：</p>
+<div id="preview-notice-create-allowed">
+    <?= $this->element('admin_notice_create_link', ['canCreate' => true]) ?>
+</div>
+<p>作成権限がない管理者（canCreate が false）と、渡し忘れたとき（何も出ない）：</p>
+<div id="preview-notice-create-denied">
+    <?= $this->element('admin_notice_create_link', ['canCreate' => false]) ?>
+    <?= $this->element('admin_notice_create_link') ?>
+</div>
+
+<h2>利用者サイト・施設管理画面の確認（ADM-012）</h2>
+<p>施設が決まっていない画面（ダッシュボードなど）：</p>
+<div id="preview-site-links">
+    <?= $this->element('admin_site_links') ?>
+</div>
+<p>施設が決まっている画面（施設の編集画面など。facilityId が 1）：</p>
+<div id="preview-site-links-facility">
+    <?= $this->element('admin_site_links', ['facilityId' => 1]) ?>
+</div>
+
+<h2>モーダル共通操作（ADM-014）</h2>
+<p>
+    管理画面で確認用モーダルを使うときの例です。ボタンは E チームの JavaScript が動くまで隠れているので、
+    今は代わりのリンクだけが出ます。
+</p>
+<?php
+$this->append('modals', $this->element('admin_modal', [
+    'id' => 'preview-admin-confirm',
+    'eyebrow' => 'CONFIRM',
+    'title' => 'モーダル共通操作の確認（例）',
+    'description' => '開くと「キャンセル」にフォーカスが移り、閉じると開いたボタンへ戻ります。',
+    'url' => '/pages/component_preview',
+    'details' => ['対象' => 'けんじ さんの資格申請（例）', '申請日' => '2026.10.19'],
+    'cancel' => 'キャンセル',
+    'buttons' => [
+        ['label' => '実行する（例）', 'variant' => 'danger', 'name' => 'decision', 'value' => 'example'],
+    ],
+]));
+?>
+<p>代わりのリンクがある例（JavaScript が動かないときは、会員管理の資格審査を開く）：</p>
+<div id="preview-modal-open-fallback">
+    <?= $this->element('modal_open_button', [
+        'target' => 'preview-admin-confirm',
+        'label' => '確認する',
+        'context' => 'けんじ さんの資格申請',
+        'fallbackUrl' => '/admin/users?application=12',
+    ]) ?>
+</div>
+<p>代わりのリンクがない例（JavaScript が動くまで、何も見えない）：</p>
+<div id="preview-modal-open">
+    <?= $this->element('modal_open_button', [
+        'target' => 'preview-admin-confirm',
+        'label' => '確認用モーダルを開く',
     ]) ?>
 </div>
 
