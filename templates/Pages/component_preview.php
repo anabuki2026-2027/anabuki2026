@@ -70,6 +70,43 @@
  * 戻り先 /review?id=1001 は /register?redirect=%2Freview%3Fid%3D1001、戻り先なしと外部サイト（//example.com）は
  * /register になる。ログインしているときは何も出ない（このページはログインの仕組みがまだないので、いつも出る）。
  *
+ * 【登録案内・利用フロー表示（REG-001）の確認】
+ * ページの下の「登録案内・利用フロー表示」で、戻り先が口コミの投稿・お気に入り一覧・なし・外部サイトの 4 つを見る。
+ * 戻り先ごとに、確認が済んだあとの文と流れが変わり、「新規会員登録」に aria-current="step" が付く。
+ * 戻り先なしと外部サイト（//example.com）は、どちらもマイページへ移動する案内になる。
+ * どの例にも、区分が口コミに表示されることと、資格の確認が済むまで専門家評価を投稿できないことの文が出る。
+ *
+ * 【登録後遷移先の引き継ぎ（REG-002）の確認】
+ * ページの下の「登録後遷移先の引き継ぎ」で、3 つのフォームの「送って戻る」を押す。
+ * 戻り先 /review?id=1001 のフォームは、URL に redirect=%2Freview%3Fid%3D1001 が付き、「送られた redirect」に出る。
+ * 戻り先なしと外部サイト（//example.com）のフォームは、redirect が送られず、「送られた redirect：なし」になる。
+ * 確認用なので GET で送っている（本番の登録のフォームは POST）。
+ *
+ * 【利用者カテゴリ選択（REG-006）の確認】
+ * ページの下の「利用者カテゴリ選択」で、次のことを見る。
+ * ・1 つ目は、どれも選ばれていない。選ばずに「送って戻る」を押すと、ブラウザーが止めて案内を出す。
+ *   選んでから押すと、このページに戻り、選んだ区分が選ばれたままになる。
+ * ・2 つ目は、選択肢にない値（admin）を渡しているので、どれも選ばれず、エラーが出て、ラジオボタンに aria-invalid="true" が付く。
+ * ・F12 の開発者ツールの Elements で、専門家のラジオボタンに aria-describedby="register-category-expert-note" が付いていることを見る。
+ *
+ * 【有識者資格入力欄の表示切替（REG-007）の確認】
+ * 上の「利用者カテゴリ選択」の 1 つ目のフォームの下に、「資格の登録」の枠が出る。
+ * E チームの JavaScript ができるまでは、どの区分を選んでもいつも見える（JavaScript が動かないときと同じ表示）。
+ * F12 の開発者ツールの Elements で、枠に data-register-expert-field="category"・data-register-expert-value="expert" が付き、
+ * </body> の近くに id="register-expert-discard" の確認用モーダル（「入力した資格の情報を消しますか」）があることを見る。
+ * Console で「document.getElementById('register-expert-discard').showModal()」を実行すると、確認用モーダルが開く。
+ *
+ * 【登録フォーム内エラー表示（REG-010）の確認】
+ * ページの下の「登録フォーム内エラー表示」で、「入力の誤り」「システムのエラー」「両方」のリンクを押す。
+ * 押したあとは、ページを開いたときに、フォーカスがエラーの概要へ移る（その位置まで画面が動く）。
+ * 入力の誤りの一覧で「会員区分」のリンクを押すと、上の「利用者カテゴリ選択」の飼育者のラジオボタンへ移る
+ * （ニックネームとメールアドレスの入力欄は、まだないので移らない）。リンクを押さずに開いたときは、フォーカスを移さない。
+ *
+ * 【既存会員ログイン画面への遷移（REG-015）の確認】
+ * ページの下の「既存会員ログイン画面への遷移」で、「すでにアカウントをお持ちの方はログイン」にマウスを乗せて、行き先の URL を見る。
+ * 戻り先 /review?id=1001 は /login?redirect=%2Freview%3Fid%3D1001、戻り先なしと外部サイト（//example.com）は
+ * /login になる。ログインしているときは何も出ない（このページはログインの仕組みがまだないので、いつも出る）。
+ *
  * 【専門家評価の投稿対象・評価者情報表示（EXP-004）の確認】
  * ページの下の「専門家評価の投稿対象・評価者情報表示」で、すべてあるときと、画像・地域・認定がないときの 2 つを見る。
  * 2 つ目は、画像が共通の代替画像になり、「カフェ」だけ（「・」なし）と「〇〇 さんとして投稿します」が出る。
@@ -687,6 +724,112 @@ $mapPreviews = [
 <?= $this->element('login_register_link', ['headingLevel' => 4]) ?>
 <h3>戻り先が外部サイトのとき（//example.com。引き継がない）</h3>
 <?= $this->element('login_register_link', ['redirect' => '//example.com', 'headingLevel' => 4]) ?>
+
+<h2>登録案内・利用フロー表示（REG-001）</h2>
+<p>
+    確認用なので、このページには「新規会員登録」の大きい見出し（h1）が 4 つ出る。
+    本番の新規会員登録画面では、この部品を 1 つだけ置く。
+</p>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('register_guide', ['redirect' => '/review?id=1001']) ?>
+<h3>戻り先がお気に入り一覧のとき（/favorites）</h3>
+<?= $this->element('register_guide', ['redirect' => '/favorites']) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('register_guide') ?>
+<h3>戻り先が外部サイトのとき（//example.com。マイページへの案内になる）</h3>
+<?= $this->element('register_guide', ['redirect' => '//example.com']) ?>
+
+<h2 id="preview-register-redirect">登録後遷移先の引き継ぎ（REG-002）</h2>
+<p>
+    見えない項目なので、画面には何も出ません。「送って戻る」を押すと、送られた値を下に出します。
+    確認用なので GET で送っています（本番の登録のフォームは POST で送ります）。
+</p>
+<?php $previewSentRedirect = $this->getRequest()->getQuery('redirect'); ?>
+<p>送られた redirect：<?= h(is_string($previewSentRedirect) ? $previewSentRedirect : 'なし') ?></p>
+<?php
+$previewRedirectCases = [
+    'review' => ['戻り先が口コミの投稿のとき（/review?id=1001）', '/review?id=1001'],
+    'none' => ['戻り先がないとき', null],
+    'external' => ['戻り先が外部サイトのとき（//example.com。入れない）', '//example.com'],
+];
+?>
+<?php foreach ($previewRedirectCases as $previewCaseKey => [$previewCaseLabel, $previewCaseRedirect]) : ?>
+    <h3><?= h($previewCaseLabel) ?></h3>
+    <?= $this->Form->create(null, [
+        'type' => 'get',
+        'url' => '/pages/component_preview#preview-register-redirect',
+        'id' => 'preview-register-redirect-' . $previewCaseKey,
+    ]) ?>
+    <?= $this->element('register_redirect_input', ['redirect' => $previewCaseRedirect]) ?>
+    <?= $this->Form->button('送って戻る') ?>
+    <?= $this->Form->end() ?>
+<?php endforeach; ?>
+
+<h2>利用者カテゴリ選択（REG-006）</h2>
+<p>
+    確認用なので、2 つの欄の id（register-category-… と category-…）が重なる。
+    本番の新規会員登録画面では、この部品を 1 つだけ置く。
+</p>
+<h3>はじめて開いたとき（未選択。送って戻ると、選んだ区分が残る）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-register-category']) ?>
+<?= $this->element('register_category_select') ?>
+<?= $this->element('register_expert_fields', [
+    'fields' => '<p><label>認定番号（確認用。REG-008・009 の入力欄が入る場所）'
+        . $this->Form->text('preview_certification_number', ['value' => 'DI-2026-00123']) . '</label></p>',
+]) ?>
+<?= $this->Form->button('送って戻る') ?>
+<?= $this->Form->end() ?>
+<h3>入力エラーで戻ったとき（選択肢にない値 admin が送られた）</h3>
+<?= $this->Form->create(null, ['id' => 'preview-register-category-error', 'url' => '#']) ?>
+<?= $this->element('register_category_select', [
+    'value' => 'admin',
+    'errors' => ['あなたに近いものを、選択肢から 1 つ選んでください。（確認用）'],
+]) ?>
+<?= $this->Form->end() ?>
+
+<h2 id="preview-register-errors">登録フォーム内エラー表示（REG-010）</h2>
+<?php
+$previewRegisterErrorCase = $this->getRequest()->getQuery('registerErrors');
+$previewRegisterErrorLinks = ['入力の誤り' => 'input', 'システムのエラー' => 'system', '両方' => 'both'];
+$previewRegisterErrorSelected = in_array($previewRegisterErrorCase, $previewRegisterErrorLinks, true);
+if (!$previewRegisterErrorSelected) {
+    $previewRegisterErrorCase = 'input';
+}
+?>
+<ul>
+    <?php foreach ($previewRegisterErrorLinks as $previewLinkLabel => $previewLinkValue) : ?>
+        <li>
+            <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+                'registerErrors' => $previewLinkValue,
+            ])) ?>"><?= h($previewLinkLabel) ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<?= $this->element('register_error_summary', [
+    'fields' => [
+        'nickname' => ['label' => 'ニックネーム', 'id' => 'register-nickname'],
+        'email' => ['label' => 'メールアドレス', 'id' => 'register-email'],
+        'category' => ['label' => '会員区分', 'id' => 'category-owner'],
+    ],
+    'errors' => $previewRegisterErrorCase === 'system' ? [] : [
+        'category' => ['_required' => 'あなたに近いものを、選択肢から 1 つ選んでください。（確認用）'],
+        'nickname' => [
+            '_empty' => 'ニックネームを入力してください。（確認用）',
+            'reserved' => '「運営」「公式」などを含む名前は使えません。（確認用）',
+        ],
+        'terms' => '利用規約に同意してください。（確認用。fields にない項目）',
+    ],
+    'systemError' => $previewRegisterErrorCase === 'input' ? null : true,
+    'autofocus' => $previewRegisterErrorSelected,
+]) ?>
+
+<h2>既存会員ログイン画面への遷移（REG-015）</h2>
+<h3>戻り先が口コミの投稿のとき（/review?id=1001）</h3>
+<?= $this->element('register_login_link', ['redirect' => '/review?id=1001']) ?>
+<h3>戻り先がないとき</h3>
+<?= $this->element('register_login_link') ?>
+<h3>戻り先が外部サイトのとき（//example.com。引き継がない）</h3>
+<?= $this->element('register_login_link', ['redirect' => '//example.com']) ?>
 
 <h2>専門家評価の投稿対象・評価者情報表示（EXP-004）</h2>
 <h3>すべての情報があるとき</h3>
