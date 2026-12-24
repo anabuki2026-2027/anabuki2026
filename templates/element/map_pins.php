@@ -29,7 +29,7 @@ $total = isset($totalCount) && is_int($totalCount) ? $totalCount : count($facili
  * <template data-map-pins> の中の [data-map-pin] を 1 つずつ複製し、data-map-lat・data-map-lng の位置に置く。
  * - 位置を変えるだけで、中の HTML は作り直さない。button なので、Tab で移動し、Enter とスペースで選べる。
  *   地図の部品が自分でもピンを読み上げる・フォーカスできるようにする場合は、二重にならないようにする。
- * - 選択中のピンは aria-pressed を true にする（ほかは false）。選んだあとの一覧との連動は #198 で決める。
+ * - 選択中のピンは aria-pressed を true にする（ほかは false）。選んだあとの動き（概要、一覧との連動）は map_pin_summary.php に書いてある。
  * - 近くて重なるピンは、<template data-map-cluster-template> の button を複製した集合表示にまとめる。
  *   data-map-cluster-count に件数を入れ、aria-label は data-label の {count} を件数に置きかえて付ける。
  *   押したら拡大して、中のピンを見分けられるようにする。まとめる方法は、地図の提供元が決まってからそろえる。
@@ -54,7 +54,10 @@ $total = isset($totalCount) && is_int($totalCount) ? $totalCount : count($facili
         <?php endif; ?>
         <template data-map-pins>
             <?php foreach ($pins as $number => $pin) : ?>
-                <?php $distance = MapPins::distanceLabel($pin['distance'] ?? null); ?>
+                <?php
+                $distance = MapPins::distanceLabel($pin['distance'] ?? null);
+                $detailUrl = MapPins::detailUrl($pin['code'], $this->getRequest()->getQueryParams());
+                ?>
                 <button
                     type="button"
                     class="map-pin"
@@ -63,6 +66,9 @@ $total = isset($totalCount) && is_int($totalCount) ? $totalCount : count($facili
                     aria-pressed="false"
                     data-map-pin="<?= h((string)$number) ?>"
                     data-map-facility="<?= h($pin['code']) ?>"
+                    data-map-name="<?= h($pin['name']) ?>"
+                    data-map-distance="<?= h($distance) ?>"
+                    data-map-detail-url="<?= $detailUrl !== '' ? $this->Url->build($detailUrl) : '' ?>"
                     data-map-lat="<?= h((string)$pin['lat']) ?>"
                     data-map-lng="<?= h((string)$pin['lng']) ?>"
                 ><span class="map-pin__number" aria-hidden="true"><?= h((string)$number) ?></span></button>

@@ -29,6 +29,10 @@
  * ページの下の「施設ピン表示」で、0 件と、件数が多いときの案内を見る。ピンは E チームの JavaScript ができるまで出ないので、
  * 開発者ツールの Elements で <template data-map-pins> の中を見る（3 件のうち、座標がない 1 件だけが入っていなければ正しい）。
  *
+ * 【ピン選択・一覧連動（MAP-007）の確認】
+ * ページの下の「ピン選択・一覧連動」は、E チームの JavaScript ができるまで隠れている。開発者ツールの Elements で
+ * [data-map-pin-summary] と [data-map-show-pin] の hidden を消すと、概要と「地図で見る」ボタンが出る。
+ *
  * 【周辺地図表示（DTL-014）の確認】
  * ページの下の「周辺地図表示」で、地図の代わりの表示（住所と外部の地図へのリンク）と、座標がないときに何も出ないことを見る。
  *
@@ -1737,3 +1741,8 @@ $previewPinFacilities = [
 <?= $this->element('map_pins', ['facilities' => $previewPinFacilities, 'totalCount' => 120]) ?>
 <h3>0 件のとき</h3>
 <?= $this->element('map_pins', ['facilities' => []]) ?>
+
+<h2>ピン選択・一覧連動（MAP-007）</h2>
+<p>選んだお店の概要と「地図で見る」ボタンは、E チームの JavaScript ができるまで隠れています。</p>
+<?= $this->element('map_pin_summary') ?>
+<?= $this->element('map_show_pin_button', ['code' => 'K7M2QX', 'name' => 'こもれびカフェ']) ?>

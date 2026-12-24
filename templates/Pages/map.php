@@ -28,6 +28,7 @@ $this->assign('navCurrent', 'map');
     <?= $this->element('search_view_switch', ['current' => 'map']) ?>
     <?= $this->element('map_canvas', ['center' => $center ?? null, 'range' => $range ?? null]) ?>
     <?php if (isset($facilities)) : ?>
+        <?= $this->element('map_pin_summary') ?>
         <?= $this->element('map_pins', ['facilities' => $facilities, 'totalCount' => $totalCount ?? null]) ?>
     <?php endif; ?>
 </div>
