@@ -1,7 +1,7 @@
 <?php
 /*
  * 【このファイルは？】
- * 地図検索画面（SCR-003）。表示切り替え（リスト・地図・AI）と、地図を出す。
+ * 地図検索画面（SCR-003）。表示切り替え（リスト・地図・AI）と、地図・施設のピンを出す。
  * http://localhost:8765/map で開く（src/Controller/MapController.php が表示する）。
  *
  * 【担当】C チーム
@@ -12,6 +12,9 @@
  * @var \App\View\AppView $this
  * @var array{lat: mixed, lng: mixed}|null $center 検索の中心。D チームから受け取る（まだ渡されていない）
  * @var int|null $range 検索範囲（km）。D チームから受け取る（まだ渡されていない）
+ * @var iterable<mixed>|null $facilities 施設（項目は src/View/MapPins.php の表）。D チームから受け取る（まだ渡されていない）。
+ *   null のとき（渡されていない・読み込めなかった）は、0 件と区別して、ピンも 0 件の案内も出さない
+ * @var int|null $totalCount 条件に合う施設の総件数。D チームから受け取る（まだ渡されていない）
  */
 
 $this->assign('title', '地図でお店を探す | イヌノコト');
@@ -24,4 +27,7 @@ $this->assign('navCurrent', 'map');
     <h1 class="map-page__title">お店を探す</h1>
     <?= $this->element('search_view_switch', ['current' => 'map']) ?>
     <?= $this->element('map_canvas', ['center' => $center ?? null, 'range' => $range ?? null]) ?>
+    <?php if (isset($facilities)) : ?>
+        <?= $this->element('map_pins', ['facilities' => $facilities, 'totalCount' => $totalCount ?? null]) ?>
+    <?php endif; ?>
 </div>

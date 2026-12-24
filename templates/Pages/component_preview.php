@@ -25,6 +25,10 @@
  * ページの下の「外部地図を開く」で、正しい座標・座標なし・不正な座標・座標も住所もない、の 4 つを見る。
  * 正しい座標のときだけリンクになり、押すと新しい画面で地図が開く。
  *
+ * 【施設ピン表示（MAP-006）の確認】
+ * ページの下の「施設ピン表示」で、0 件と、件数が多いときの案内を見る。ピンは E チームの JavaScript ができるまで出ないので、
+ * 開発者ツールの Elements で <template data-map-pins> の中を見る（3 件のうち、座標がない 1 件だけが入っていなければ正しい）。
+ *
  * 【周辺地図表示（DTL-014）の確認】
  * ページの下の「周辺地図表示」で、地図の代わりの表示（住所と外部の地図へのリンク）と、座標がないときに何も出ないことを見る。
  *
@@ -1718,3 +1722,18 @@ $previewDraftBanner = $this->getRequest()->getQuery('draftBanner') === 'private'
     'status' => $previewDraftBanner,
     'savedAt' => $previewDraftBanner === FacilityStatuses::DRAFT ? '2026-12-01 14:30:00' : null,
 ]) ?>
+
+<h2>施設ピン表示（MAP-006）</h2>
+<?php
+$previewPinFacilities = [
+    ['code' => 'K7M2QX', 'name' => 'こもれびカフェ', 'lat' => '35.665000', 'lng' => '139.703000', 'distance' => 0.74],
+    ['code' => 'B6C2DF', 'name' => '座標がない施設', 'lat' => null, 'lng' => null],
+    ['code' => 'H3N9VZ', 'name' => 'はるいろガーデン', 'lat' => '35.650000', 'lng' => '139.660000', 'distance' => 4.7],
+];
+?>
+<h3>施設があるとき（ピンのひな形だけなので、画面には何も出ない）</h3>
+<?= $this->element('map_pins', ['facilities' => $previewPinFacilities]) ?>
+<h3>100 件を超えたとき</h3>
+<?= $this->element('map_pins', ['facilities' => $previewPinFacilities, 'totalCount' => 120]) ?>
+<h3>0 件のとき</h3>
+<?= $this->element('map_pins', ['facilities' => []]) ?>
