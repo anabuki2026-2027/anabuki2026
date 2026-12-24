@@ -33,6 +33,10 @@
  * ページの下の「ピン選択・一覧連動」は、E チームの JavaScript ができるまで隠れている。開発者ツールの Elements で
  * [data-map-pin-summary] と [data-map-show-pin] の hidden を消すと、概要と「地図で見る」ボタンが出る。
  *
+ * 【端末の現在地取得（MAP-008）の確認】
+ * ページの下の「端末の現在地取得」では、E チームの JavaScript ができるまで、代わりの方法の案内だけが出る。
+ * 開発者ツールの Elements で data-external-content の hidden を消すと、使う目的の案内とボタンが出る。
+ *
  * 【周辺地図表示（DTL-014）の確認】
  * ページの下の「周辺地図表示」で、地図の代わりの表示（住所と外部の地図へのリンク）と、座標がないときに何も出ないことを見る。
  *
@@ -1746,3 +1750,7 @@ $previewPinFacilities = [
 <p>選んだお店の概要と「地図で見る」ボタンは、E チームの JavaScript ができるまで隠れています。</p>
 <?= $this->element('map_pin_summary') ?>
 <?= $this->element('map_show_pin_button', ['code' => 'K7M2QX', 'name' => 'こもれびカフェ']) ?>
+
+<h2>端末の現在地取得（MAP-008）</h2>
+<p>「現在地を使う」は、E チームの JavaScript ができるまで隠れています。</p>
+<?= $this->element('map_current_location', ['resultsId' => 'preview-map-results']) ?>

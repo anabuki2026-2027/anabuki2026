@@ -13,7 +13,7 @@
  * @var array{lat: mixed, lng: mixed}|null $center 検索の中心。D チームから受け取る（まだ渡されていない）
  * @var int|null $range 検索範囲（km）。D チームから受け取る（まだ渡されていない）
  * @var iterable<mixed>|null $facilities 施設（項目は src/View/MapPins.php の表）。D チームから受け取る（まだ渡されていない）。
- *   null のとき（渡されていない・読み込めなかった）は、0 件と区別して、ピンも 0 件の案内も出さない
+ *   null のとき（渡されていない・読み込めなかった）は、0 件と区別して、ピン・0 件の案内・「現在地を使う」を出さない
  * @var int|null $totalCount 条件に合う施設の総件数。D チームから受け取る（まだ渡されていない）
  */
 
@@ -26,9 +26,21 @@ $this->assign('navCurrent', 'map');
 <div class="map-page">
     <h1 class="map-page__title">お店を探す</h1>
     <?= $this->element('search_view_switch', ['current' => 'map']) ?>
+    <?php if (isset($facilities)) : ?>
+        <?= $this->element('map_current_location', ['resultsId' => 'map-results']) ?>
+    <?php endif; ?>
     <?= $this->element('map_canvas', ['center' => $center ?? null, 'range' => $range ?? null]) ?>
     <?php if (isset($facilities)) : ?>
         <?= $this->element('map_pin_summary') ?>
-        <?= $this->element('map_pins', ['facilities' => $facilities, 'totalCount' => $totalCount ?? null]) ?>
+        <?php // 現在地などで探し直したときに、中身だけを入れかえる場所。 ?>
+        <?= $this->element('async_region', [
+            'id' => 'map-results',
+            'label' => '地図の検索結果',
+            'content' => $this->element('map_pins', [
+                'facilities' => $facilities,
+                'totalCount' => $totalCount ?? null,
+            ]),
+            'loadingMessage' => 'お店を探しています…',
+        ]) ?>
     <?php endif; ?>
 </div>
