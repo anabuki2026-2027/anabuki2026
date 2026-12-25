@@ -29,6 +29,7 @@ $this->assign('navCurrent', 'map');
     <?= $this->element('search_view_switch', ['current' => 'map']) ?>
     <?php if (isset($facilities)) : ?>
         <?= $this->element('map_current_location', ['resultsId' => 'map-results']) ?>
+        <?= $this->element('map_reset_link') ?>
     <?php endif; ?>
     <?= $this->element('map_canvas', ['center' => $center ?? null, 'range' => $range ?? null]) ?>
     <?php if (isset($facilities)) : ?>

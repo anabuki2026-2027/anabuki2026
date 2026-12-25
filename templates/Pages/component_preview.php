@@ -40,6 +40,10 @@
  * 【検索範囲を広げる（MAP-010）の確認】
  * ページの下の「検索範囲を広げる」で、リンクが出る場合と出ない場合を見る。
  *
+ * 【初期地点へ戻す（MAP-011）の確認】
+ * ページの下の「初期地点へ戻す」で例のリンクを押し、出てきたリンクにマウスを乗せて、行き先の URL を見る。
+ * 検索条件（q・prefecture）だけが残り、lat・lng・zoom・range がなければ正しい。
+ *
  * 【周辺地図表示（DTL-014）の確認】
  * ページの下の「周辺地図表示」で、地図の代わりの表示（住所と外部の地図へのリンク）と、座標がないときに何も出ないことを見る。
  *
@@ -1771,3 +1775,27 @@ $previewWidenCases = [
     <h3><?= h($previewWidenCase) ?></h3>
     <?= $this->element('map_widen_range', $previewWidenValues) ?>
 <?php endforeach; ?>
+
+<h2 id="preview-map-reset">初期地点へ戻す（MAP-011）</h2>
+<ul>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-map-reset">初期の状態</a>
+        （下にリンクが出ない）
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+            'q' => 'カフェ',
+            'range' => '30',
+            'lat' => '35.659',
+            'lng' => '139.700',
+            'zoom' => '14',
+        ])) ?>#preview-map-reset">地図を動かしたあと</a>
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+            'prefecture' => '13',
+            'range' => '30',
+        ])) ?>#preview-map-reset">地域を選んで、範囲を広げたあと</a>
+    </li>
+</ul>
+<?= $this->element('map_reset_link') ?>
