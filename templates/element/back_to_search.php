@@ -8,6 +8,8 @@
  * 【くわしく】docs/FILES.md
  */
 
+use App\View\MapUrl;
+
 /**
  * @var \App\View\AppView $this
  * @var array<string, mixed>|null $searchQuery 戻す検索条件。省略したときは、今の URL の back[...] から取り出す
@@ -30,7 +32,8 @@ if (!is_array($searchQuery)) {
     $searchQuery = [];
 }
 
-// 戻り先は、検索画面（SCR-002 の /search）に決めておく。地図（SCR-003）は /search?view=map。
+// 戻り先は、検索画面（SCR-002 の /search）か、地図（SCR-003。src/View/MapUrl.php の場所）に決めておく。
+// view が map のときだけ、地図へ戻す。
 // 戻り先の URL そのものを受け取らず、場所を決めておくので、外部のサイトへ飛ばされることはない。
 // ただし最終的なルートは未定なので仮。D チーム（config/routes.php は A チーム）と決まったら書きかえる。
 $searchUrl = '/search';
@@ -86,7 +89,8 @@ foreach ($restorableKeys as $conditionKey) {
 
 // 戻す条件がないとき（詳細へ直接来たときなど）は、条件を付けずに検索画面の初期状態へ戻す（DTL-001「直接アクセス時」）。
 $queryString = http_build_query($backQuery);
-$backUrl = $searchUrl . ($queryString !== '' ? '?' . $queryString : '');
+$isMap = ($backQuery['view'] ?? '') === 'map';
+$backUrl = $isMap ? MapUrl::build($backQuery) : $searchUrl . ($queryString !== '' ? '?' . $queryString : '');
 
 // JavaScript がなくても使えるよう、普通のリンクにしている。
 // 矢印のアイコンと見た目は、E チームが CSS で付ける（目印は .back-to-search と .back-to-search__icon）。

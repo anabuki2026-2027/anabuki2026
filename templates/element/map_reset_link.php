@@ -8,6 +8,8 @@
  * 【くわしく】docs/FILES.md
  */
 
+use App\View\MapUrl;
+
 /**
  * @var \App\View\AppView $this
  */
@@ -19,9 +21,9 @@
 // 初期の中心と検索範囲は、URL にこの 4 つがないときに、D チームが検索条件から決める（MAP-003）。
 // 開き直すので、選んでいたピンと、現在地の使用も一緒に解除される（MAP-011「動作内容」）。
 // 端末の現在地へ移動する機能ではない。「渋谷駅へ戻す」のような、デモ用の決まった地点も使わない。
-$queryParams = $this->getRequest()->getQueryParams();
-$resetQuery = array_diff_key($queryParams, array_flip(['lat', 'lng', 'zoom', 'range']));
-$resetUrl = '/map' . ($resetQuery !== [] ? '?' . http_build_query($resetQuery) : '');
+$queryParams = MapUrl::normalize($this->getRequest()->getQueryParams());
+$resetQuery = array_diff_key($queryParams, array_flip(MapUrl::STATE_KEYS));
+$resetUrl = MapUrl::build($resetQuery);
 
 // 地域を選んでいるときは、その地域へ戻ることが分かる文言にする（MAP-011「本番表示」）。
 $prefecture = $queryParams['prefecture'] ?? '';

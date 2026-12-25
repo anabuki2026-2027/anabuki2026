@@ -82,6 +82,7 @@ if ($pins === []) {
                             <a
                                 class="map-facility__link"
                                 href="<?= $this->Url->build($detailUrl) ?>"
+                                data-map-link-keys="back[lat],back[lng],back[zoom]"
                             ><?= h($pin['name']) ?></a>
                         <?php else : ?>
                             <?= h($pin['name']) ?>

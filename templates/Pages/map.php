@@ -8,6 +8,8 @@
  * 【くわしく】docs/FILES.md
  */
 
+use App\View\MapUrl;
+
 /**
  * @var \App\View\AppView $this
  * @var array{lat: mixed, lng: mixed}|null $center 検索の中心。D チームから受け取る（まだ渡されていない）
@@ -21,6 +23,12 @@
 $this->assign('title', '地図でお店を探す | イヌノコト');
 $this->assign('navCurrent', 'map');
 
+// URL に残っている地図の状態（MAP-014）。D チームから中心・検索範囲が渡されないときは、確かめた URL の値で元に戻す。
+$mapState = MapUrl::normalize($this->getRequest()->getQueryParams());
+$urlCenter = isset($mapState['lat'], $mapState['lng'])
+    ? ['lat' => $mapState['lat'], 'lng' => $mapState['lng']]
+    : null;
+
 // 表示切り替えは、地図が表示できないときもリストへ移れるように、いつも出す（MAP-001「エラー時」）。
 // .map-page の見た目は E チームが CSS で付ける（モック 03-search-map.png）。
 ?>
@@ -31,7 +39,12 @@ $this->assign('navCurrent', 'map');
         <?= $this->element('map_current_location', ['resultsId' => 'map-results']) ?>
         <?= $this->element('map_reset_link') ?>
     <?php endif; ?>
-    <?= $this->element('map_canvas', ['center' => $center ?? null, 'range' => $range ?? null]) ?>
+    <?= $this->element('map_url_state') ?>
+    <?= $this->element('map_canvas', [
+        'center' => $center ?? $urlCenter,
+        'range' => $range ?? (isset($mapState['range']) ? (int)$mapState['range'] : null),
+        'zoom' => isset($mapState['zoom']) ? (int)$mapState['zoom'] : null,
+    ]) ?>
     <?php if (isset($facilities)) : ?>
         <?= $this->element('map_pin_summary') ?>
         <?php // 現在地などで探し直したときに、中身だけを入れかえる場所。 ?>

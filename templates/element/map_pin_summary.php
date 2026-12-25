@@ -56,7 +56,11 @@
         中心から直線で<span data-map-summary-distance></span>
     </p>
     <p class="map-pin-summary__actions">
-        <a class="map-pin-summary__link" data-map-summary-link>詳細を見る</a>
+        <a
+            class="map-pin-summary__link"
+            data-map-summary-link
+            data-map-link-keys="back[lat],back[lng],back[zoom]"
+        >詳細を見る</a>
         <button type="button" class="map-pin-summary__deselect" data-map-deselect>選択を解除</button>
     </p>
 </section>

@@ -8,6 +8,8 @@
  * 【くわしく】docs/FILES.md
  */
 
+use App\View\MapUrl;
+
 /**
  * @var \App\View\AppView $this
  * @var string|null $current 今の表示。list（リスト）、map（地図）、ai（AI）のどれか
@@ -29,7 +31,7 @@ $viewItems = [
     'list' => ['label' => 'リスト', 'url' => '/search', 'query' => [], 'keepConditions' => true, 'icon' => 'list'],
     'map' => [
         'label' => '地図',
-        'url' => '/map',
+        'url' => MapUrl::PATH,
         'query' => [],
         'keepConditions' => true,
         'icon' => 'map',
@@ -65,6 +67,9 @@ foreach ($viewItems as $viewKey => $item) {
     } else {
         $query = $item['query'];
     }
+    if ($viewKey === 'map') {
+        $query = MapUrl::normalize($query);
+    }
     $queryString = http_build_query($query);
     $viewLinks[$viewKey] = [
         'label' => $item['label'],
@@ -85,6 +90,8 @@ foreach ($viewItems as $viewKey => $item) {
                     class="view-switch__link"
                     href="<?= $this->Url->build($link['url']) ?>"
                     <?= $viewKey === $current ? 'aria-current="page"' : '' ?>
+                    <?php // 地図を動かしたあとも、今の位置のまま開き直せるようにする目印（map_url_state.php）。 ?>
+                    <?= $viewKey === 'map' && $current === 'map' ? 'data-map-link-keys="lat,lng,zoom"' : '' ?>
                 >
                     <span
                         class="view-switch__icon view-switch__icon--<?= h($link['icon']) ?>"

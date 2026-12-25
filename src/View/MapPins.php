@@ -78,7 +78,7 @@ final class MapPins
      * 施設詳細の URL（/facilities/{施設ID}）は案（チーム横断 提案事項。D チームと合意前）。
      *
      * @param string $code 公開用の施設 ID
-     * @param array<mixed> $query 今の URL の条件。戻るときに使う条件は back_to_search.php が選ぶ
+     * @param array<mixed> $query 今の URL の条件。地図の状態は MapUrl::normalize() でそろえる
      * @return string 施設 ID がないときは空の文字
      */
     public static function detailUrl(string $code, array $query): string
@@ -87,7 +87,9 @@ final class MapPins
             return '';
         }
 
-        return '/facilities/' . rawurlencode($code) . '?' . http_build_query(['back' => ['view' => 'map'] + $query]);
+        return '/facilities/' . rawurlencode($code) . '?' . http_build_query([
+            'back' => ['view' => 'map'] + MapUrl::normalize($query),
+        ]);
     }
 
     /**

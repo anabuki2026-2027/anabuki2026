@@ -8,6 +8,8 @@
  * 【くわしく】docs/FILES.md
  */
 
+use App\View\MapUrl;
+
 /**
  * @var \App\View\AppView $this
  * @var string $resultsId 探し直した結果に入れかえる場所（async_region.php）の id
@@ -29,11 +31,10 @@ $accuracyLimit = 1000;
  *   座標は、範囲を確かめたうえで検索だけに使い、DB・セッション・ログに残さない。
  * - 応答は async_region.php の形（JSON）。data.html は map_results.php で作る。
  */
-$searchQuery = array_diff_key(
+$formUrl = MapUrl::build(array_diff_key(
     $this->getRequest()->getQueryParams(),
-    array_flip(['lat', 'lng', 'zoom']),
-);
-$formUrl = '/map' . ($searchQuery !== [] ? '?' . http_build_query($searchQuery) : '');
+    array_flip(MapUrl::POSITION_KEYS),
+));
 
 /*
  * 【E チームへ：動き】

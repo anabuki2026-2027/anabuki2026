@@ -9,6 +9,7 @@
  */
 
 use App\View\MapRange;
+use App\View\MapUrl;
 
 /**
  * @var \App\View\AppView $this
@@ -43,7 +44,8 @@ unset($widenQuery['zoom']);
 <p class="map-widen">
     <a
         class="map-widen__link"
-        href="<?= $this->Url->build('/map?' . http_build_query($widenQuery)) ?>"
+        href="<?= $this->Url->build(MapUrl::build($widenQuery)) ?>"
+        data-map-link-keys="lat,lng"
         data-map-widen="<?= h((string)$nextRange) ?>"
     >検索範囲を<?= h((string)$nextRange) ?>kmに広げる</a>
 </p>
