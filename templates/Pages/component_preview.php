@@ -314,6 +314,65 @@
  * ・「届いた評価」に 6 件、「運営からのお知らせ」に 2 件が出る。
  * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
  *
+ * 【運営管理画面の管理メニュー（ADM-002）の確認】
+ * ページの下の「運営管理画面の管理メニュー」で、次のことを見る。
+ * ・5 つの項目が、ホーム、施設、会員・有識者、口コミ・通報、お知らせ、の順に並ぶ。
+ * ・各項目のリンク先が /admin、/admin/facilities、/admin/users、/admin/reviews、/admin/notices になっている。
+ *   運営管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・「選ぶ項目を切り替える」のリンクで項目を変えると、その項目にだけ aria-current="page" が付く。
+ *   「指定なし」では、このページは管理画面ではないので、どの項目にも付かない。
+ * ・「権限を切り替える」で「施設とお知らせだけ」にすると、ホーム・施設・お知らせの 3 つだけが出る。
+ *   そのとき「会員・有識者」を選んでいても、どの項目にも aria-current が付かない。
+ * ・Tab キーで項目を順に移動できる。開け閉めのボタンは、E チームの JavaScript ができるまで隠れたまま。
+ *
+ * 【資格申請確認への導線（ADM-008）の確認】
+ * ページの下の「資格申請確認への導線」で、次のことを見る。
+ * ・1 つ目：「資格の確認」の札、「けんじ さん（ドッグインタープリター 3級）」、申請日 2026.10.19
+ *   （UTC の 10/18 18:30 を日本時間で表示）、状態「確認待ち」、「確認する」が出る。
+ * ・2 つ目：名前の <b> がそのまま文字で出る（HTML が動かない）。資格の名前がないので「（1級）」だけ、
+ *   申請日がないので「—」が出る。
+ * ・認定番号とメールアドレスは、どちらにも出ない。
+ * ・「確認する」のリンク先が /admin/users?application=12、/admin/users?application=15 になっている。
+ *   会員管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・「確認する」のリンクの文字に「（けんじ さんの資格申請）」が入っている（E チームの CSS で見た目だけ隠す予定）。
+ *
+ * 【通報確認への導線（ADM-009）の確認】
+ * ページの下の「通報確認への導線」で、次のことを見る。
+ * ・1 つ目：「評価への通報」の札、「こもれびカフェの一般口コミ」、本文の先頭 40 文字と「…」（改行は空白になる）、
+ *   理由「個人情報が含まれている、不適切な表現が含まれている」（同じ理由は 1 回だけ）、
+ *   受付日時 2026.10.20 14:05（UTC の 05:05 を日本時間で表示）、通報 2件、「確認する」が出る。
+ * ・2 つ目：投稿の種類がないので「やまの葉カフェの評価」。本文の抜粋は出ず、受付日時は「—」。
+ * ・通報者と投稿者の名前は、どちらにも出ない。
+ * ・「確認する」のリンク先が /admin/reviews?report=31、/admin/reviews?report=32 になっている。
+ *   口コミ・通報管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ *
+ * 【お知らせ作成ショートカット（ADM-011）の確認】
+ * ページの下の「お知らせ作成ショートカット」で、次のことを見る。
+ * ・作成権限がある管理者の例にだけ「お知らせを作成」のリンクが出て、リンク先が /admin/notices/add になっている。
+ *   お知らせ管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・作成権限がない管理者の例と、渡し忘れた例には、何も出ない（F12 で見ると、枠の div の中が空）。
+ *
+ * 【利用者サイト・施設管理画面の確認（ADM-012）の確認】
+ * ページの下の「利用者サイト・施設管理画面の確認」で、次のことを見る。
+ * ・「利用者サイトを確認する」を押すと、新しい画面（タブ）でトップページが開く。
+ * ・「施設管理画面を確認する（閲覧のみ）」のリンク先が、1 つ目は /manage、2 つ目は /manage/1 になっている。
+ *   施設管理の画面はまだないので、押すとエラーの画面になる（リンク先の確認だけ）。
+ * ・どちらのリンクにも target="_blank" と rel="noopener" が付き、リンクの文字に「（新しい画面で開きます）」が入っている。
+ * ・施設管理画面のリンクの下に「運営管理者のまま表示します。…」の説明が出る。
+ *
+ * 【モーダル共通操作（ADM-014）の確認】
+ * ページの下の「モーダル共通操作」で、次のことを見る。
+ * ・今は、1 つ目の例に「確認する」のリンク（/admin/users?application=12）だけが見える。ボタンは hidden で隠れている。
+ *   2 つ目の例は、何も見えない（ボタンだけで、代わりのリンクがないため）。
+ * ・F12 で見ると、ボタンに aria-haspopup="dialog"、aria-controls="preview-admin-confirm"、
+ *   data-modal-open="preview-admin-confirm" が付いている。リンクには data-modal-fallback が付いている。
+ * ・E チームの JavaScript ができるまでの、開いたときの動きの確認：F12 の Console で次の 2 行を実行する。
+ *     document.querySelector('[data-modal-open]').hidden = false;
+ *     document.querySelector('[data-modal-open]').focus();
+ *   そのあと、Enter キーの代わりに Console で document.getElementById('preview-admin-confirm').showModal() を
+ *   実行すると、モーダルが開き、「キャンセル」にフォーカスが移る。Tab キーはモーダルの中だけを回る。
+ *   Escape キーで閉じると、「確認する」のボタンにフォーカスが戻る（ブラウザーの機能）。
+ *
  * 【施設基本情報・営業時間入力（SHOP-008）の確認】
  * ページの下の「施設基本情報・営業時間入力」で、次のことを見る（送信先はないので、送らずに見る）。
  * ・施設名・カテゴリ・紹介文に前の入力が入っていて、紹介文の文字数が「40 / 300 文字」になっている（改行を 1 文字として数える）。
@@ -421,7 +480,98 @@
  * ・「確認画面の上部の帯」の下書き・非公開のリンクで、帯の文を切り替えて見る。下書きでは「下書きの確認（公開されていません）」と
  *   「最後に保存した日時：2026年12月1日 14:30」、非公開では「非公開の施設の確認（公開されていません）」が出る（日時はない）。
  *
- * 【通知の確認（NOTICE-001〜005）】
+ * 【お気に入りボタンの初期表示（FAV-003）の確認】
+ * ページのいちばん下の「お気に入りボタンの初期表示（FAV-003）」で、施設詳細用（detail）とカード用（card）の
+ * それぞれで、未登録・登録済み・操作不可の 3 つを見る。
+ * ・未登録は「お気に入りに追加」、登録済みは「お気に入りを解除」の文字になる（card では文字は読み上げ用。
+ *   E チームの CSS ができるまでは、card でも文字が見える）。
+ * ・F12 の開発者ツールで、どの状態でも、登録のフォーム（action が /favorites/add・method が post）と
+ *   解除のフォーム（action が /favorites/delete。隠し項目の _method が DELETE）と操作不可の表示の 3 つがあり、
+ *   今の状態のもの以外に hidden が付いていることを見る。どちらのフォームも facility_id は 1001。
+ * ・押すと送られるが、お気に入りの画面（Controller）はまだないので、404 の画面になる。
+ * ・操作不可は、ボタンを押しても何も起きない（aria-disabled="true"）。下に「お気に入りの状態を読み込めませんでした。」と
+ *   「再読み込み」のリンクが出て、リンク先は今のページ（/pages/component_preview）になる。
+ * ・読み上げ用の文字（visually-hidden）に「：こもれびカフェ（未登録）」などが入っていることを、開発者ツールで見る。
+ *
+ * 【お気に入り状態の画面内同期（FAV-005）の確認】
+ * ページのいちばん下の「お気に入り状態の画面内同期（FAV-005）」に、同じ施設（id 1002）のボタンが、施設詳細用と
+ * カード用で 2 つある。E チームの JavaScript ができるまでは、成功したときに JavaScript がする hidden の付けかえを、
+ * Console で次のように試せる（登録済みにする例。未登録にするなら added を none に、delete を add にかえる）。
+ *
+ *     document.querySelectorAll('[data-favorite-button][data-favorite-facility="1002"]').forEach((el) => {
+ *         el.dataset.favoriteState = 'added';
+ *         el.querySelectorAll('[data-favorite-action], [data-favorite-unavailable]').forEach((part) => {
+ *             part.hidden = part.dataset.favoriteAction !== 'delete';
+ *         });
+ *     });
+ *
+ * ・2 つのボタンが両方とも「お気に入りを解除」に変わり、施設 1001 のボタンは変わらないことを見る。
+ * ・一覧で行を消す動き（data-favorite-list など）は、お気に入り一覧の画面（FAV-007〜FAV-009）を作ってから確認する。
+ *
+ * 【公開中のお気に入り施設表示（FAV-007）の確認】
+ * ページのいちばん下の「公開中のお気に入り施設表示（FAV-007）」に、カードが 3 枚並ぶ。
+ * ・1 枚目（こもれびカフェ）：画像、「東京都 渋谷区」「カフェ」、施設名、「専門家 4.3」「一般 3.0」（3 は 3.0 と出る）。
+ * ・2 枚目（はるいろガーデン）：既定の写真（「写真はイメージです」）、専門家評価がないので「専門家 未評価」と出る。
+ *   一般評価に 0 を渡しているが、1〜5 の数ではないので、0.0 ではなく「未評価」と出る。
+ * ・3 枚目（森のよりみちロッジ）：画像・地域・カテゴリがないとき。代替画像が出て、地域とカテゴリの行は出ない。
+ *   評価は、文字の "4.55" が「4.6」、5 が「5.0」と、小数 1 けたにそろって出る。
+ * ・施設名と「詳細を見る」のリンク先が /facilities/（施設の id）であることを見る（施設詳細の画面はまだないので 404 になる）。
+ * ・どのカードも、お気に入りのボタンは「お気に入りを解除」（登録済み）で出る。
+ * ・開発者ツールで、一覧の <ul> に data-favorite-list、各 <li> に data-favorite-item が付いていることを見る。
+ *   Console で次を実行すると、解除に成功したときに E チームの JavaScript がする「行を消す」を試せる。
+ *
+ *     document.querySelector('[data-favorite-list] [data-favorite-facility="2002"]').closest('[data-favorite-item]').remove();
+ *
+ * 【休業・非公開施設の表示（FAV-008）の確認】
+ * ページのいちばん下の「休業・非公開施設の表示（FAV-008）」に、施設の状態ごとのカードが 4 枚並ぶ。
+ * ・休業（みなとテラスキッチン）：通常のカードに「休業中」の印が出る。施設名と「詳細を見る」のリンクはあり、
+ *   読み上げ用の文字に「（休業中）」が付く。
+ * ・非公開（id 3002）・削除（id 3003）・状態の指定なし（id 3004）：どれも「現在表示できない施設」の見出しと、
+ *   「この施設は現在公開されていないため、…お気に入りから解除できます。」と、文字の見える「お気に入りを解除」のボタンだけが出る。
+ *   施設名（例では「ひみつの施設」を渡している）・画像・地域・カテゴリ・評価・施設詳細へのリンクは出ない。
+ *   ページのソースで「ひみつの施設」を検索して、どこにも出ていないことを見る。
+ *
+ * 【お気に入り 0 件表示・施設検索導線（FAV-009）の確認】
+ * ページのいちばん下の「お気に入り 0 件表示・施設検索導線（FAV-009）」で見る。
+ * ・「お気に入りが 0 件のとき」：「お気に入りはまだありません。」「検索結果や施設の詳細の画面で、…追加できます。」と
+ *   「お店を探す」のリンク（/search）が出る。開発者ツールで、一覧の <ul> に hidden が付いていることを見る。
+ * ・「1 件あって、ほかのページにもあるとき」：カードが 1 枚出て、0 件の表示は hidden で隠れている。
+ *   Console で次を実行すると、解除に成功して行がなくなったときに E チームの JavaScript がする切りかえを試せる。
+ *   「このページのお気に入りは、すべて解除しました。」と「お気に入り一覧を読み込み直す」（/favorites）が出る。
+ *
+ *     const list = document.querySelector('[data-favorite-facility="4001"]').closest('[data-favorite-list]');
+ *     list.querySelector('[data-favorite-item]').remove();
+ *     list.hidden = true;
+ *     const empty = list.nextElementSibling;
+ *     empty.hidden = false;
+ *     empty.focus();
+ *
+ * ・ほかの一覧（FAV-007・FAV-008 の例）にも、0 件の表示が hidden で隠れて入っている（画面には出ない）。
+ *
+ * 【お知らせ新規作成フォーム・作成・編集フォーム共通操作（NOT-004・NOT-013）の確認】
+ * ページのいちばん下の「お知らせ新規作成フォーム・共通操作（NOT-004・NOT-013）」で見る。
+ * ・「初めて開いたとき」：タイトル・本文・掲載開始日時・掲載終了日時が空で、掲載先はどれも選ばれず、
+ *   「重要なお知らせにする」にチェックが入っていない。本文の下に「0 / 1000 文字」が出る。
+ *   ボタンは左から「キャンセル」「下書き保存」「公開設定して保存」の順。
+ * ・「入力エラーで戻ってきたとき」（URL に noticeForm=error が付く）：送った値が入ったまま、タイトル・掲載先・
+ *   掲載終了日時の下にエラーが出て、その入力欄に aria-invalid="true" が付く。掲載先は「施設管理画面」が選ばれ、
+ *   重要指定にチェックが入り、掲載開始日時は 2026-12-20T10:00 になっている。
+ * ・「入力エラーで戻ってきたとき」には、フォームのいちばん上にエラーの概要（NOT-013）が出る。開くとフォーカスが概要へ移り、
+ *   見出しは「入力内容を確認してください（4 か所）」。タイトル・掲載先・掲載終了日時は入力欄へのリンクで、
+ *   掲載先のリンクを押すと「利用者サイト」のラジオボタンへ移る。最後の「公開状態：」はリンクにならない。
+ * ・「保存に失敗したとき」（URL に noticeForm=failed が付く）：概要の見出しが「保存できませんでした」になり、
+ *   その下に「問題が発生しました。…」の文が出る。入力は残っていて、項目の下にはエラーが出ない。
+ * ・キーボードだけで、Tab キーで上から順に移り、キャンセル・下書き保存・公開設定して保存まで進めることを確かめる（NOT-013）。
+ *   タイトルの欄で Enter キーを押すと「下書き保存」で送られる（送り先はまだないので、エラーの画面になる）。
+ * ・保存のボタンに data-processing-label="保存中…" が付いている（二重送信の防止。動きは E チームの JavaScript）。
+ * ・F12 で、<form> に data-leave-guard、「キャンセル」に data-discard-form="admin-notice-form" と
+ *   data-discard-modal="admin-notice-discard" が付いていること、キャンセルのリンク先が /admin/notices であることを見る。
+ * ・破棄の確認は、E チームの JavaScript ができるまでは、Console で
+ *   document.getElementById('admin-notice-discard').showModal() を実行して見る。
+ *   「破棄して戻る」のリンク先が /admin/notices で、data-leave-confirmed が付いている。
+ * ・保存のボタンの送り先は /admin/notices/add。お知らせ管理の画面はまだないので、送るとエラーの画面になる
+ *   （必須の項目が空のときは、ブラウザーが送る前に止める）。
+ * * 【通知の確認（NOTICE-001〜005）】
  * ・ページを開くたびに、成功・警告・エラー・案内の Flash を出す（Controller の $this->Flash->success() などと同じ経路）。
  *   成功・警告・エラーはヘッダーの下の共通通知領域（templates/element/toast_region.php）に、案内は <main> の中に出る。
  * ・E チームの CSS と JavaScript ができるまでは、色や位置は付かず、閉じるボタンも隠れたまま（hidden）。
@@ -436,11 +586,15 @@
  *   警告・エラーは、"success" を "warning"・"error" に、"status" を "alert" にかえる。
  */
 
+use App\View\AdminSections;
 use App\View\BarrierFree;
 use App\View\BusinessHours;
+use App\View\CredentialStatuses;
 use App\View\DogConditions;
 use App\View\FacilityStatuses;
 use App\View\NoticeMessages;
+use App\View\NoticeTargets;
+use App\View\ReportReasons;
 use App\View\ReviewCategories;
 use App\View\ReviewTabs;
 use App\View\ShopSections;
@@ -1337,6 +1491,149 @@ if (!in_array($previewQrStatus, ['public', 'closed', 'draft', 'private'], true))
     ]) ?>
 </div>
 
+<h2>運営管理画面の管理メニュー（ADM-002）</h2>
+<p>
+    本番では、選んでいる項目は表示中の画面の Controller から決まり、権限で使える項目は D チームが渡します。
+    このページでは、URL の adminSection と adminAllowed の値で同じことをしています。
+</p>
+<?php
+$previewAdminSection = $this->getRequest()->getQuery('adminSection');
+$previewAdminLimited = $this->getRequest()->getQuery('adminAllowed') === 'limited';
+$previewAdminLink = fn(array $query): string => $this->Url->build('/pages/component_preview?' . http_build_query(
+    $query + array_filter([
+        'adminSection' => AdminSections::isValid($previewAdminSection) ? $previewAdminSection : null,
+        'adminAllowed' => $previewAdminLimited ? 'limited' : null,
+    ]),
+)) . '#preview-admin-menu';
+?>
+<p>選ぶ項目を切り替える：</p>
+<ul>
+    <?php foreach (array_merge(array_keys(AdminSections::LABELS), ['']) as $previewAdminKey) : ?>
+        <li>
+            <a href="<?= $previewAdminLink(['adminSection' => $previewAdminKey]) ?>">
+                <?= h($previewAdminKey !== '' ? $previewAdminKey : '指定なし') ?>
+            </a>
+        </li>
+    <?php endforeach; ?>
+</ul>
+<p>権限を切り替える：</p>
+<ul>
+    <li><a href="<?= $previewAdminLink(['adminAllowed' => '']) ?>">すべての項目（運営管理者）</a></li>
+    <li><a href="<?= $previewAdminLink(['adminAllowed' => 'limited']) ?>">施設とお知らせだけ</a></li>
+</ul>
+<div id="preview-admin-menu">
+    <?= $this->element('admin_menu', array_filter([
+        'current' => AdminSections::isValid($previewAdminSection) ? $previewAdminSection : null,
+        'allowed' => $previewAdminLimited ? [AdminSections::FACILITIES, AdminSections::NOTICES] : null,
+    ])) ?>
+</div>
+
+<h2>資格申請確認への導線（ADM-008）</h2>
+<p>管理者ダッシュボードの要対応一覧に並べる、資格申請の項目の例です。</p>
+<ul class="admin-todo-list">
+    <li>
+        <?= $this->element('admin_credential_todo', [
+            'applicationId' => 12,
+            'applicantName' => 'けんじ',
+            'qualification' => 'ドッグインタープリター',
+            'grade' => '3級',
+            // UTC の 10/18 18:30 は、日本時間では 10/19 03:30。表示は 2026.10.19 になる
+            'appliedAt' => new DateTimeImmutable('2026-10-18 18:30:00', new DateTimeZone('UTC')),
+            'status' => CredentialStatuses::PENDING,
+        ]) ?>
+    </li>
+    <li>
+        <?= $this->element('admin_credential_todo', [
+            'applicationId' => 15,
+            'applicantName' => '<b>さくら</b>',
+            'grade' => '1級',
+            'status' => CredentialStatuses::PENDING,
+        ]) ?>
+    </li>
+</ul>
+
+<h2>通報確認への導線（ADM-009）</h2>
+<p>管理者ダッシュボードの要対応一覧に並べる、通報の項目の例です。本番では、上の資格申請の項目と同じ一覧に並べます。</p>
+<ul class="admin-todo-list">
+    <li>
+        <?= $this->element('admin_report_todo', [
+            'reportId' => 31,
+            'facilityName' => 'こもれびカフェ',
+            'reviewType' => ReviewTabs::GENERAL,
+            'excerpt' => "店員の田中さんの携帯番号は 090-0000-0000 です。\n予約はこちらに直接どうぞ。とても親切でした。",
+            'reasons' => [ReportReasons::PERSONAL_INFO, ReportReasons::INAPPROPRIATE, ReportReasons::PERSONAL_INFO],
+            // UTC の 10/20 05:05 は、日本時間では 10/20 14:05
+            'receivedAt' => new DateTimeImmutable('2026-10-20 05:05:00', new DateTimeZone('UTC')),
+            'count' => 2,
+        ]) ?>
+    </li>
+    <li>
+        <?= $this->element('admin_report_todo', [
+            'reportId' => 32,
+            'facilityName' => 'やまの葉カフェ',
+            'reasons' => [ReportReasons::INCORRECT],
+            'count' => 1,
+        ]) ?>
+    </li>
+</ul>
+
+<h2>お知らせ作成ショートカット（ADM-011）</h2>
+<p>作成権限がある管理者（canCreate が true）：</p>
+<div id="preview-notice-create-allowed">
+    <?= $this->element('admin_notice_create_link', ['canCreate' => true]) ?>
+</div>
+<p>作成権限がない管理者（canCreate が false）と、渡し忘れたとき（何も出ない）：</p>
+<div id="preview-notice-create-denied">
+    <?= $this->element('admin_notice_create_link', ['canCreate' => false]) ?>
+    <?= $this->element('admin_notice_create_link') ?>
+</div>
+
+<h2>利用者サイト・施設管理画面の確認（ADM-012）</h2>
+<p>施設が決まっていない画面（ダッシュボードなど）：</p>
+<div id="preview-site-links">
+    <?= $this->element('admin_site_links') ?>
+</div>
+<p>施設が決まっている画面（施設の編集画面など。facilityId が 1）：</p>
+<div id="preview-site-links-facility">
+    <?= $this->element('admin_site_links', ['facilityId' => 1]) ?>
+</div>
+
+<h2>モーダル共通操作（ADM-014）</h2>
+<p>
+    管理画面で確認用モーダルを使うときの例です。ボタンは E チームの JavaScript が動くまで隠れているので、
+    今は代わりのリンクだけが出ます。
+</p>
+<?php
+$this->append('modals', $this->element('admin_modal', [
+    'id' => 'preview-admin-confirm',
+    'eyebrow' => 'CONFIRM',
+    'title' => 'モーダル共通操作の確認（例）',
+    'description' => '開くと「キャンセル」にフォーカスが移り、閉じると開いたボタンへ戻ります。',
+    'url' => '/pages/component_preview',
+    'details' => ['対象' => 'けんじ さんの資格申請（例）', '申請日' => '2026.10.19'],
+    'cancel' => 'キャンセル',
+    'buttons' => [
+        ['label' => '実行する（例）', 'variant' => 'danger', 'name' => 'decision', 'value' => 'example'],
+    ],
+]));
+?>
+<p>代わりのリンクがある例（JavaScript が動かないときは、会員管理の資格審査を開く）：</p>
+<div id="preview-modal-open-fallback">
+    <?= $this->element('modal_open_button', [
+        'target' => 'preview-admin-confirm',
+        'label' => '確認する',
+        'context' => 'けんじ さんの資格申請',
+        'fallbackUrl' => '/admin/users?application=12',
+    ]) ?>
+</div>
+<p>代わりのリンクがない例（JavaScript が動くまで、何も見えない）：</p>
+<div id="preview-modal-open">
+    <?= $this->element('modal_open_button', [
+        'target' => 'preview-admin-confirm',
+        'label' => '確認用モーダルを開く',
+    ]) ?>
+</div>
+
 <h2>施設基本情報・営業時間入力（SHOP-008）</h2>
 <p>確認用のため、保存のボタンは置いていません。前の入力とエラーは、values と errors で渡しています。</p>
 <?php
@@ -1840,3 +2137,181 @@ $previewWidenCases = [
         'status' => FacilityStatuses::CLOSED,
     ],
 ]]) ?>
+
+<h2 id="preview-favorite-button">お気に入りボタンの初期表示（FAV-003）</h2>
+<?php
+$previewFavoriteCases = [
+    'none' => ['未登録', false],
+    'added' => ['登録済み', true],
+    'unavailable' => ['操作不可（状態を取得できない）', null],
+];
+?>
+<?php foreach (['detail' => '施設詳細用（detail）', 'card' => '検索結果のカード用（card）'] as $previewVariant => $previewVariantLabel) : ?>
+    <h3><?= h($previewVariantLabel) ?></h3>
+    <?php foreach ($previewFavoriteCases as [$previewCaseLabel, $previewFavorited]) : ?>
+        <h4><?= h($previewCaseLabel) ?></h4>
+        <?= $this->element('favorite_button', [
+            'facilityId' => 1001,
+            'facilityName' => 'こもれびカフェ',
+            'favorited' => $previewFavorited,
+            'variant' => $previewVariant,
+        ]) ?>
+    <?php endforeach; ?>
+<?php endforeach; ?>
+
+<h2 id="preview-favorite-sync">お気に入り状態の画面内同期（FAV-005）</h2>
+<p>同じ施設（id 1002）のボタンが 2 つある。登録・解除に成功したら、両方が同じ状態に変わる（E チームの JavaScript）。</p>
+<h3>施設詳細用（detail）</h3>
+<?= $this->element('favorite_button', [
+    'facilityId' => 1002,
+    'facilityName' => 'みなとテラスキッチン',
+    'favorited' => false,
+]) ?>
+<h3>検索結果のカード用（card）</h3>
+<?= $this->element('favorite_button', [
+    'facilityId' => 1002,
+    'facilityName' => 'みなとテラスキッチン',
+    'favorited' => false,
+    'variant' => 'card',
+]) ?>
+
+<h2 id="preview-favorite-card">公開中のお気に入り施設表示（FAV-007）</h2>
+<?php
+$previewFavoriteCards = [
+    [
+        'facilityId' => 2001,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => 'こもれびカフェ',
+        'region' => '東京都 渋谷区',
+        'category' => 'カフェ',
+        'imageSrc' => 'cake-logo.png',
+        'expertRating' => 4.3,
+        'generalRating' => 3,
+    ],
+    [
+        'facilityId' => 2002,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => 'はるいろガーデン',
+        'region' => '東京都 世田谷区',
+        'category' => '公園',
+        'imageSrc' => 'cake-logo.png',
+        'imageStock' => true,
+        'expertRating' => null,
+        'generalRating' => 0,
+    ],
+    [
+        'facilityId' => 2003,
+        'status' => FacilityStatuses::PUBLIC,
+        'name' => '森のよりみちロッジ',
+        'expertRating' => '4.55',
+        'generalRating' => 5,
+    ],
+];
+$previewFavoriteCardHtml = [];
+foreach ($previewFavoriteCards as $previewFavoriteCard) {
+    $previewFavoriteCardHtml[] = $this->element('favorite_card', $previewFavoriteCard + ['headingLevel' => 3]);
+}
+?>
+<?= $this->element('favorite_list', ['cards' => $previewFavoriteCardHtml]) ?>
+
+<h2 id="preview-favorite-unavailable">休業・非公開施設の表示（FAV-008）</h2>
+<?php
+$previewHiddenFacility = [
+    'name' => 'ひみつの施設',
+    'region' => '東京都 港区',
+    'category' => 'カフェ',
+    'imageSrc' => 'cake-logo.png',
+    'expertRating' => 4.0,
+    'generalRating' => 4.0,
+];
+$previewUnavailableCards = [
+    [
+        'facilityId' => 3001,
+        'status' => FacilityStatuses::CLOSED,
+        'name' => 'みなとテラスキッチン',
+        'region' => '神奈川県 横浜市',
+        'category' => 'レストラン',
+        'imageSrc' => 'cake-logo.png',
+        'expertRating' => 4.4,
+        'generalRating' => 4.0,
+    ],
+    ['facilityId' => 3002, 'status' => FacilityStatuses::PRIVATE] + $previewHiddenFacility,
+    ['facilityId' => 3003, 'status' => 'deleted'] + $previewHiddenFacility,
+    ['facilityId' => 3004] + $previewHiddenFacility,
+];
+$previewUnavailableCardHtml = [];
+foreach ($previewUnavailableCards as $previewUnavailableCard) {
+    $previewUnavailableCardHtml[] = $this->element('favorite_card', $previewUnavailableCard);
+}
+?>
+<?= $this->element('favorite_list', [
+    'cards' => $previewUnavailableCardHtml,
+    'label' => '休業・非公開のお気に入りの施設（確認用）',
+]) ?>
+
+<h2 id="preview-favorite-empty">お気に入り 0 件表示・施設検索導線（FAV-009）</h2>
+<h3>お気に入りが 0 件のとき</h3>
+<?= $this->element('favorite_list', ['cards' => [], 'label' => 'お気に入りの施設（0 件の確認用）']) ?>
+<h3>1 件あって、ほかのページにもあるとき（行をすべて解除したときの表示が隠れている）</h3>
+<?= $this->element('favorite_list', [
+    'cards' => [
+        $this->element('favorite_card', [
+            'facilityId' => 4001,
+            'status' => FacilityStatuses::PUBLIC,
+            'name' => 'つきのわ珈琲',
+            'region' => '東京都 目黒区',
+            'category' => 'カフェ',
+            'expertRating' => 4.4,
+            'generalRating' => 4.0,
+        ]),
+    ],
+    'label' => 'お気に入りの施設（ページの確認用）',
+    'paged' => true,
+]) ?>
+
+<h2 id="preview-admin-notice-form">お知らせ新規作成フォーム・共通操作（NOT-004・NOT-013）</h2>
+<?php
+$previewNoticeFormCase = $this->getRequest()->getQuery('noticeForm');
+$previewNoticeFormError = $previewNoticeFormCase === 'error';
+$previewNoticeFormFailed = $previewNoticeFormCase === 'failed';
+$previewNoticeValues = [
+    'title' => str_repeat('年末年始の営業時間の登録をお願いします。', 5),
+    'body' => "12 月 28 日から 1 月 4 日までの営業時間を登録してください。\r\n登録がない日は、通常の営業時間で表示されます。",
+    'target' => NoticeTargets::SHOP,
+    'starts_at' => '2026-12-20T10:00',
+    'ends_at' => '2026-12-19T10:00',
+    'is_important' => '1',
+];
+?>
+<ul>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-admin-notice-form">初めて開いたとき</a>
+    </li>
+    <li>
+        <?php $previewNoticeErrorUrl = $this->Url->build('/pages/component_preview?noticeForm=error'); ?>
+        <a href="<?= $previewNoticeErrorUrl ?>#preview-admin-notice-form">入力エラーで戻ってきたとき</a>
+    </li>
+    <li>
+        <?php $previewNoticeFailedUrl = $this->Url->build('/pages/component_preview?noticeForm=failed'); ?>
+        <a href="<?= $previewNoticeFailedUrl ?>#preview-admin-notice-form">保存に失敗したとき</a>
+    </li>
+</ul>
+<?php if ($previewNoticeFormError) : ?>
+    <?= $this->element('admin_notice_form', [
+        'values' => $previewNoticeValues,
+        'errors' => [
+            'title' => ['maxLength' => 'タイトルは 80 文字以内で入力してください。（確認用）'],
+            'target' => '掲載先を選び直してください。（確認用）',
+            'ends_at' => '掲載終了日時は、掲載開始日時より後にしてください。（確認用）',
+            'status' => '公開状態の値が正しくありません。（確認用。入力欄のない項目のエラー）',
+        ],
+    ]) ?>
+<?php elseif ($previewNoticeFormFailed) : ?>
+    <?= $this->element('admin_notice_form', [
+        'values' => $previewNoticeValues,
+        'errors' => [],
+        'message' => NoticeMessages::UNEXPECTED,
+    ]) ?>
+<?php else : ?>
+    <?= $this->element('admin_notice_form') ?>
+<?php endif; ?>

@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -14,7 +13,6 @@ use Cake\Validation\Validator;
  * @property \App\Model\Table\QuizAttemptsTable&\Cake\ORM\Association\BelongsTo $QuizAttempts
  * @property \App\Model\Table\QuizQuestionsTable&\Cake\ORM\Association\BelongsTo $QuizQuestions
  * @property \App\Model\Table\QuizOptionsTable&\Cake\ORM\Association\BelongsTo $SelectedOptions
- *
  * @method \App\Model\Entity\QuizAnswer newEmptyEntity()
  * @method \App\Model\Entity\QuizAnswer newEntity(array $data, array $options = [])
  * @method array<\App\Model\Entity\QuizAnswer> newEntities(array $data, array $options = [])
@@ -28,7 +26,7 @@ use Cake\Validation\Validator;
  * @method iterable<\App\Model\Entity\QuizAnswer>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAnswer> saveManyOrFail(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\QuizAnswer>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAnswer>|false deleteMany(iterable $entities, array $options = [])
  * @method iterable<\App\Model\Entity\QuizAnswer>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAnswer> deleteManyOrFail(iterable $entities, array $options = [])
- *
+ * *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class QuizAnswersTable extends Table
@@ -47,7 +45,13 @@ class QuizAnswersTable extends Table
         $this->setDisplayField('id');
         $this->setPrimaryKey('id');
 
-        $this->addBehavior('Timestamp');
+        $this->addBehavior('Timestamp', [
+            'events' => [
+                'Model.beforeSave' => [
+                    'created' => 'new',
+                ],
+            ],
+        ]);
 
         $this->belongsTo('QuizAttempts', [
             'foreignKey' => 'quiz_attempt_id',

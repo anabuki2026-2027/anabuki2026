@@ -1,0 +1,737 @@
+/*
+ * 【このファイルは？】
+ * イヌノコトの全画面で使う共通の見た目（色、文字、ボタン、ヘッダー、フッター、下部ナビ）。
+ * normalize・milligram・fonts・cake より後に読み込んで、上書きする。1 つの画面だけの見た目は、画面ごとの CSS に書く。
+ *
+ * 【担当】E チーム
+ * 【くわしく】docs/FILES.md
+ */
+
+/* ==========================================================
+   1. 色・角丸・アイコンの名前（変えるときは、ここだけ直す）
+   ========================================================== */
+:root {
+    --color-bg: #fafbf8;
+    --color-surface: #fff;
+    --color-primary: #177768;
+    --color-primary-dark: #125e54;
+    --color-deep: #22403b;
+    --color-text: #213e3b;
+    --color-text-sub: #5c6f6c;
+    --color-soft: #edf5f0;
+    --color-soft-strong: #cfe0d3;
+    --color-beige: #f6f1e4;
+    --color-border: #e1e9e4;
+    --color-border-strong: #c6d9cc;
+    --color-focus: #c8741a;
+
+    --radius-small: 0.8rem;
+    --radius-medium: 1.2rem;
+    --radius-large: 2.4rem;
+
+    --shadow-float: 0 0.8rem 2.4rem rgba(34, 64, 59, 0.12);
+
+    --font-base: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+
+    --bottom-nav-height: 6rem;
+
+    --icon-logo: url("../img/logo/inunokoto.png");
+    --icon-menu: url("../img/icons/navigation/list.png");
+    --icon-close: url("../img/icons/navigation/close.png");
+    --icon-login: url("../img/icons/user/signed-in.png");
+    --icon-home: url("../img/icons/navigation/home.png");
+    --icon-search: url("../img/icons/navigation/search.png");
+    --icon-ai: url("../img/icons/navigation/assistant.png");
+    --icon-quiz: url("../img/icons/navigation/quiz.png");
+    --icon-account: url("../img/icons/user/account.png");
+}
+
+/* ==========================================================
+   2. 文字サイズ（小・中・大）
+   milligram が 1rem = 10px（62.5%）で作られているので、62.5% に倍率を掛ける。
+   小 = 87.5%、中 = 100%（標準）、大 = 125%。大きさと余白を rem で書くと、一緒に変わる。
+   ========================================================== */
+html {
+    font-size: 62.5%;
+}
+
+html[data-font-size="small"] {
+    font-size: 54.6875%;
+}
+
+html[data-font-size="large"] {
+    font-size: 78.125%;
+}
+
+/* ==========================================================
+   3. 基本の文字とリンク
+   ========================================================== */
+body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-base);
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.8;
+    /* 固定した下部ナビに、ページの一番下が隠れないようにする */
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--color-text);
+    font-family: var(--font-base);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+}
+
+strong {
+    font-weight: 700;
+}
+
+a {
+    color: var(--color-primary);
+}
+
+a:hover,
+a:focus,
+a:active {
+    color: var(--color-primary-dark);
+}
+
+/* キーボードで操作している場所がわかるように、枠を付ける */
+:focus-visible {
+    outline: 0.3rem solid var(--color-focus);
+    outline-offset: 0.2rem;
+}
+
+/* 「本文へ移動」で本文に移ったときは、本文全体を枠で囲まない */
+.main:focus {
+    outline: none;
+}
+
+.main {
+    padding: 2.4rem 0 5.6rem;
+}
+
+.main > .container {
+    max-width: 120rem;
+    padding: 0 1.6rem;
+}
+
+/* 画面には出さず、読み上げソフトだけに伝える文字 */
+.visually-hidden {
+    border: 0;
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+/* 「本文へ移動」。ふだんは画面の外に置き、Tab キーで選んだときだけ出す */
+.skip-link {
+    background: var(--color-deep);
+    border-radius: var(--radius-small);
+    color: #fff;
+    left: 1.6rem;
+    padding: 0.8rem 1.6rem;
+    position: absolute;
+    top: 0.8rem;
+    transform: translateY(-200%);
+    z-index: 100;
+}
+
+.skip-link:focus {
+    color: #fff;
+    transform: none;
+}
+
+/* ==========================================================
+   4. ボタン
+   何も付けない button は緑。class="button button--deep" で濃い緑、button--outline で白になる。
+   ========================================================== */
+.button,
+button,
+input[type="button"],
+input[type="reset"],
+input[type="submit"] {
+    align-items: center;
+    background-color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-small);
+    color: #fff;
+    display: inline-flex;
+    font-family: inherit;
+    font-size: 1.4rem;
+    font-weight: 700;
+    gap: 0.8rem;
+    height: auto;
+    justify-content: center;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    margin-bottom: 0;
+    min-height: 4.4rem;
+    padding: 0.8rem 2rem;
+    text-transform: none;
+}
+
+.button:hover,
+.button:focus,
+button:hover,
+button:focus,
+input[type="button"]:hover,
+input[type="button"]:focus,
+input[type="reset"]:hover,
+input[type="reset"]:focus,
+input[type="submit"]:hover,
+input[type="submit"]:focus {
+    background-color: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+    color: #fff;
+}
+
+.button.button--deep {
+    background-color: var(--color-deep);
+    border-color: var(--color-deep);
+}
+
+.button.button--deep:hover,
+.button.button--deep:focus {
+    background-color: #17302c;
+    border-color: #17302c;
+}
+
+.button.button--outline {
+    background-color: var(--color-surface);
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+}
+
+.button.button--outline:hover,
+.button.button--outline:focus {
+    background-color: var(--color-soft);
+    border-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+/* ==========================================================
+   5. アイコン
+   画像の形だけを使い、色は文字の色（currentColor）で塗る。濃い背景の上では自動で白くなる。
+   ========================================================== */
+.site-header__logo::before,
+.site-footer__logo::before,
+.site-header__menu-icon,
+.site-menu__close::before,
+.site-header__login-link::before,
+.site-menu__login-link::before,
+.bottom-nav__icon {
+    background-color: currentColor;
+    content: "";
+    display: inline-block;
+    flex: none;
+    height: 2.4rem;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+    width: 2.4rem;
+}
+
+/* ==========================================================
+   6. ヘッダー（スマートフォン・タブレットが基本。PC は下の 9 で上書きする）
+   ========================================================== */
+.site-header {
+    align-items: center;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    gap: 1.2rem;
+    min-height: 6.6rem;
+    padding: 1rem 1.4rem;
+}
+
+.site-header__menu-button {
+    background-color: var(--color-surface);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-medium);
+    color: var(--color-text);
+    flex: none;
+    height: 4.4rem;
+    padding: 0;
+    width: 4.4rem;
+}
+
+.site-header__menu-button:hover,
+.site-header__menu-button:focus {
+    background-color: var(--color-soft);
+    border-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+.site-header__menu-icon {
+    --icon: var(--icon-menu);
+}
+
+/* モックに合わせて、画面では三本線だけにする。「メニュー」の文字は読み上げ用に残す */
+.site-header__menu-label {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.site-header__brand {
+    align-items: center;
+    display: flex;
+    gap: 2rem;
+}
+
+.site-header__logo,
+.site-footer__logo {
+    align-items: center;
+    color: var(--color-text);
+    display: inline-flex;
+    font-size: 2.3rem;
+    font-weight: 800;
+    gap: 0.8rem;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.site-header__logo::before,
+.site-footer__logo::before {
+    --icon: var(--icon-logo);
+
+    background-color: var(--color-primary);
+    height: 3.1rem;
+    width: 3.1rem;
+}
+
+.site-header__tagline,
+.site-header__nav,
+.site-header__tools {
+    display: none;
+}
+
+.site-header__tagline {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* ==========================================================
+   7. 文字サイズの切り替え（ヘッダーとメニューの両方で使う）
+   ========================================================== */
+.font-size-switch {
+    align-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 1rem;
+    display: inline-flex;
+    gap: 0.2rem;
+    padding: 0.3rem;
+}
+
+.font-size-switch__label {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+    padding: 0 0.5rem;
+    white-space: nowrap;
+}
+
+.font-size-switch__button {
+    background-color: transparent;
+    border-color: transparent;
+    border-radius: 0.7rem;
+    color: var(--color-text);
+    font-size: 1.2rem;
+    font-weight: 400;
+    height: 2.8rem;
+    min-height: 0;
+    padding: 0;
+    width: 2.8rem;
+}
+
+.font-size-switch__button:hover,
+.font-size-switch__button:focus {
+    background-color: var(--color-soft);
+    border-color: transparent;
+    color: var(--color-text);
+}
+
+.font-size-switch__button[aria-pressed="true"] {
+    background-color: var(--color-primary);
+    color: #fff;
+    font-weight: 700;
+}
+
+/* ==========================================================
+   8. スマートフォン用メニュー・フッター・下部ナビ
+   ========================================================== */
+
+/* 開いたときだけ表示する（<dialog> は、閉じている間はブラウザーが隠す）。開く動きは JavaScript で作る */
+.site-menu {
+    background: var(--color-surface);
+    border: 0;
+    color: var(--color-text);
+    height: 100%;
+    margin: 0;
+    max-height: none;
+    max-width: 85vw;
+    padding: 1.4rem 2rem 3.2rem;
+    width: 32rem;
+}
+
+.site-menu::backdrop {
+    background: rgba(34, 64, 59, 0.45);
+}
+
+.site-menu__close-form {
+    margin: 0 0 1.6rem;
+}
+
+.site-menu__close {
+    background-color: var(--color-surface);
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+}
+
+.site-menu__close::before {
+    --icon: var(--icon-close);
+
+    height: 1.8rem;
+    width: 1.8rem;
+}
+
+.site-menu__close:hover,
+.site-menu__close:focus {
+    background-color: var(--color-soft);
+    border-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+.site-menu__nav-list {
+    list-style: none;
+    margin: 0 0 2.4rem;
+    padding: 0;
+}
+
+.site-menu__nav-item {
+    border-bottom: 1px solid var(--color-border);
+    margin: 0;
+}
+
+.site-menu__nav-link {
+    color: var(--color-text);
+    display: block;
+    padding: 1.2rem 0.8rem;
+}
+
+.site-menu__nav-link[aria-current="page"] {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.site-menu .font-size-switch__button {
+    height: 4.4rem;
+    width: 4.4rem;
+}
+
+.site-menu__account {
+    margin-top: 2.4rem;
+}
+
+.site-header__login-link,
+.site-header__account-link,
+.site-menu__login-link,
+.site-menu__account-link {
+    align-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 99rem;
+    color: var(--color-text);
+    display: inline-flex;
+    font-size: 1.2rem;
+    font-weight: 700;
+    gap: 0.6rem;
+    min-height: 4.4rem;
+    padding: 0.6rem 1.4rem;
+    white-space: nowrap;
+}
+
+.site-header__login-link:hover,
+.site-header__account-link:hover,
+.site-menu__login-link:hover,
+.site-menu__account-link:hover {
+    background: var(--color-soft);
+    border-color: var(--color-primary);
+}
+
+.site-header__login-link::before,
+.site-menu__login-link::before {
+    --icon: var(--icon-login);
+
+    background-color: var(--color-primary);
+    height: 2rem;
+    width: 2rem;
+}
+
+/* 長いニックネームは「…」で省略して、ヘッダーがくずれないようにする */
+.site-header__account-name,
+.site-menu__account-name {
+    max-width: 8em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.site-footer {
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+}
+
+.site-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+    padding: 3.2rem 1.8rem;
+}
+
+.site-footer__operator {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+    margin: 0.4rem 0 0;
+}
+
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 2.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.site-footer__item {
+    margin: 0;
+}
+
+.site-footer__link {
+    color: var(--color-text-sub);
+    display: inline-block;
+    font-size: 1.2rem;
+    padding: 0.6rem 0;
+}
+
+.site-footer__link:hover,
+.site-footer__link:focus {
+    text-decoration: underline;
+}
+
+.site-footer__copyright {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+}
+
+.bottom-nav {
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    bottom: 0;
+    left: 0;
+    /* iPhone の画面の下（ホームバー）と重ならないようにする */
+    padding-bottom: env(safe-area-inset-bottom);
+    position: fixed;
+    right: 0;
+    z-index: 50;
+}
+
+.bottom-nav__list {
+    display: flex;
+    list-style: none;
+    margin: 0 auto;
+    max-width: 60rem;
+    padding: 0;
+}
+
+.bottom-nav__item {
+    flex: 1 1 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.bottom-nav__link {
+    align-items: center;
+    color: var(--color-text-sub);
+    display: flex;
+    flex-direction: column;
+    font-size: 1rem;
+    gap: 0.2rem;
+    height: var(--bottom-nav-height);
+    justify-content: center;
+    letter-spacing: 0;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.bottom-nav__link:focus-visible {
+    outline-offset: -0.3rem;
+}
+
+.bottom-nav__link[aria-current="page"] {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.bottom-nav__icon--home {
+    --icon: var(--icon-home);
+}
+
+.bottom-nav__icon--search {
+    --icon: var(--icon-search);
+}
+
+.bottom-nav__icon--ai {
+    --icon: var(--icon-ai);
+}
+
+.bottom-nav__icon--quiz {
+    --icon: var(--icon-quiz);
+}
+
+.bottom-nav__icon--mypage {
+    --icon: var(--icon-account);
+}
+
+/* ==========================================================
+   9. 画面の幅ごとの調整（C チーム決定事項：600px・1200px が境目）
+   ========================================================== */
+
+/* タブレット以上 */
+@media (min-width: 600px) {
+    .site-header {
+        padding-left: 2.4rem;
+        padding-right: 2.4rem;
+    }
+
+    .main > .container {
+        padding: 0 2.4rem;
+    }
+
+    .site-footer__inner {
+        padding: 3.2rem 2.4rem;
+    }
+}
+
+/* PC */
+@media (min-width: 1200px) {
+    body {
+        padding-bottom: 0;
+    }
+
+    .bottom-nav,
+    .site-header__menu-button {
+        display: none;
+    }
+
+    .site-header {
+        flex-wrap: wrap;
+        gap: 2.4rem;
+        justify-content: space-between;
+        min-height: 9.4rem;
+        padding: 0 clamp(2.4rem, 5.5vw, 8rem);
+    }
+
+    .site-header__logo {
+        font-size: 2.8rem;
+    }
+
+    .site-header__nav {
+        align-self: stretch;
+        display: flex;
+    }
+
+    .site-header__nav-list {
+        display: flex;
+        gap: 2.6rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .site-header__nav-item {
+        display: flex;
+        margin: 0;
+    }
+
+    .site-header__nav-link {
+        align-items: center;
+        border-bottom: 0.2rem solid transparent;
+        border-top: 0.2rem solid transparent;
+        color: var(--color-text);
+        display: flex;
+        font-size: 1.3rem;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
+
+    .site-header__nav-link:hover {
+        color: var(--color-primary);
+    }
+
+    .site-header__nav-link[aria-current="page"] {
+        border-bottom-color: var(--color-primary);
+        color: var(--color-primary);
+    }
+
+    .site-header__tools {
+        align-items: center;
+        display: flex;
+        gap: 1.2rem;
+    }
+
+    .main {
+        padding: 7.2rem 0 6rem;
+    }
+
+    .main > .container {
+        padding: 0 2rem;
+    }
+
+    .site-footer__inner {
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 4rem clamp(2.4rem, 5.5vw, 8rem);
+    }
+}
+
+/* 文字サイズ「大」で幅がせまい PC では、余白をつめて、ログインボタンが画面の端につかないようにする */
+@media (min-width: 1200px) and (max-width: 1359.98px) {
+    html[data-font-size="large"] .site-header {
+        gap: 1.6rem;
+        padding: 0 2.4rem;
+    }
+
+    html[data-font-size="large"] .site-header__nav-list {
+        gap: 1.8rem;
+    }
+}
+
+/* キャッチコピーは、横に余裕があるときだけ出す。文字サイズ「大」では、メニューを優先して隠す */
+@media (min-width: 1360px) {
+    html:not([data-font-size="large"]) .site-header__tagline {
+        display: block;
+    }
+}

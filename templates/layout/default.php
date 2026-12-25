@@ -25,8 +25,6 @@
 
 use App\View\FontSizes;
 
-$cakeDescription = 'CakePHP: the rapid development php framework';
-
 // 今の文字サイズ（COM-006・TOP-007）。保存したもの（クッキー）がなければ標準（中）。
 // <html> の data-font-size に出して、E チームの CSS が画面全体の文字の大きさを変える目印にする。
 // サーバーで最初から付けておくので、再表示のときに標準の大きさで一瞬表示されることがない。
@@ -39,7 +37,7 @@ $fontSize = FontSizes::current($this->getRequest());
 $flashMessages = $this->Flash->render();
 ?>
 <!DOCTYPE html>
-<html data-font-size="<?= h($fontSize) ?>">
+<html lang="ja" data-font-size="<?= h($fontSize) ?>">
 <head>
     <?= $this->Html->charset() ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,7 +46,8 @@ $flashMessages = $this->Flash->render();
     </title>
     <?= $this->Html->meta('icon') ?>
 
-    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake']) ?>
+    <?= $this->Html->css(['normalize.min', 'milligram.min', 'fonts', 'cake', 'style']) ?>
+    <?= $this->Html->script('site-header', ['defer' => true]) ?>
 
     <?= $this->fetch('meta') ?>
     <?= $this->fetch('css') ?>
