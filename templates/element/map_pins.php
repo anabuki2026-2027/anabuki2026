@@ -17,7 +17,7 @@ use App\View\MapPins;
  * @var int|null $totalCount 条件に合う施設の総件数（100 件で切る前の数）。省略すると、100 件を超えたかを渡された数で決める
  */
 
-// 使い方：地図検索画面（templates/Pages/map.php）で、地図（map_canvas.php）の下に置く。
+// 使い方：検索結果をまとめた部品（map_results.php）の中に置く。
 // 例：$this->element('map_pins', ['facilities' => $facilities, 'totalCount' => $totalCount])
 // 施設を読み込めなかったときは、この部品を置かない（0 件と誤解させないため）。
 $facilityList = is_array($facilities) ? $facilities : iterator_to_array($facilities, false);
@@ -44,7 +44,7 @@ $total = isset($totalCount) && is_int($totalCount) ? $totalCount : count($facili
 <div class="map-pins">
     <?php if ($pins === []) : ?>
         <p class="map-pins__message">
-            地図に表示できるお店はありません。検索条件を変えるか、検索範囲を広げてお探しください。
+            地図に表示できるお店はありません。検索条件や検索範囲を変えてお探しください。
         </p>
     <?php else : ?>
         <?php if ($total > MapPins::MAX) : ?>

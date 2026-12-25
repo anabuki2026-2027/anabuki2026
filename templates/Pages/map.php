@@ -15,6 +15,7 @@
  * @var iterable<mixed>|null $facilities 施設（項目は src/View/MapPins.php の表）。D チームから受け取る（まだ渡されていない）。
  *   null のとき（渡されていない・読み込めなかった）は、0 件と区別して、ピン・0 件の案内・「現在地を使う」を出さない
  * @var int|null $totalCount 条件に合う施設の総件数。D チームから受け取る（まだ渡されていない）
+ * @var int|null $nextCount 検索範囲を 1 段階広げると増える件数。D チームから受け取る（まだ渡されていない）
  */
 
 $this->assign('title', '地図でお店を探す | イヌノコト');
@@ -36,9 +37,11 @@ $this->assign('navCurrent', 'map');
         <?= $this->element('async_region', [
             'id' => 'map-results',
             'label' => '地図の検索結果',
-            'content' => $this->element('map_pins', [
+            'content' => $this->element('map_results', [
                 'facilities' => $facilities,
                 'totalCount' => $totalCount ?? null,
+                'range' => $range ?? null,
+                'nextCount' => $nextCount ?? null,
             ]),
             'loadingMessage' => 'お店を探しています…',
         ]) ?>

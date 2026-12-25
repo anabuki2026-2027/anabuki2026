@@ -27,7 +27,7 @@ $accuracyLimit = 1000;
  * 【D チームへのお願い（合意前）】
  * - 地図検索の URL で POST も受け付け、URL の検索条件と、本文の lat・lng を中心にして施設を探す。
  *   座標は、範囲を確かめたうえで検索だけに使い、DB・セッション・ログに残さない。
- * - 応答は async_region.php の形（JSON）。data.html は map_pins.php で作る（一覧ができたら一覧も入れる）。
+ * - 応答は async_region.php の形（JSON）。data.html は map_results.php で作る。
  */
 $searchQuery = array_diff_key(
     $this->getRequest()->getQueryParams(),

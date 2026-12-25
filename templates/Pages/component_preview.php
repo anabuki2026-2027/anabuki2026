@@ -37,6 +37,9 @@
  * ページの下の「端末の現在地取得」では、E チームの JavaScript ができるまで、代わりの方法の案内だけが出る。
  * 開発者ツールの Elements で data-external-content の hidden を消すと、使う目的の案内とボタンが出る。
  *
+ * 【検索範囲を広げる（MAP-010）の確認】
+ * ページの下の「検索範囲を広げる」で、リンクが出る場合と出ない場合を見る。
+ *
  * 【周辺地図表示（DTL-014）の確認】
  * ページの下の「周辺地図表示」で、地図の代わりの表示（住所と外部の地図へのリンク）と、座標がないときに何も出ないことを見る。
  *
@@ -1754,3 +1757,17 @@ $previewPinFacilities = [
 <h2>端末の現在地取得（MAP-008）</h2>
 <p>「現在地を使う」は、E チームの JavaScript ができるまで隠れています。</p>
 <?= $this->element('map_current_location', ['resultsId' => 'preview-map-results']) ?>
+
+<h2>検索範囲を広げる（MAP-010）</h2>
+<?php
+$previewWidenCases = [
+    '施設が少ない（10km、2 件。リンクが出る）' => ['range' => 10, 'total' => 2, 'nextCount' => null],
+    '次の範囲に候補がある（3km、20 件。リンクが出る）' => ['range' => 3, 'total' => 20, 'nextCount' => 7],
+    '施設が多く、次の範囲に候補がない（リンクが出ない）' => ['range' => 10, 'total' => 20, 'nextCount' => 0],
+    '最大の範囲（30km、0 件。リンクが出ない）' => ['range' => 30, 'total' => 0, 'nextCount' => null],
+];
+?>
+<?php foreach ($previewWidenCases as $previewWidenCase => $previewWidenValues) : ?>
+    <h3><?= h($previewWidenCase) ?></h3>
+    <?= $this->element('map_widen_range', $previewWidenValues) ?>
+<?php endforeach; ?>
