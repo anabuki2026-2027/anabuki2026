@@ -14,7 +14,7 @@
  * @var string $name 施設名。読み上げで、どの施設のボタンかが分かるようにする
  */
 
-// 使い方：一覧（#203）の施設 1 件ずつの中に置く。
+// 使い方：一覧（map_facility_list.php）の施設 1 件ずつの中に置く。
 // 例：$this->element('map_show_pin_button', ['code' => $pin['code'], 'name' => $pin['name']])
 // 施設名のリンクは詳細へ移動するので（MAP-007 の詳細）、ピンを選ぶ操作は別のボタンにしている。
 // JavaScript がないと動かないので hidden にしてある。動きの決まりは map_pin_summary.php に書いてある。

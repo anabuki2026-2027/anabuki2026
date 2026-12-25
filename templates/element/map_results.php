@@ -1,9 +1,9 @@
 <?php
 /*
  * 【このファイルは？】
- * 地図検索の結果（ピンと件数の案内、検索範囲を広げるリンク）をまとめた部品。
+ * 地図検索の結果（ピンと件数の案内、検索範囲を広げるリンク、施設の一覧）をまとめた部品。
  * 最初の表示と、画面内通信で探し直したあとの表示で、同じものを使う。
- * 設計書 SCR-003 の MAP-006（施設ピン表示）と MAP-010（検索範囲を広げる）をまとめている。
+ * 設計書 SCR-003 の MAP-006（施設ピン表示）、MAP-010（検索範囲を広げる）、MAP-012（施設一覧）をまとめている。
  *
  * 【担当】C チーム
  * 【くわしく】docs/FILES.md
@@ -32,4 +32,5 @@ $total = isset($totalCount) && is_int($totalCount) ? $totalCount : count($facili
             'nextCount' => $nextCount ?? null,
         ]) ?>
     <?php endif; ?>
+    <?= $this->element('map_facility_list', ['facilities' => $facilityList]) ?>
 </div>

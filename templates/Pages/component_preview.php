@@ -44,6 +44,10 @@
  * ページの下の「初期地点へ戻す」で例のリンクを押し、出てきたリンクにマウスを乗せて、行き先の URL を見る。
  * 検索条件（q・prefecture）だけが残り、lat・lng・zoom・range がなければ正しい。
  *
+ * 【地図下部の施設一覧（MAP-012）の確認】
+ * ページの下の「地図下部の施設一覧」で、情報がそろった施設・情報が少ない施設・休業中の施設の 3 つを見る。
+ * 座標がない施設は出ず、番号が 1 から続いていれば正しい。施設名のリンクにマウスを乗せて、行き先の URL も見る。
+ *
  * 【周辺地図表示（DTL-014）の確認】
  * ページの下の「周辺地図表示」で、地図の代わりの表示（住所と外部の地図へのリンク）と、座標がないときに何も出ないことを見る。
  *
@@ -1799,3 +1803,34 @@ $previewWidenCases = [
     </li>
 </ul>
 <?= $this->element('map_reset_link') ?>
+
+<h2 id="preview-map-list">地図下部の施設一覧（MAP-012）</h2>
+<p>施設詳細はまだないので、施設名を押すと 404 になります。「地図で見る」は、E チームの JavaScript ができるまで隠れています。</p>
+<?= $this->element('map_facility_list', ['facilities' => [
+    [
+        'code' => 'K7M2QX',
+        'name' => 'こもれびカフェ',
+        'lat' => '35.665000',
+        'lng' => '139.703000',
+        'distance' => 0.74,
+        'category' => 'カフェ',
+        'expertRating' => 4.3,
+        'generalRating' => 3.3,
+        'hours' => '営業中 18:00まで',
+        'conditions' => ['小型犬', 'テラス席（条件付き）'],
+    ],
+    ['code' => 'B6C2DF', 'name' => '座標がない施設（出ない）', 'lat' => null, 'lng' => null],
+    ['code' => 'T4R8WY', 'name' => '情報が少ない施設', 'lat' => '35.640000', 'lng' => '139.710000'],
+    [
+        'code' => 'H3N9VZ',
+        'name' => '休業中の施設',
+        'lat' => '35.650000',
+        'lng' => '139.660000',
+        'distance' => 4.7,
+        'category' => '公園',
+        'generalRating' => 4,
+        'hours' => '営業中 21:00まで',
+        'conditions' => ['大型犬'],
+        'status' => FacilityStatuses::CLOSED,
+    ],
+]]) ?>

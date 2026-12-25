@@ -21,7 +21,7 @@
  * 番号は、探し直すと変わるので使わない。
  * | 目印                    | 場所                                                                   |
  * | [data-map-pin]          | 地図のピン（map_pins.php）                                             |
- * | [data-map-list-item]    | 地図の下の一覧の 1 施設（#203 で作る。tabindex="-1" と data-map-facility も付ける） |
+ * | [data-map-list-item]    | 地図の下の一覧の 1 施設（map_facility_list.php）                       |
  * | [data-map-show-pin]     | 一覧の中の「地図で見る」ボタン（map_show_pin_button.php）              |
  * | [data-map-pin-summary]  | この場所                                                               |
  *

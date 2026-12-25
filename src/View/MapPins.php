@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * 【このファイルは？】
  * 地図検索で、どの施設を何番のピンにするか（最大 100 件、座標がない施設は出さない）と、距離の書き方をまとめたもの。
- * 施設詳細へのリンクの URL もここで作る。
+ * 施設詳細へのリンクの URL と、一覧に出す評価の書き方もここで作る。
  * 設計書 SCR-003 の MAP-006（施設ピン表示）と MAP-007（ピン選択・一覧連動）で使う。地図の下の一覧（MAP-012）でも使い、ピンと一覧の番号をそろえる。
  *
  * 【担当】C チーム
@@ -22,6 +22,17 @@ namespace App\View;
  * | name     | 施設名                           | 「名称未登録」         |
  * | lat・lng | 緯度・経度                       | ピンにしない           |
  * | distance | 中心からの直線距離（km）         | 距離を出さない         |
+ *
+ * 【地図の下の一覧（map_facility_list.php）だけで使う項目】
+ * | 名前          | 中身                                                         | ないとき                       |
+ * | image         | 代表画像の場所                                               | 共通の代替画像                 |
+ * | imageStock    | 運営が用意した既定の写真なら true                            | 施設の写真として扱う           |
+ * | category      | カテゴリの名前（例：カフェ）                                 | 出さない                       |
+ * | expertRating  | 専門家評価の平均（1～5）                                     | 「評価なし」                   |
+ * | generalRating | 一般口コミの平均（1～5）                                     | 「評価なし」                   |
+ * | hours         | 営業情報の文（例：営業中 18:00まで）                         | 「営業時間を確認してください」 |
+ * | conditions    | 主な条件の名前の配列（例：小型犬、テラス席（条件付き））     | 「同伴条件は確認中です」       |
+ * | status        | 公開状態（FacilityStatuses の値）。closed なら「休業中」     | 公開として扱う                 |
  */
 final class MapPins
 {
@@ -94,5 +105,29 @@ final class MapPins
         $meters = (int)round($distance * 100) * 10;
 
         return $meters < 1000 ? $meters . 'm' : sprintf('%.1Fkm', $distance);
+    }
+
+    /**
+     * 評価の平均の書き方。評価がないときに 0 点と誤解させない（SRC-018「評価なし」）。
+     *
+     * @param mixed $rating 評価の平均（1～5）
+     * @return string 例：4.3。評価がない・1～5 でないときは「評価なし」
+     */
+    public static function ratingLabel(mixed $rating): string
+    {
+        $value = FacilityLocation::toNumber($rating);
+
+        return $value !== null && $value >= 1 && $value <= 5 ? sprintf('%.1F', $value) : '評価なし';
+    }
+
+    /**
+     * 表示する文字。文字でない値は空の文字にする。
+     *
+     * @param mixed $value 施設の項目の値
+     * @return string 前後の空白を取った文字
+     */
+    public static function text(mixed $value): string
+    {
+        return is_string($value) ? trim($value) : '';
     }
 }
