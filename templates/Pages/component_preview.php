@@ -590,7 +590,7 @@
  * 画面の幅をスマートフォンくらい（390px）にせまくしても、説明の全文が読めることを見る。
  *
  * 【絞り込みパネルを開く（SRC-005）の確認】
- * ・ページの下の「絞り込みパネルを開く・すべて解除」で 2 つのリンクを押し、件数が「なし」と「5 件選択中」に変わることを見る。
+ * ・ページの下の「絞り込みパネルを開く・すべて解除・結果を見る」で 2 つのリンクを押し、件数が「なし」と「5 件選択中」に変わることを見る。
  *   キーワード（q）と並び順（sort）は、件数に入らない。
  * ・E チームの JavaScript ができるまでは、開くボタンは hidden で見えず、パネルはいつもページの中に出る。
  * ・狭い画面のパネルの外わくは、F12 で開発者ツールの Console を開き
@@ -598,9 +598,15 @@
  *   Escape キーで閉じる。
  *
  * 【すべて解除（SRC-013）の確認】
- * ページの下の「絞り込みパネルを開く・すべて解除」で「条件 5 件」のリンクを押してから、パネルの見出しの横の「すべて解除」に
+ * ページの下の「絞り込みパネルを開く・すべて解除・結果を見る」で「条件 5 件」のリンクを押してから、パネルの見出しの横の「すべて解除」に
  * マウスを乗せて、行き先の URL が /search だけ（? のあとの条件がない）であることを見る。
  * 施設検索の画面はまだないので、押すとエラーの画面になる。
+ *
+ * 【結果を見る（SRC-014）の確認】
+ * ・ページの下の「絞り込みパネルを開く・すべて解除・結果を見る」で条件を選び、「結果を見る」を押す。
+ *   選んだ条件が URL に付き、「お店の一覧（確認用）」の見出しへ移動すれば正しい（本番では /search へ移動する）。
+ * ・「読み込めなかったとき」「入力に誤りがあるとき」のリンクで、ボタンの上に案内が出て、条件が残っていることを見る。
+ * ・「結果を見る」は、E チームの CSS ができるまでは PC の幅でも見える（本番の PC では表示しない）。
  */
 
 use App\View\AdminSections;
@@ -2339,7 +2345,7 @@ $previewNoticeValues = [
 </p>
 <?= $this->element('search_guide') ?>
 
-<h2 id="preview-search-filter">絞り込みパネルを開く・すべて解除（SRC-005・SRC-013）</h2>
+<h2 id="preview-search-filter">絞り込みパネルを開く・すべて解除・結果を見る（SRC-005・SRC-013・SRC-014）</h2>
 <?php
 $previewFilterQuery = http_build_query([
     'q' => 'カフェ',
@@ -2351,10 +2357,17 @@ $previewFilterQuery = http_build_query([
 ]);
 $previewFilterUrl = $this->Url->build('/pages/component_preview?' . $previewFilterQuery);
 $previewFilterParams = $this->getRequest()->getQueryParams();
+$previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
+    'load' => true,
+    'input' => 'キーワードは 100 文字以内で入力してください。（確認用）',
+    default => null,
+};
 ?>
 <ul>
     <li><a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-search-filter">条件なし</a></li>
     <li><a href="<?= $previewFilterUrl ?>#preview-search-filter">条件 5 件（ほかにキーワードと並び順）</a></li>
+    <li><a href="<?= $previewFilterUrl ?>&amp;searchError=load#preview-search-filter">読み込めなかったとき</a></li>
+    <li><a href="<?= $previewFilterUrl ?>&amp;searchError=input#preview-search-filter">入力に誤りがあるとき</a></li>
 </ul>
 <?php // 入力欄は、パネルの外わくを見るための仮の例（本番の入力欄は SRC-006〜SRC-012 で作る）。 ?>
 <?php $this->start('previewSearchFilterFields'); ?>
@@ -2387,6 +2400,10 @@ $previewFilterParams = $this->getRequest()->getQueryParams();
     <?= $this->element('search_filter_panel', [
         'content' => $this->fetch('previewSearchFilterFields'),
         'headerActions' => $this->element('search_reset_link'),
+        'footerActions' => $this->element('search_submit_button', [
+            'error' => $previewSearchError,
+            'url' => '/pages/component_preview#search-results',
+        ]),
     ]) ?>
-    <button type="submit">送って戻る（確認用）</button>
 </form>
+<h3 id="search-results" tabindex="-1">お店の一覧（確認用）</h3>
