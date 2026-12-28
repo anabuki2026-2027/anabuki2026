@@ -613,6 +613,14 @@
  * その下の「選択条件チップ」の「お店の一覧（確認用）」に、キーワードを含めて 6 つの札が出ることを見る。
  * ・札を押すと、その札だけが消え、URL からもその条件だけが消える。sort は残り、最後の札を外すと並びごと消える。
  * ・「公園」を外しても「カフェ」は残る（同じ種類の条件は 1 つずつ外れる）。
+ *
+ * 【施設カード表示（SRC-018）の確認】
+ * ページの下の「施設カード表示」に、カードが 4 枚出ることを見る（5 件目は下書きなので出ない）。
+ * ・1 枚目：情報がそろっている（写真はまだない）。施設名にマウスを乗せると、行き先が /facilities/（施設 ID）で、
+ *   今の検索条件が back に付く。
+ * ・2 枚目：情報がない。「名称未登録」「営業時間を確認してください」「未評価」「同伴条件は確認中です」が出て、リンクはない。
+ * ・3 枚目：休業中。営業時間と対応条件が出ない。
+ * ・4 枚目：画像の場所がまちがっている。差しかえは E チームの JavaScript ができるまで動かない。
  */
 
 use App\View\AdminSections;
@@ -2363,6 +2371,7 @@ $previewFilterQuery = http_build_query([
 ]);
 $previewFilterUrl = $this->Url->build('/pages/component_preview?' . $previewFilterQuery);
 $previewFilterParams = $this->getRequest()->getQueryParams();
+$previewFilterCategories = (array)($previewFilterParams['categories'] ?? []);
 $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
     'load' => true,
     'input' => 'キーワードは 100 文字以内で入力してください。（確認用）',
@@ -2389,7 +2398,7 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
 <fieldset>
     <legend>カテゴリ（仮）</legend>
     <?php foreach (['cafe' => 'カフェ', 'park' => '公園'] as $previewFilterValue => $previewFilterLabel) : ?>
-        <?php $previewFilterOn = in_array($previewFilterValue, (array)($previewFilterParams['categories'] ?? []), true); ?>
+        <?php $previewFilterOn = in_array($previewFilterValue, $previewFilterCategories, true); ?>
         <label>
             <input
                 type="checkbox"
@@ -2423,3 +2432,53 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
     ],
     'url' => '/pages/component_preview',
 ]) ?>
+
+<h2 id="preview-facility-cards">施設カード表示（SRC-018）</h2>
+<?= $this->element('facility_card_list', ['facilities' => [
+    [
+        'id' => 5001,
+        'code' => 'K7M2QX',
+        'name' => 'こもれびカフェ',
+        'status' => FacilityStatuses::PUBLIC,
+        'category' => 'カフェ',
+        'region' => '東京都 渋谷区',
+        'hours' => '営業中 18:00まで',
+        'isOpen' => true,
+        'schedule' => '10:00～18:00・定休日 水曜日',
+        'expertRating' => 4.3,
+        'generalRating' => '3.3',
+        'reviewCount' => 6,
+        'conditions' => ['小型犬', '中型犬', '大型犬（条件付き）', '店内', 'テラス席', '水飲み場', 'ドッグメニュー'],
+        'favorited' => true,
+    ],
+    [],
+    [
+        'id' => 5003,
+        'code' => 'P4R8TN',
+        'name' => '森のよりみちロッジ',
+        'status' => FacilityStatuses::CLOSED,
+        'category' => '宿泊施設',
+        'region' => '長野県 軽井沢町',
+        'hours' => '営業中 22:00まで',
+        'schedule' => '08:00～22:00',
+        'expertRating' => 4.5,
+        'reviewCount' => 0,
+        'conditions' => ['小型犬'],
+        'favorited' => false,
+    ],
+    [
+        'id' => 5004,
+        'code' => 'W9C3HB',
+        'name' => '犬とアトリエ',
+        'image' => '/files/facilities/not-found.webp',
+        'category' => 'その他',
+        'region' => '東京都 武蔵野市',
+        'hours' => '本日定休日',
+        'isOpen' => false,
+        'expertRating' => 0,
+        'generalRating' => 4,
+        'reviewCount' => 2,
+        'conditions' => ['小型犬', 'マナーベルト貸出'],
+    ],
+    ['id' => 5005, 'code' => 'D1D1D1', 'name' => '下書きの施設', 'status' => FacilityStatuses::DRAFT],
+]]) ?>
