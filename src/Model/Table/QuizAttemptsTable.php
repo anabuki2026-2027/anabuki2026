@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * quiz_attempts（クイズ挑戦記録）テーブルをあつかう Table クラスです。
+ * クイズに挑戦した記録と結果の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,22 +19,6 @@ use Cake\Validation\Validator;
 /**
  * QuizAttempts Model
  *
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @property \App\Model\Table\QuizAnswersTable&\Cake\ORM\Association\HasMany $QuizAnswers
- * @method \App\Model\Entity\QuizAttempt newEmptyEntity()
- * @method \App\Model\Entity\QuizAttempt newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\QuizAttempt> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\QuizAttempt get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\QuizAttempt findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\QuizAttempt patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\QuizAttempt> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\QuizAttempt|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\QuizAttempt saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\QuizAttempt>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAttempt>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\QuizAttempt>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAttempt> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\QuizAttempt>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAttempt>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\QuizAttempt>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAttempt> deleteManyOrFail(iterable $entities, array $options = [])
- * *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class QuizAttemptsTable extends Table

@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * expert_applications（専門家資格申請）テーブルをあつかう Table クラスです。
+ * 専門家として登録する申請内容と審査状況の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,23 +19,6 @@ use Cake\Validation\Validator;
 /**
  * ExpertApplications Model
  *
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @property \App\Model\Table\QualificationsTable&\Cake\ORM\Association\BelongsTo $Qualifications
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $ReviewerUsers
- * @property \App\Model\Table\ExpertApplicationDocumentsTable&\Cake\ORM\Association\HasMany $ExpertApplicationDocuments
- * @method \App\Model\Entity\ExpertApplication newEmptyEntity()
- * @method \App\Model\Entity\ExpertApplication newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\ExpertApplication> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\ExpertApplication get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\ExpertApplication findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\ExpertApplication patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\ExpertApplication> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\ExpertApplication|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\ExpertApplication saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\ExpertApplication>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ExpertApplication>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ExpertApplication>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ExpertApplication> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ExpertApplication>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ExpertApplication>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ExpertApplication>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ExpertApplication> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ExpertApplicationsTable extends Table
@@ -93,7 +85,11 @@ class ExpertApplicationsTable extends Table
             ->scalar('status')
             ->maxLength('status', 20)
             ->notEmptyString('status')
-            ->inList('status', ['pending', 'approved', 'remanded', 'rejected', 'expired', 'revoked'], '申請ステータスが正しくありません。');
+            ->inList(
+                'status',
+                ['pending', 'approved', 'remanded', 'rejected', 'expired', 'revoked'],
+                '申請ステータスが正しくありません。',
+            );
 
         $validator
             ->scalar('rejection_reason')

@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * email_verification_tokens（仮登録・メール確認トークン）テーブルをあつかう Table クラスです。
+ * 仮登録時のメール確認用トークンの検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,21 +19,6 @@ use Cake\Validation\Validator;
 /**
  * EmailVerificationTokens Model
  *
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @method \App\Model\Entity\EmailVerificationToken newEmptyEntity()
- * @method \App\Model\Entity\EmailVerificationToken newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\EmailVerificationToken> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\EmailVerificationToken get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\EmailVerificationToken findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\EmailVerificationToken patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\EmailVerificationToken> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\EmailVerificationToken|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\EmailVerificationToken saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\EmailVerificationToken>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\EmailVerificationToken>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\EmailVerificationToken>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\EmailVerificationToken> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\EmailVerificationToken>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\EmailVerificationToken>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\EmailVerificationToken>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\EmailVerificationToken> deleteManyOrFail(iterable $entities, array $options = [])
- * *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class EmailVerificationTokensTable extends Table

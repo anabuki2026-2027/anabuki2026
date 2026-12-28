@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * email_verification_tokens（仮登録・メール確認トークン）テーブルの1件分を表す Entity です。
+ * この1件は仮登録時のメール確認用トークンです。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

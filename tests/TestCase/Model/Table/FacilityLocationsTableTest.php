@@ -24,9 +24,9 @@ class FacilityLocationsTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.FacilityLocations',
-        'app.Facilities',
+        'app.FacilityCategories',
         'app.Regions',
+        'app.Facilities',
     ];
 
     /**

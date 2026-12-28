@@ -24,9 +24,10 @@ class FavoritesTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.Favorites',
+        'app.FacilityCategories',
         'app.Users',
         'app.Facilities',
+        'app.Favorites',
     ];
 
     /**

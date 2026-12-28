@@ -1,13 +1,14 @@
 <?php
+declare(strict_types=1);
+
 /*
  * 【このファイルは？】
  * ai_usage_logs（AI利用・トークン監査ログ）テーブルをあつかう Table クラスです。
- * AI応答のトークン数や応答時間などの記録・検索を行います。
+ * AI利用時のトークン数・応答時間などの監査記録の検索・保存や入力チェックを行います。
  *
  * 【担当】B チーム
  * 【くわしく】docs/FILES.md
  */
-declare(strict_types=1);
 
 namespace App\Model\Table;
 
@@ -18,16 +19,6 @@ use Cake\Validation\Validator;
 /**
  * AiUsageLogs Model
  *
- * @property \App\Model\Table\AiConversationsTable&\Cake\ORM\Association\BelongsTo $AiConversations
- * @method \App\Model\Entity\AiUsageLog newEmptyEntity()
- * @method \App\Model\Entity\AiUsageLog newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\AiUsageLog> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\AiUsageLog get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\AiUsageLog findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\AiUsageLog patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\AiUsageLog> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\AiUsageLog|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\AiUsageLog saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class AiUsageLogsTable extends Table
@@ -103,7 +94,10 @@ class AiUsageLogsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['ai_conversation_id'], 'AiConversations'), ['errorField' => 'ai_conversation_id']);
+        $rules->add(
+            $rules->existsIn(['ai_conversation_id'], 'AiConversations'),
+            ['errorField' => 'ai_conversation_id'],
+        );
 
         return $rules;
     }

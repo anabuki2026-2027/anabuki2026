@@ -1,12 +1,14 @@
 <?php
+declare(strict_types=1);
+
 /*
  * 【このファイルは？】
  * expert_application_documents（資格証明添付書類）テーブルの1件分を表す Entity です。
+ * この1件は専門家資格申請に添付する証明書類です。
  *
  * 【担当】B チーム
  * 【くわしく】docs/FILES.md
  */
-declare(strict_types=1);
 
 namespace App\Model\Entity;
 

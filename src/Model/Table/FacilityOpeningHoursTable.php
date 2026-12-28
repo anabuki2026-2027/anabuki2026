@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facility_opening_hours（施設営業時間 (通常)）テーブルをあつかう Table クラスです。
+ * 通常の営業時間（曜日ごと）の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,20 +19,6 @@ use Cake\Validation\Validator;
 /**
  * FacilityOpeningHours Model
  *
- * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
- * @method \App\Model\Entity\FacilityOpeningHour newEmptyEntity()
- * @method \App\Model\Entity\FacilityOpeningHour newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityOpeningHour> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\FacilityOpeningHour get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\FacilityOpeningHour findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\FacilityOpeningHour patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityOpeningHour> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\FacilityOpeningHour|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\FacilityOpeningHour saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityOpeningHour>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityOpeningHour>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityOpeningHour>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityOpeningHour> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityOpeningHour>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityOpeningHour>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityOpeningHour>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityOpeningHour> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityOpeningHoursTable extends Table

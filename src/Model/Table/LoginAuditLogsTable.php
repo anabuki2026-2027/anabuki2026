@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * login_audit_logs（ログイン監査ログ）テーブルをあつかう Table クラスです。
+ * ログイン・ログアウトの記録の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,21 +19,6 @@ use Cake\Validation\Validator;
 /**
  * LoginAuditLogs Model
  *
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @method \App\Model\Entity\LoginAuditLog newEmptyEntity()
- * @method \App\Model\Entity\LoginAuditLog newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\LoginAuditLog> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\LoginAuditLog get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\LoginAuditLog findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\LoginAuditLog patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\LoginAuditLog> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\LoginAuditLog|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\LoginAuditLog saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\LoginAuditLog>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LoginAuditLog>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\LoginAuditLog>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LoginAuditLog> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\LoginAuditLog>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LoginAuditLog>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\LoginAuditLog>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\LoginAuditLog> deleteManyOrFail(iterable $entities, array $options = [])
- * *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class LoginAuditLogsTable extends Table

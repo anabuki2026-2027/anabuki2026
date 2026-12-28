@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * report_action_histories（口コミ通報対応履歴）テーブルの1件分を表す Entity です。
+ * この1件は口コミ通報に対する運営の対応履歴です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

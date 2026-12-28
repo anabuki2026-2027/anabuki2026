@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * review_reports（口コミ通報管理）テーブルをあつかう Table クラスです。
+ * 口コミに対する通報の内容と状態の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,22 +19,6 @@ use Cake\Validation\Validator;
 /**
  * ReviewReports Model
  *
- * @property \App\Model\Table\ReviewsTable&\Cake\ORM\Association\BelongsTo $Reviews
- * @property \App\Model\Table\ExpertEvaluationsTable&\Cake\ORM\Association\BelongsTo $ExpertEvaluations
- * @property \App\Model\Table\ReportActionHistoriesTable&\Cake\ORM\Association\HasMany $ReportActionHistories
- * @method \App\Model\Entity\ReviewReport newEmptyEntity()
- * @method \App\Model\Entity\ReviewReport newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\ReviewReport> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\ReviewReport get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\ReviewReport findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\ReviewReport patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\ReviewReport> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\ReviewReport|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\ReviewReport saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\ReviewReport>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReviewReport>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ReviewReport>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReviewReport> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ReviewReport>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReviewReport>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ReviewReport>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReviewReport> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ReviewReportsTable extends Table
@@ -105,10 +98,25 @@ class ReviewReportsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['review_id', 'reporter_identifier'], ['allowMultipleNulls' => true]), ['errorField' => 'review_id', 'message' => __('This combination of review_id and reporter_identifier already exists')]);
-        $rules->add($rules->isUnique(['expert_evaluation_id', 'reporter_identifier'], ['allowMultipleNulls' => true]), ['errorField' => 'expert_evaluation_id', 'message' => __('This combination of expert_evaluation_id and reporter_identifier already exists')]);
+        $rules->add(
+            $rules->isUnique(['review_id', 'reporter_identifier'], ['allowMultipleNulls' => true]),
+            [
+                'errorField' => 'review_id',
+                'message' => __('This combination of review_id and reporter_identifier already exists'),
+            ],
+        );
+        $rules->add(
+            $rules->isUnique(['expert_evaluation_id', 'reporter_identifier'], ['allowMultipleNulls' => true]),
+            [
+                'errorField' => 'expert_evaluation_id',
+                'message' => __('This combination of expert_evaluation_id and reporter_identifier already exists'),
+            ],
+        );
         $rules->add($rules->existsIn(['review_id'], 'Reviews'), ['errorField' => 'review_id']);
-        $rules->add($rules->existsIn(['expert_evaluation_id'], 'ExpertEvaluations'), ['errorField' => 'expert_evaluation_id']);
+        $rules->add(
+            $rules->existsIn(['expert_evaluation_id'], 'ExpertEvaluations'),
+            ['errorField' => 'expert_evaluation_id'],
+        );
 
         return $rules;
     }

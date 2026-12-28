@@ -24,11 +24,8 @@ class ExpertApplicationsTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.ExpertApplications',
-        'app.Users',
         'app.Qualifications',
-        'app.ReviewerUsers',
-        'app.ExpertApplicationDocuments',
+        'app.Users',
     ];
 
     /**

@@ -24,19 +24,10 @@ class UsersTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
+        'app.FacilityCategories',
         'app.Users',
-        'app.DogProfiles',
-        'app.AiConversations',
-        'app.AuditLogs',
-        'app.EmailVerificationTokens',
-        'app.ExpertApplications',
-        'app.ExpertEvaluations',
-        'app.FacilityManagers',
+        'app.Facilities',
         'app.Favorites',
-        'app.LoginAuditLogs',
-        'app.PasswordResetTokens',
-        'app.QuizAttempts',
-        'app.ReportActionHistories',
         'app.Reviews',
     ];
 

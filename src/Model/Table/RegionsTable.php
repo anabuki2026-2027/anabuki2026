@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * regions（地域・エリアマスタ）テーブルをあつかう Table クラスです。
+ * 地域・エリアの区分の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,22 +19,6 @@ use Cake\Validation\Validator;
 /**
  * Regions Model
  *
- * @property \App\Model\Table\RegionsTable&\Cake\ORM\Association\BelongsTo $ParentRegions
- * @property \App\Model\Table\FacilityLocationsTable&\Cake\ORM\Association\HasMany $FacilityLocations
- * @property \App\Model\Table\RegionsTable&\Cake\ORM\Association\HasMany $ChildRegions
- * @method \App\Model\Entity\Region newEmptyEntity()
- * @method \App\Model\Entity\Region newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\Region> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\Region get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\Region findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\Region patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\Region> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\Region|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\Region saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Region>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Region> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class RegionsTable extends Table

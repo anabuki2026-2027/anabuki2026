@@ -24,10 +24,7 @@ class AiConversationsTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.AiConversations',
         'app.Users',
-        'app.AiMessages',
-        'app.AiUsageLogs',
     ];
 
     /**

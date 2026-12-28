@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * dog_sizes（犬サイズマスタ）テーブルをあつかう Table クラスです。
+ * 小型・中型・大型などの犬サイズ区分の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,21 +19,6 @@ use Cake\Validation\Validator;
 /**
  * DogSizes Model
  *
- * @property \App\Model\Table\DogProfilesTable&\Cake\ORM\Association\HasMany $DogProfiles
- * @property \App\Model\Table\FacilityDogSizesTable&\Cake\ORM\Association\HasMany $FacilityDogSizes
- * @method \App\Model\Entity\DogSize newEmptyEntity()
- * @method \App\Model\Entity\DogSize newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\DogSize> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\DogSize get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\DogSize findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\DogSize patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\DogSize> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\DogSize|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\DogSize saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\DogSize>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogSize>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogSize>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogSize> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogSize>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogSize>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogSize>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogSize> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class DogSizesTable extends Table

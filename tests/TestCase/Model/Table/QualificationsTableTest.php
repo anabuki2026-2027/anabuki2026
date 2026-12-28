@@ -25,7 +25,6 @@ class QualificationsTableTest extends TestCase
      */
     protected array $fixtures = [
         'app.Qualifications',
-        'app.ExpertApplications',
     ];
 
     /**

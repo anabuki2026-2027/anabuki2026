@@ -1,12 +1,14 @@
 <?php
+declare(strict_types=1);
+
 /*
  * 【このファイルは？】
  * ai_usage_logs（AI利用・トークン監査ログ）テーブルの1件分を表す Entity です。
+ * この1件はAI利用時のトークン数・応答時間などの監査記録です。
  *
  * 【担当】B チーム
  * 【くわしく】docs/FILES.md
  */
-declare(strict_types=1);
 
 namespace App\Model\Entity;
 

@@ -24,10 +24,10 @@ class ReviewsTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.Reviews',
-        'app.Facilities',
+        'app.FacilityCategories',
         'app.Users',
-        'app.ReviewReports',
+        'app.Facilities',
+        'app.Reviews',
     ];
 
     /**

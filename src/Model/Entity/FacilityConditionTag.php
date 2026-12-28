@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facility_condition_tags（施設条件タグ中間テーブル）の1件分を表す Entity です。
+ * この1件は施設と条件タグの組み合わせ（中間テーブル）です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

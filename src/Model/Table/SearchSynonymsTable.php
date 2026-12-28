@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * search_synonyms（AI相談表記揺れマスタ）テーブルをあつかう Table クラスです。
+ * AI相談で表記が揺れる言葉の統一ルールの検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,19 +19,6 @@ use Cake\Validation\Validator;
 /**
  * SearchSynonyms Model
  *
- * @method \App\Model\Entity\SearchSynonym newEmptyEntity()
- * @method \App\Model\Entity\SearchSynonym newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\SearchSynonym> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\SearchSynonym get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\SearchSynonym findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\SearchSynonym patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\SearchSynonym> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\SearchSynonym|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\SearchSynonym saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\SearchSynonym>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\SearchSynonym>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\SearchSynonym>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\SearchSynonym> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\SearchSynonym>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\SearchSynonym>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\SearchSynonym>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\SearchSynonym> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class SearchSynonymsTable extends Table
@@ -82,7 +78,13 @@ class SearchSynonymsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['keyword', 'category_type']), ['errorField' => 'keyword', 'message' => __('This combination of keyword and category_type already exists')]);
+        $rules->add(
+            $rules->isUnique(['keyword', 'category_type']),
+            [
+                'errorField' => 'keyword',
+                'message' => __('This combination of keyword and category_type already exists'),
+            ],
+        );
 
         return $rules;
     }

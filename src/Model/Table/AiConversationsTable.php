@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * ai_conversations（AI会話ヘッダー）テーブルをあつかう Table クラスです。
+ * AI相談の会話単位（セッションごとのタイトルなど）の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,22 +19,6 @@ use Cake\Validation\Validator;
 /**
  * AiConversations Model
  *
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @property \App\Model\Table\AiMessagesTable&\Cake\ORM\Association\HasMany $AiMessages
- * @property \App\Model\Table\AiUsageLogsTable&\Cake\ORM\Association\HasMany $AiUsageLogs
- * @method \App\Model\Entity\AiConversation newEmptyEntity()
- * @method \App\Model\Entity\AiConversation newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\AiConversation> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\AiConversation get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\AiConversation findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\AiConversation patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\AiConversation> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\AiConversation|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\AiConversation saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\AiConversation>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\AiConversation>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\AiConversation>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\AiConversation> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\AiConversation>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\AiConversation>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\AiConversation>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\AiConversation> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class AiConversationsTable extends Table

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * 【このファイルは？】
- * 自動チェック（テスト）を始める前の準備。チェック用のデータベースを用意する。
+ * 自動チェック（テスト）を始める前の準備。テスト用のデータベースを用意する。
  *
  * 【担当】G チーム
  * 【くわしく】docs/FILES.md
@@ -25,7 +25,6 @@ declare(strict_types=1);
 
 use Cake\Chronos\Chronos;
 use Cake\Core\Configure;
-use Cake\Datasource\ConnectionManager;
 use Cake\TestSuite\ConnectionHelper;
 use Migrations\TestSuite\Migrator;
 
@@ -42,11 +41,5 @@ Chronos::setTestNow(Chronos::now());
 session_id('cli');
 
 ConnectionHelper::addTestAliases();
-
-$connection = ConnectionManager::get('test');
-$config = $connection->config();
-$config['init'] = array_merge($config['init'] ?? [], ['PRAGMA foreign_keys = OFF']);
-ConnectionManager::drop('test');
-ConnectionManager::setConfig('test', $config);
 
 (new Migrator())->run();

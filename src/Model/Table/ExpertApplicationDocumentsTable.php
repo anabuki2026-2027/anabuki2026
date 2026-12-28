@@ -1,13 +1,14 @@
 <?php
+declare(strict_types=1);
+
 /*
  * 【このファイルは？】
  * expert_application_documents（資格証明添付書類）テーブルをあつかう Table クラスです。
- * 専門家資格申請に添付された書類の保存・検索・入力チェックを行います。
+ * 専門家資格申請に添付する証明書類の検索・保存や入力チェックを行います。
  *
  * 【担当】B チーム
  * 【くわしく】docs/FILES.md
  */
-declare(strict_types=1);
 
 namespace App\Model\Table;
 
@@ -18,16 +19,6 @@ use Cake\Validation\Validator;
 /**
  * ExpertApplicationDocuments Model
  *
- * @property \App\Model\Table\ExpertApplicationsTable&\Cake\ORM\Association\BelongsTo $ExpertApplications
- * @method \App\Model\Entity\ExpertApplicationDocument newEmptyEntity()
- * @method \App\Model\Entity\ExpertApplicationDocument newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\ExpertApplicationDocument> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\ExpertApplicationDocument get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\ExpertApplicationDocument findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\ExpertApplicationDocument patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\ExpertApplicationDocument> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\ExpertApplicationDocument|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\ExpertApplicationDocument saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ExpertApplicationDocumentsTable extends Table
@@ -103,7 +94,10 @@ class ExpertApplicationDocumentsTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['expert_application_id'], 'ExpertApplications'), ['errorField' => 'expert_application_id']);
+        $rules->add(
+            $rules->existsIn(['expert_application_id'], 'ExpertApplications'),
+            ['errorField' => 'expert_application_id'],
+        );
 
         return $rules;
     }

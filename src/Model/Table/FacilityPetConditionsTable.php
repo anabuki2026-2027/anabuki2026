@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facility_pet_conditions（施設同伴条件）テーブルをあつかう Table クラスです。
+ * 同伴できる犬の条件や注意事項の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,20 +19,6 @@ use Cake\Validation\Validator;
 /**
  * FacilityPetConditions Model
  *
- * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
- * @method \App\Model\Entity\FacilityPetCondition newEmptyEntity()
- * @method \App\Model\Entity\FacilityPetCondition newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityPetCondition> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\FacilityPetCondition get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\FacilityPetCondition findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\FacilityPetCondition patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityPetCondition> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\FacilityPetCondition|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\FacilityPetCondition saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityPetCondition>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPetCondition>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityPetCondition>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPetCondition> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityPetCondition>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPetCondition>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityPetCondition>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPetCondition> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityPetConditionsTable extends Table
@@ -86,7 +81,11 @@ class FacilityPetConditionsTable extends Table
             ->scalar('status')
             ->maxLength('status', 20)
             ->notEmptyString('status')
-                        ->inList('status', ['supported', 'unsupported', 'conditional', 'unconfirmed'], '同伴条件の状態が正しくありません。');
+                        ->inList(
+                            'status',
+                            ['supported', 'unsupported', 'conditional', 'unconfirmed'],
+                            '同伴条件の状態が正しくありません。',
+                        );
 
         $validator
             ->dateTime('last_confirmed')

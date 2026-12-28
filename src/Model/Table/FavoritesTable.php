@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * favorites（お気に入り）テーブルをあつかう Table クラスです。
+ * 会員がお気に入りに登録した施設の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,22 +19,6 @@ use Cake\Validation\Validator;
 /**
  * Favorites Model
  *
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
- * @method \App\Model\Entity\Favorite newEmptyEntity()
- * @method \App\Model\Entity\Favorite newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\Favorite> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\Favorite get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\Favorite findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\Favorite patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\Favorite> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\Favorite|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\Favorite saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\Favorite>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Favorite>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Favorite>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Favorite> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Favorite>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Favorite>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Favorite>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Favorite> deleteManyOrFail(iterable $entities, array $options = [])
- * *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FavoritesTable extends Table
@@ -92,8 +85,20 @@ class FavoritesTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['user_id', 'facility_id'], ['allowMultipleNulls' => true]), ['errorField' => 'user_id', 'message' => __('This combination of user_id and facility_id already exists')]);
-        $rules->add($rules->isUnique(['visitor_key', 'facility_id'], ['allowMultipleNulls' => true]), ['errorField' => 'visitor_key', 'message' => __('This combination of visitor_key and facility_id already exists')]);
+        $rules->add(
+            $rules->isUnique(['user_id', 'facility_id'], ['allowMultipleNulls' => true]),
+            [
+                'errorField' => 'user_id',
+                'message' => __('This combination of user_id and facility_id already exists'),
+            ],
+        );
+        $rules->add(
+            $rules->isUnique(['visitor_key', 'facility_id'], ['allowMultipleNulls' => true]),
+            [
+                'errorField' => 'visitor_key',
+                'message' => __('This combination of visitor_key and facility_id already exists'),
+            ],
+        );
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
         $rules->add($rules->existsIn(['facility_id'], 'Facilities'), ['errorField' => 'facility_id']);
 

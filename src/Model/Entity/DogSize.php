@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * dog_sizes（犬サイズマスタ）テーブルの1件分を表す Entity です。
+ * この1件は小型・中型・大型などの犬サイズ区分です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

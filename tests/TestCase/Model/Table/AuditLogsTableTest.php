@@ -24,7 +24,6 @@ class AuditLogsTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.AuditLogs',
         'app.Users',
     ];
 

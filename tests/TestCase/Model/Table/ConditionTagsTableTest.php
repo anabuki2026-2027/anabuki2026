@@ -24,8 +24,7 @@ class ConditionTagsTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.ConditionTags',
-        'app.FacilityConditionTags',
+
     ];
 
     /**
