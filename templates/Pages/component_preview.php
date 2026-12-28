@@ -25,6 +25,35 @@
  * ページの下の「外部地図を開く」で、正しい座標・座標なし・不正な座標・座標も住所もない、の 4 つを見る。
  * 正しい座標のときだけリンクになり、押すと新しい画面で地図が開く。
  *
+ * 【施設ピン表示（MAP-006）の確認】
+ * ページの下の「施設ピン表示」で、0 件と、件数が多いときの案内を見る。ピンは E チームの JavaScript ができるまで出ないので、
+ * 開発者ツールの Elements で <template data-map-pins> の中を見る（3 件のうち、座標がない 1 件だけが入っていなければ正しい）。
+ *
+ * 【ピン選択・一覧連動（MAP-007）の確認】
+ * ページの下の「ピン選択・一覧連動」は、E チームの JavaScript ができるまで隠れている。開発者ツールの Elements で
+ * [data-map-pin-summary] と [data-map-show-pin] の hidden を消すと、概要と「地図で見る」ボタンが出る。
+ *
+ * 【端末の現在地取得（MAP-008）の確認】
+ * ページの下の「端末の現在地取得」では、E チームの JavaScript ができるまで、代わりの方法の案内だけが出る。
+ * 開発者ツールの Elements で data-external-content の hidden を消すと、使う目的の案内とボタンが出る。
+ *
+ * 【検索範囲を広げる（MAP-010）の確認】
+ * ページの下の「検索範囲を広げる」で、リンクが出る場合と出ない場合を見る。
+ *
+ * 【初期地点へ戻す（MAP-011）の確認】
+ * ページの下の「初期地点へ戻す」で例のリンクを押し、出てきたリンクにマウスを乗せて、行き先の URL を見る。
+ * 検索条件（q・prefecture）だけが残り、lat・lng・zoom・range がなければ正しい。
+ *
+ * 【地図下部の施設一覧（MAP-012）の確認】
+ * ページの下の「地図下部の施設一覧」で、情報がそろった施設・情報が少ない施設・休業中の施設の 3 つを見る。
+ * 座標がない施設は出ず、番号が 1 から続いていれば正しい。施設名のリンクにマウスを乗せて、行き先の URL も見る。
+ *
+ * 【地図状態のURL管理（MAP-014）の確認】
+ * 1. http://localhost:8765/map?q=カフェ&range=3&lat=35.65912&lng=139.70034&zoom=14 を開く。
+ * 2. 開発者ツールの Elements で [data-map-url-state] の data-map-url を見る。lat=35.659、lng=139.700 に丸められていれば正しい。
+ * 3. 値を range=999 や lat=abc に変えて開くと、その条件だけが data-map-url から消える。
+ * 上の「検索結果に戻る」の「地図から来たとき」では、行き先が /map になる。
+ *
  * 【周辺地図表示（DTL-014）の確認】
  * ページの下の「周辺地図表示」で、地図の代わりの表示（住所と外部の地図へのリンク）と、座標がないときに何も出ないことを見る。
  *
@@ -2015,6 +2044,99 @@ $previewDraftBanner = $this->getRequest()->getQuery('draftBanner') === 'private'
     'status' => $previewDraftBanner,
     'savedAt' => $previewDraftBanner === FacilityStatuses::DRAFT ? '2026-12-01 14:30:00' : null,
 ]) ?>
+
+<h2>施設ピン表示（MAP-006）</h2>
+<?php
+$previewPinFacilities = [
+    ['code' => 'K7M2QX', 'name' => 'こもれびカフェ', 'lat' => '35.665000', 'lng' => '139.703000', 'distance' => 0.74],
+    ['code' => 'B6C2DF', 'name' => '座標がない施設', 'lat' => null, 'lng' => null],
+    ['code' => 'H3N9VZ', 'name' => 'はるいろガーデン', 'lat' => '35.650000', 'lng' => '139.660000', 'distance' => 4.7],
+];
+?>
+<h3>施設があるとき（ピンのひな形だけなので、画面には何も出ない）</h3>
+<?= $this->element('map_pins', ['facilities' => $previewPinFacilities]) ?>
+<h3>100 件を超えたとき</h3>
+<?= $this->element('map_pins', ['facilities' => $previewPinFacilities, 'totalCount' => 120]) ?>
+<h3>0 件のとき</h3>
+<?= $this->element('map_pins', ['facilities' => []]) ?>
+
+<h2>ピン選択・一覧連動（MAP-007）</h2>
+<p>選んだお店の概要と「地図で見る」ボタンは、E チームの JavaScript ができるまで隠れています。</p>
+<?= $this->element('map_pin_summary') ?>
+<?= $this->element('map_show_pin_button', ['code' => 'K7M2QX', 'name' => 'こもれびカフェ']) ?>
+
+<h2>端末の現在地取得（MAP-008）</h2>
+<p>「現在地を使う」は、E チームの JavaScript ができるまで隠れています。</p>
+<?= $this->element('map_current_location', ['resultsId' => 'preview-map-results']) ?>
+
+<h2>検索範囲を広げる（MAP-010）</h2>
+<?php
+$previewWidenCases = [
+    '施設が少ない（10km、2 件。リンクが出る）' => ['range' => 10, 'total' => 2, 'nextCount' => null],
+    '次の範囲に候補がある（3km、20 件。リンクが出る）' => ['range' => 3, 'total' => 20, 'nextCount' => 7],
+    '施設が多く、次の範囲に候補がない（リンクが出ない）' => ['range' => 10, 'total' => 20, 'nextCount' => 0],
+    '最大の範囲（30km、0 件。リンクが出ない）' => ['range' => 30, 'total' => 0, 'nextCount' => null],
+];
+?>
+<?php foreach ($previewWidenCases as $previewWidenCase => $previewWidenValues) : ?>
+    <h3><?= h($previewWidenCase) ?></h3>
+    <?= $this->element('map_widen_range', $previewWidenValues) ?>
+<?php endforeach; ?>
+
+<h2 id="preview-map-reset">初期地点へ戻す（MAP-011）</h2>
+<ul>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-map-reset">初期の状態</a>
+        （下にリンクが出ない）
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+            'q' => 'カフェ',
+            'range' => '30',
+            'lat' => '35.659',
+            'lng' => '139.700',
+            'zoom' => '14',
+        ])) ?>#preview-map-reset">地図を動かしたあと</a>
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?' . http_build_query([
+            'prefecture' => '13',
+            'range' => '30',
+        ])) ?>#preview-map-reset">地域を選んで、範囲を広げたあと</a>
+    </li>
+</ul>
+<?= $this->element('map_reset_link') ?>
+
+<h2 id="preview-map-list">地図下部の施設一覧（MAP-012）</h2>
+<p>施設詳細はまだないので、施設名を押すと 404 になります。「地図で見る」は、E チームの JavaScript ができるまで隠れています。</p>
+<?= $this->element('map_facility_list', ['facilities' => [
+    [
+        'code' => 'K7M2QX',
+        'name' => 'こもれびカフェ',
+        'lat' => '35.665000',
+        'lng' => '139.703000',
+        'distance' => 0.74,
+        'category' => 'カフェ',
+        'expertRating' => 4.3,
+        'generalRating' => 3.3,
+        'hours' => '営業中 18:00まで',
+        'conditions' => ['小型犬', 'テラス席（条件付き）'],
+    ],
+    ['code' => 'B6C2DF', 'name' => '座標がない施設（出ない）', 'lat' => null, 'lng' => null],
+    ['code' => 'T4R8WY', 'name' => '情報が少ない施設', 'lat' => '35.640000', 'lng' => '139.710000'],
+    [
+        'code' => 'H3N9VZ',
+        'name' => '休業中の施設',
+        'lat' => '35.650000',
+        'lng' => '139.660000',
+        'distance' => 4.7,
+        'category' => '公園',
+        'generalRating' => 4,
+        'hours' => '営業中 21:00まで',
+        'conditions' => ['大型犬'],
+        'status' => FacilityStatuses::CLOSED,
+    ],
+]]) ?>
 
 <h2 id="preview-favorite-button">お気に入りボタンの初期表示（FAV-003）</h2>
 <?php
