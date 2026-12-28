@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * quiz_answers（クイズ個別回答履歴）テーブルの1件分を表す Entity です。
+ * この1件はクイズの1問ごとの回答内容です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;
@@ -17,7 +26,7 @@ use Cake\ORM\Entity;
  *
  * @property \App\Model\Entity\QuizAttempt $quiz_attempt
  * @property \App\Model\Entity\QuizQuestion $quiz_question
- * @property \App\Model\Entity\SelectedOption $selected_option
+ * @property \App\Model\Entity\QuizOption $selected_option
  */
 class QuizAnswer extends Entity
 {

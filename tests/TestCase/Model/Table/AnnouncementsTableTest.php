@@ -24,8 +24,8 @@ class AnnouncementsTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
+        'app.Users',
         'app.Announcements',
-        'app.CreatedByUsers',
     ];
 
     /**

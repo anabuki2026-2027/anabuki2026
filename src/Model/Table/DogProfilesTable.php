@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * dog_profiles（愛犬プロフィール）テーブルをあつかう Table クラスです。
+ * 会員ごとの愛犬のプロフィールの検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,22 +19,6 @@ use Cake\Validation\Validator;
 /**
  * DogProfiles Model
  *
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @property \App\Model\Table\DogBreedsTable&\Cake\ORM\Association\BelongsTo $DogBreeds
- * @property \App\Model\Table\DogSizesTable&\Cake\ORM\Association\BelongsTo $DogSizes
- * @method \App\Model\Entity\DogProfile newEmptyEntity()
- * @method \App\Model\Entity\DogProfile newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\DogProfile> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\DogProfile get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\DogProfile findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\DogProfile patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\DogProfile> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\DogProfile|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\DogProfile saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\DogProfile>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogProfile>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogProfile>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogProfile> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogProfile>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogProfile>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogProfile>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogProfile> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class DogProfilesTable extends Table

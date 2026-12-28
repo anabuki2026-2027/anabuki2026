@@ -25,7 +25,6 @@ class RegionsTableTest extends TestCase
      */
     protected array $fixtures = [
         'app.Regions',
-        'app.FacilityLocations',
     ];
 
     /**

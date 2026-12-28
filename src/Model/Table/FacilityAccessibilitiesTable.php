@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facility_accessibilities（施設バリアフリー情報）テーブルをあつかう Table クラスです。
+ * 段差やバリアフリー設備などの情報の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,21 +19,6 @@ use Cake\Validation\Validator;
 /**
  * FacilityAccessibilities Model
  *
- * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $ConfirmedByUsers
- * @method \App\Model\Entity\FacilityAccessibility newEmptyEntity()
- * @method \App\Model\Entity\FacilityAccessibility newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityAccessibility> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\FacilityAccessibility get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\FacilityAccessibility findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\FacilityAccessibility patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityAccessibility> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\FacilityAccessibility|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\FacilityAccessibility saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityAccessibility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityAccessibility>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityAccessibility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityAccessibility> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityAccessibility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityAccessibility>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityAccessibility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityAccessibility> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityAccessibilitiesTable extends Table
@@ -106,7 +100,10 @@ class FacilityAccessibilitiesTable extends Table
     {
         $rules->add($rules->isUnique(['facility_id']), ['errorField' => 'facility_id']);
         $rules->add($rules->existsIn(['facility_id'], 'Facilities'), ['errorField' => 'facility_id']);
-        $rules->add($rules->existsIn(['confirmed_by_user_id'], 'ConfirmedByUsers'), ['errorField' => 'confirmed_by_user_id']);
+        $rules->add(
+            $rules->existsIn(['confirmed_by_user_id'], 'ConfirmedByUsers'),
+            ['errorField' => 'confirmed_by_user_id'],
+        );
 
         return $rules;
     }

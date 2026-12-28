@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facility_categories（施設カテゴリマスタ）テーブルの1件分を表す Entity です。
+ * この1件は施設の種類（カテゴリ）です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

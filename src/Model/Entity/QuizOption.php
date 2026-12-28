@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * quiz_options（わんこ知識チェック選択肢）テーブルの1件分を表す Entity です。
+ * この1件はクイズの問題に用意された選択肢です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * report_action_histories（口コミ通報対応履歴）テーブルをあつかう Table クラスです。
+ * 口コミ通報に対する運営の対応履歴の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,22 +19,6 @@ use Cake\Validation\Validator;
 /**
  * ReportActionHistories Model
  *
- * @property \App\Model\Table\ReviewReportsTable&\Cake\ORM\Association\BelongsTo $ReviewReports
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @method \App\Model\Entity\ReportActionHistory newEmptyEntity()
- * @method \App\Model\Entity\ReportActionHistory newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\ReportActionHistory> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\ReportActionHistory get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\ReportActionHistory findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\ReportActionHistory patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\ReportActionHistory> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\ReportActionHistory|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\ReportActionHistory saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\ReportActionHistory>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReportActionHistory>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ReportActionHistory>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReportActionHistory> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ReportActionHistory>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReportActionHistory>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ReportActionHistory>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ReportActionHistory> deleteManyOrFail(iterable $entities, array $options = [])
- * *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ReportActionHistoriesTable extends Table

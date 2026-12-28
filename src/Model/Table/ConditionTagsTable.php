@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * condition_tags（条件タグマスタ）テーブルをあつかう Table クラスです。
+ * 施設が対応する条件のタグ（設備やルールなど）の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,20 +19,6 @@ use Cake\Validation\Validator;
 /**
  * ConditionTags Model
  *
- * @property \App\Model\Table\FacilityConditionTagsTable&\Cake\ORM\Association\HasMany $FacilityConditionTags
- * @method \App\Model\Entity\ConditionTag newEmptyEntity()
- * @method \App\Model\Entity\ConditionTag newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\ConditionTag> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\ConditionTag get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\ConditionTag findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\ConditionTag patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\ConditionTag> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\ConditionTag|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\ConditionTag saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\ConditionTag>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ConditionTag>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ConditionTag>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ConditionTag> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ConditionTag>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ConditionTag>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\ConditionTag>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\ConditionTag> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class ConditionTagsTable extends Table

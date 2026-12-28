@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facility_dog_sizes（施設対応犬サイズ中間テーブル）の1件分を表す Entity です。
+ * この1件は施設が受け入れる犬サイズの組み合わせ（中間テーブル）です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

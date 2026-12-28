@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * quiz_answers（クイズ個別回答履歴）テーブルをあつかう Table クラスです。
+ * クイズの1問ごとの回答内容の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,23 +19,6 @@ use Cake\Validation\Validator;
 /**
  * QuizAnswers Model
  *
- * @property \App\Model\Table\QuizAttemptsTable&\Cake\ORM\Association\BelongsTo $QuizAttempts
- * @property \App\Model\Table\QuizQuestionsTable&\Cake\ORM\Association\BelongsTo $QuizQuestions
- * @property \App\Model\Table\QuizOptionsTable&\Cake\ORM\Association\BelongsTo $SelectedOptions
- * @method \App\Model\Entity\QuizAnswer newEmptyEntity()
- * @method \App\Model\Entity\QuizAnswer newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\QuizAnswer> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\QuizAnswer get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\QuizAnswer findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\QuizAnswer patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\QuizAnswer> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\QuizAnswer|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\QuizAnswer saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\QuizAnswer>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAnswer>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\QuizAnswer>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAnswer> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\QuizAnswer>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAnswer>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\QuizAnswer>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\QuizAnswer> deleteManyOrFail(iterable $entities, array $options = [])
- * *
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class QuizAnswersTable extends Table
@@ -101,10 +93,19 @@ class QuizAnswersTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['quiz_attempt_id', 'quiz_question_id']), ['errorField' => 'quiz_attempt_id', 'message' => __('This combination of quiz_attempt_id and quiz_question_id already exists')]);
+        $rules->add(
+            $rules->isUnique(['quiz_attempt_id', 'quiz_question_id']),
+            [
+                'errorField' => 'quiz_attempt_id',
+                'message' => __('This combination of quiz_attempt_id and quiz_question_id already exists'),
+            ],
+        );
         $rules->add($rules->existsIn(['quiz_attempt_id'], 'QuizAttempts'), ['errorField' => 'quiz_attempt_id']);
         $rules->add($rules->existsIn(['quiz_question_id'], 'QuizQuestions'), ['errorField' => 'quiz_question_id']);
-        $rules->add($rules->existsIn(['selected_option_id'], 'SelectedOptions'), ['errorField' => 'selected_option_id']);
+        $rules->add(
+            $rules->existsIn(['selected_option_id'], 'SelectedOptions'),
+            ['errorField' => 'selected_option_id'],
+        );
 
         return $rules;
     }

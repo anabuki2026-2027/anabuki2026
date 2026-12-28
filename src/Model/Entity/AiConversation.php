@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * ai_conversations（AI会話ヘッダー）テーブルの1件分を表す Entity です。
+ * この1件はAI相談の会話単位（セッションごとのタイトルなど）です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

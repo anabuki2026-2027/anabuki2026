@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * dog_profiles（愛犬プロフィール）テーブルの1件分を表す Entity です。
+ * この1件は会員ごとの愛犬のプロフィールです。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

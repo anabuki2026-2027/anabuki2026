@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facility_managers（施設管理者紐付け）テーブルをあつかう Table クラスです。
+ * 施設と管理者（会員）の紐付けの検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,21 +19,6 @@ use Cake\Validation\Validator;
 /**
  * FacilityManagers Model
  *
- * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
- * @property \App\Model\Table\UsersTable&\Cake\ORM\Association\BelongsTo $Users
- * @method \App\Model\Entity\FacilityManager newEmptyEntity()
- * @method \App\Model\Entity\FacilityManager newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityManager> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\FacilityManager get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\FacilityManager findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\FacilityManager patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityManager> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\FacilityManager|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\FacilityManager saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityManager>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityManager>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityManager>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityManager> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityManager>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityManager>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityManager>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityManager> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityManagersTable extends Table
@@ -86,7 +80,13 @@ class FacilityManagersTable extends Table
      */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->isUnique(['facility_id', 'user_id']), ['errorField' => 'facility_id', 'message' => __('This combination of facility_id and user_id already exists')]);
+        $rules->add(
+            $rules->isUnique(['facility_id', 'user_id']),
+            [
+                'errorField' => 'facility_id',
+                'message' => __('This combination of facility_id and user_id already exists'),
+            ],
+        );
         $rules->add($rules->existsIn(['facility_id'], 'Facilities'), ['errorField' => 'facility_id']);
         $rules->add($rules->existsIn(['user_id'], 'Users'), ['errorField' => 'user_id']);
 

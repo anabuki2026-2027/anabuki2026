@@ -24,9 +24,7 @@ class QuizQuestionsTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.QuizQuestions',
-        'app.QuizAnswers',
-        'app.QuizOptions',
+
     ];
 
     /**

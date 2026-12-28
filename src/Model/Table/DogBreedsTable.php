@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * dog_breeds（犬種マスタ）テーブルをあつかう Table クラスです。
+ * 犬種の名前と表示順の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,20 +19,6 @@ use Cake\Validation\Validator;
 /**
  * DogBreeds Model
  *
- * @property \App\Model\Table\DogProfilesTable&\Cake\ORM\Association\HasMany $DogProfiles
- * @method \App\Model\Entity\DogBreed newEmptyEntity()
- * @method \App\Model\Entity\DogBreed newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\DogBreed> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\DogBreed get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\DogBreed findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\DogBreed patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\DogBreed> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\DogBreed|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\DogBreed saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\DogBreed>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogBreed>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogBreed>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogBreed> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogBreed>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogBreed>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\DogBreed>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\DogBreed> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class DogBreedsTable extends Table

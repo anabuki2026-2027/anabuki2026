@@ -24,7 +24,6 @@ class PasswordResetTokensTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.PasswordResetTokens',
         'app.Users',
     ];
 

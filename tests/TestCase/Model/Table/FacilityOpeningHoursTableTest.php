@@ -24,7 +24,7 @@ class FacilityOpeningHoursTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.FacilityOpeningHours',
+        'app.FacilityCategories',
         'app.Facilities',
     ];
 

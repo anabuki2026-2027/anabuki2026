@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facilities（施設基本情報）テーブルをあつかう Table クラスです。
+ * 施設の名称・概要などの基本情報の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,27 +19,6 @@ use Cake\Validation\Validator;
 /**
  * Facilities Model
  *
- * @property \App\Model\Table\FacilityCategoriesTable&\Cake\ORM\Association\BelongsTo $FacilityCategories
- * @property \App\Model\Table\FacilityAccessibilitiesTable&\Cake\ORM\Association\HasOne $FacilityAccessibilities
- * @property \App\Model\Table\FacilityLocationsTable&\Cake\ORM\Association\HasOne $FacilityLocations
- * @property \App\Model\Table\FacilityPetConditionsTable&\Cake\ORM\Association\HasOne $FacilityPetConditions
- * @property \App\Model\Table\FacilityManagersTable&\Cake\ORM\Association\HasMany $FacilityManagers
- * @property \App\Model\Table\FacilityOpeningHoursTable&\Cake\ORM\Association\HasMany $FacilityOpeningHours
- * @property \App\Model\Table\FacilityPhotosTable&\Cake\ORM\Association\HasMany $FacilityPhotos
- * @property \App\Model\Table\FacilitySpecialHoursTable&\Cake\ORM\Association\HasMany $FacilitySpecialHours
- * @method \App\Model\Entity\Facility newEmptyEntity()
- * @method \App\Model\Entity\Facility newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\Facility> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\Facility get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\Facility findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\Facility patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\Facility> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\Facility|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\Facility saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\Facility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Facility>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Facility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Facility> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Facility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Facility>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Facility>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Facility> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilitiesTable extends Table
@@ -171,7 +159,10 @@ class FacilitiesTable extends Table
     public function buildRules(RulesChecker $rules): RulesChecker
     {
         $rules->add($rules->isUnique(['facility_code']), ['errorField' => 'facility_code']);
-        $rules->add($rules->existsIn(['facility_category_id'], 'FacilityCategories'), ['errorField' => 'facility_category_id']);
+        $rules->add(
+            $rules->existsIn(['facility_category_id'], 'FacilityCategories'),
+            ['errorField' => 'facility_category_id'],
+        );
 
         return $rules;
     }

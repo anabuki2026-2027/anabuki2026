@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * search_synonyms（AI相談表記揺れマスタ）テーブルの1件分を表す Entity です。
+ * この1件はAI相談で表記が揺れる言葉の統一ルールです。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

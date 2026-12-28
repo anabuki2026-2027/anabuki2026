@@ -24,7 +24,6 @@ class EmailVerificationTokensTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.EmailVerificationTokens',
         'app.Users',
     ];
 

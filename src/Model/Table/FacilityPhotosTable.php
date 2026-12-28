@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * facility_photos（施設写真）テーブルをあつかう Table クラスです。
+ * 施設の写真ファイルと表示順の検索・保存や入力チェックを行います。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Table;
 
 use Cake\ORM\RulesChecker;
@@ -10,20 +19,6 @@ use Cake\Validation\Validator;
 /**
  * FacilityPhotos Model
  *
- * @property \App\Model\Table\FacilitiesTable&\Cake\ORM\Association\BelongsTo $Facilities
- * @method \App\Model\Entity\FacilityPhoto newEmptyEntity()
- * @method \App\Model\Entity\FacilityPhoto newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityPhoto> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\FacilityPhoto get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\FacilityPhoto findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\FacilityPhoto patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\FacilityPhoto> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\FacilityPhoto|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\FacilityPhoto saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityPhoto>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPhoto>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityPhoto>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPhoto> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityPhoto>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPhoto>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\FacilityPhoto>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\FacilityPhoto> deleteManyOrFail(iterable $entities, array $options = [])
  * @mixin \Cake\ORM\Behavior\TimestampBehavior
  */
 class FacilityPhotosTable extends Table

@@ -15,8 +15,11 @@ class Initial extends BaseMigration
      */
     public function up(): void
     {
+        // SQLite では biginteger の autoIncrement が PRIMARY KEY にならないため integer を使う
+        $isSqlite = $this->getAdapter()->getConnection()->getDriver() instanceof \Cake\Database\Driver\Sqlite;
+
         $this->table('ai_conversations', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'AI会話ヘッダー', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -52,16 +55,16 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('session_key')
-                    ->setName('idx_ac_session')
+                    ->setName('idx_ai_conversations_ac_session')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_ac_user')
+                    ->setName('idx_ai_conversations_ac_user')
             )
             ->create();
 
         $this->table('ai_messages', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'AI発言履歴', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -100,12 +103,12 @@ class Initial extends BaseMigration
                         'ai_conversation_id',
                         'created',
                     ])
-                    ->setName('idx_am_conv_created')
+                    ->setName('idx_ai_messages_am_conv_created')
             )
             ->create();
 
         $this->table('ai_usage_logs', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'AI利用・トークン監査ログ', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -154,16 +157,16 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('created')
-                    ->setName('idx_aul_created')
+                    ->setName('idx_ai_usage_logs_aul_created')
             )
             ->addIndex(
                 $this->index('ai_conversation_id')
-                    ->setName('fk_aul_ac')
+                    ->setName('idx_ai_usage_logs_aul_ac')
             )
             ->create();
 
         $this->table('announcements', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'お知らせ管理', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -233,16 +236,16 @@ class Initial extends BaseMigration
                         'publish_start',
                         'publish_end',
                     ])
-                    ->setName('idx_anc_status_period')
+                    ->setName('idx_announcements_anc_status_period')
             )
             ->addIndex(
                 $this->index('created_by_user_id')
-                    ->setName('fk_anc_user')
+                    ->setName('idx_announcements_anc_user')
             )
             ->create();
 
         $this->table('audit_logs', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '運営変更履歴・監査ログ', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -298,15 +301,15 @@ class Initial extends BaseMigration
                         'target_table',
                         'target_id',
                     ])
-                    ->setName('idx_al_target')
+                    ->setName('idx_audit_logs_al_target')
             )
             ->addIndex(
                 $this->index('created')
-                    ->setName('idx_al_created')
+                    ->setName('idx_audit_logs_al_created')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_al_user')
+                    ->setName('idx_audit_logs_al_user')
             )
             ->create();
 
@@ -357,7 +360,7 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('code')
-                    ->setName('code')
+                    ->setName('idx_condition_tags_code')
                     ->setType('unique')
             )
             ->create();
@@ -397,13 +400,13 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('name')
-                    ->setName('name')
+                    ->setName('uq_dog_breeds_name')
                     ->setType('unique')
             )
             ->create();
 
         $this->table('dog_profiles', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '愛犬プロフィール', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -451,16 +454,16 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('user_id')
+                    ->setName('idx_dog_profiles_user_id')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('dog_breed_id')
-                    ->setName('fk_dp_breed')
+                    ->setName('idx_dog_profiles_dp_breed')
             )
             ->addIndex(
                 $this->index('dog_size_id')
-                    ->setName('fk_dp_size')
+                    ->setName('idx_dog_profiles_dp_size')
             )
             ->create();
 
@@ -500,7 +503,7 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('size_code')
-                    ->setName('size_code')
+                    ->setName('idx_dog_sizes_size_code')
                     ->setType('unique')
             )
             ->create();
@@ -510,7 +513,7 @@ class Initial extends BaseMigration
             'id' => false,
             'primary_key' => ['id'],
         ])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -547,17 +550,17 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('token_hash')
-                    ->setName('token_hash')
+                    ->setName('uq_email_verification_tokens_token_hash')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_evt_user')
+                    ->setName('idx_email_verification_tokens_evt_user_id')
             )
             ->create();
 
         $this->table('expert_application_documents', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '資格証明添付書類', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -599,12 +602,12 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('expert_application_id')
-                    ->setName('fk_ead_app')
+                    ->setName('idx_expert_application_documents_ead_app')
             )
             ->create();
 
         $this->table('expert_applications', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '専門家資格申請', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -673,24 +676,24 @@ class Initial extends BaseMigration
                         'qualification_id',
                         'certificate_number',
                     ])
-                    ->setName('idx_ea_qual_cert')
+                    ->setName('idx_expert_applications_ea_qual_cert')
             )
             ->addIndex(
                 $this->index('status')
-                    ->setName('idx_ea_status')
+                    ->setName('idx_expert_applications_ea_status')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_ea_user')
+                    ->setName('idx_expert_applications_ea_user')
             )
             ->addIndex(
                 $this->index('reviewer_user_id')
-                    ->setName('fk_ea_reviewer')
+                    ->setName('idx_expert_applications_ea_reviewer')
             )
             ->create();
 
         $this->table('expert_evaluations', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '専門家評価', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -776,16 +779,16 @@ class Initial extends BaseMigration
                         'facility_id',
                         'status',
                     ])
-                    ->setName('idx_ee_fac_status')
+                    ->setName('idx_expert_evaluations_ee_fac_status')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_ee_user')
+                    ->setName('idx_expert_evaluations_ee_user')
             )
             ->create();
 
         $this->table('facilities', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設基本情報', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -857,7 +860,7 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('facility_code')
-                    ->setName('facility_code')
+                    ->setName('idx_facilities_facility_code')
                     ->setType('unique')
             )
             ->addIndex(
@@ -865,16 +868,16 @@ class Initial extends BaseMigration
                         'status',
                         'facility_category_id',
                     ])
-                    ->setName('idx_fac_status_cat')
+                    ->setName('idx_facilities_fac_status_cat')
             )
             ->addIndex(
                 $this->index('facility_category_id')
-                    ->setName('fk_fac_cat')
+                    ->setName('idx_facilities_fac_cat')
             )
             ->create();
 
         $this->table('facility_accessibilities', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設バリアフリー情報', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -928,12 +931,12 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('facility_id')
-                    ->setName('facility_id')
+                    ->setName('uq_facility_accessibilities_facility_id')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('confirmed_by_user_id')
-                    ->setName('fk_fa_user')
+                    ->setName('idx_facility_accessibilities_fa_confirmed_by_user_id')
             )
             ->create();
 
@@ -967,13 +970,13 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('name')
-                    ->setName('name')
+                    ->setName('uq_facility_categories_name')
                     ->setType('unique')
             )
             ->create();
 
         $this->table('facility_condition_tags', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設条件タグ中間テーブル', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1001,17 +1004,17 @@ class Initial extends BaseMigration
                         'facility_id',
                         'condition_tag_id',
                     ])
-                    ->setName('uk_fct')
+                    ->setName('idx_facility_condition_tags_uk_fct')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('condition_tag_id')
-                    ->setName('idx_fct_tag')
+                    ->setName('idx_facility_condition_tags_fct_tag')
             )
             ->create();
 
         $this->table('facility_dog_sizes', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設対応犬サイズ中間テーブル', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1056,7 +1059,7 @@ class Initial extends BaseMigration
                         'facility_id',
                         'dog_size_id',
                     ])
-                    ->setName('uk_fac_dog_size')
+                    ->setName('idx_facility_dog_sizes_uk_fac_dog_size')
                     ->setType('unique')
             )
             ->addIndex(
@@ -1064,12 +1067,12 @@ class Initial extends BaseMigration
                         'dog_size_id',
                         'is_allowed',
                     ])
-                    ->setName('idx_fds_size_allowed')
+                    ->setName('idx_facility_dog_sizes_fds_size_allowed')
             )
             ->create();
 
         $this->table('facility_locations', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設位置情報・アクセス', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1156,7 +1159,7 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('facility_id')
-                    ->setName('facility_id')
+                    ->setName('idx_facility_locations_facility_id')
                     ->setType('unique')
             )
             ->addIndex(
@@ -1164,23 +1167,23 @@ class Initial extends BaseMigration
                         'prefecture',
                         'city',
                     ])
-                    ->setName('idx_fl_pref_city')
+                    ->setName('idx_facility_locations_fl_pref_city')
             )
             ->addIndex(
                 $this->index([
                         'latitude',
                         'longitude',
                     ])
-                    ->setName('idx_fl_latlng')
+                    ->setName('idx_facility_locations_fl_latlng')
             )
             ->addIndex(
                 $this->index('region_id')
-                    ->setName('fk_fl_region')
+                    ->setName('idx_facility_locations_fl_region')
             )
             ->create();
 
         $this->table('facility_managers', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設管理者紐付け', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1219,17 +1222,17 @@ class Initial extends BaseMigration
                         'facility_id',
                         'user_id',
                     ])
-                    ->setName('uk_fac_manager')
+                    ->setName('idx_facility_managers_uk_fac_manager')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_fm_user')
+                    ->setName('idx_facility_managers_fm_user')
             )
             ->create();
 
         $this->table('facility_opening_hours', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設営業時間 (通常)', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1286,12 +1289,12 @@ class Initial extends BaseMigration
                         'facility_id',
                         'day_of_week',
                     ])
-                    ->setName('idx_foh_fac_dow')
+                    ->setName('idx_facility_opening_hours_foh_fac_dow')
             )
             ->create();
 
         $this->table('facility_pet_conditions', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設同伴条件', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1351,13 +1354,13 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('facility_id')
-                    ->setName('facility_id')
+                    ->setName('uq_facility_pet_conditions_facility_id')
                     ->setType('unique')
             )
             ->create();
 
         $this->table('facility_photos', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '施設写真', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1408,7 +1411,7 @@ class Initial extends BaseMigration
                         'facility_id',
                         'display_order',
                     ])
-                    ->setName('idx_fp_fac_order')
+                    ->setName('idx_facility_photos_fp_fac_order')
             )
             ->create();
 
@@ -1417,7 +1420,7 @@ class Initial extends BaseMigration
             'id' => false,
             'primary_key' => ['id'],
         ])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1474,12 +1477,12 @@ class Initial extends BaseMigration
                         'facility_id',
                         'target_date',
                     ])
-                    ->setName('idx_fsh_fac_date')
+                    ->setName('idx_facility_special_hours_fsh_fac_date')
             )
             ->create();
 
         $this->table('favorites', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'お気に入り', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1513,7 +1516,7 @@ class Initial extends BaseMigration
                         'user_id',
                         'facility_id',
                     ])
-                    ->setName('uk_fav_user_fac')
+                    ->setName('idx_favorites_uk_fav_user_fac')
                     ->setType('unique')
             )
             ->addIndex(
@@ -1521,17 +1524,17 @@ class Initial extends BaseMigration
                         'visitor_key',
                         'facility_id',
                     ])
-                    ->setName('uk_fav_visitor_fac')
+                    ->setName('idx_favorites_uk_fav_visitor_fac')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('facility_id')
-                    ->setName('fk_fav_fac')
+                    ->setName('idx_favorites_fav_fac')
             )
             ->create();
 
         $this->table('login_audit_logs', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'ログイン監査ログ', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1571,23 +1574,23 @@ class Initial extends BaseMigration
                         'attempted_email',
                         'created',
                     ])
-                    ->setName('idx_lal_email_created')
+                    ->setName('idx_login_audit_logs_lal_email_created')
             )
             ->addIndex(
                 $this->index([
                         'ip_address',
                         'created',
                     ])
-                    ->setName('idx_lal_ip_created')
+                    ->setName('idx_login_audit_logs_lal_ip_created')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_lal_user')
+                    ->setName('idx_login_audit_logs_lal_user')
             )
             ->create();
 
         $this->table('password_reset_tokens', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'パスワード再設定トークン', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1624,12 +1627,12 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('token_hash')
-                    ->setName('token_hash')
+                    ->setName('uq_password_reset_tokens_token_hash')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_prt_user')
+                    ->setName('idx_password_reset_tokens_prt_user_id')
             )
             ->create();
 
@@ -1675,7 +1678,7 @@ class Initial extends BaseMigration
             ->create();
 
         $this->table('quiz_answers', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'クイズ個別回答履歴', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1715,21 +1718,21 @@ class Initial extends BaseMigration
                         'quiz_attempt_id',
                         'quiz_question_id',
                     ])
-                    ->setName('uk_qans_attempt_q')
+                    ->setName('idx_quiz_answers_uk_qans_attempt_q')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('quiz_question_id')
-                    ->setName('fk_qans_qq')
+                    ->setName('idx_quiz_answers_qans_qq')
             )
             ->addIndex(
                 $this->index('selected_option_id')
-                    ->setName('fk_qans_qo')
+                    ->setName('idx_quiz_answers_qans_qo')
             )
             ->create();
 
         $this->table('quiz_attempts', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'クイズ挑戦記録', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1772,16 +1775,16 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('visitor_key')
-                    ->setName('idx_qa_visitor')
+                    ->setName('idx_quiz_attempts_qa_visitor')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_qa_user')
+                    ->setName('idx_quiz_attempts_qa_user')
             )
             ->create();
 
         $this->table('quiz_options', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'わんこ知識チェック選択肢', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1822,12 +1825,12 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('quiz_question_id')
-                    ->setName('fk_qo_qq')
+                    ->setName('idx_quiz_options_qo_qq')
             )
             ->create();
 
         $this->table('quiz_questions', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'わんこ知識チェック問題', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1916,17 +1919,17 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('region_code')
-                    ->setName('region_code')
+                    ->setName('idx_regions_region_code')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('parent_id')
-                    ->setName('fk_reg_parent')
+                    ->setName('idx_regions_reg_parent')
             )
             ->create();
 
         $this->table('report_action_histories', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '口コミ通報対応履歴', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -1975,16 +1978,16 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('review_report_id')
-                    ->setName('fk_rah_rr')
+                    ->setName('idx_report_action_histories_rah_rr')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_rah_user')
+                    ->setName('idx_report_action_histories_rah_user')
             )
             ->create();
 
         $this->table('review_reports', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '口コミ通報管理', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -2041,7 +2044,7 @@ class Initial extends BaseMigration
                         'review_id',
                         'reporter_identifier',
                     ])
-                    ->setName('uk_rr_rev_rep')
+                    ->setName('idx_review_reports_uk_rr_rev_rep')
                     ->setType('unique')
             )
             ->addIndex(
@@ -2049,7 +2052,7 @@ class Initial extends BaseMigration
                         'expert_evaluation_id',
                         'reporter_identifier',
                     ])
-                    ->setName('uk_rr_ee_rep')
+                    ->setName('idx_review_reports_uk_rr_ee_rep')
                     ->setType('unique')
             )
             ->addIndex(
@@ -2057,12 +2060,12 @@ class Initial extends BaseMigration
                         'status',
                         'created',
                     ])
-                    ->setName('idx_rr_status')
+                    ->setName('idx_review_reports_rr_status')
             )
             ->create();
 
         $this->table('reviews', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '一般口コミ', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -2115,16 +2118,16 @@ class Initial extends BaseMigration
                         'status',
                         'created',
                     ])
-                    ->setName('idx_rev_fac_status')
+                    ->setName('idx_reviews_rev_fac_status')
             )
             ->addIndex(
                 $this->index('user_id')
-                    ->setName('fk_rev_user')
+                    ->setName('idx_reviews_rev_user')
             )
             ->create();
 
         $this->table('search_synonyms', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => 'AI相談表記揺れマスタ', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -2163,13 +2166,13 @@ class Initial extends BaseMigration
                         'keyword',
                         'category_type',
                     ])
-                    ->setName('uk_ss_keyword_cat')
+                    ->setName('idx_search_synonyms_uk_ss_keyword_cat')
                     ->setType('unique')
             )
             ->create();
 
         $this->table('users', ['engine' => 'InnoDB', 'collation' => 'utf8mb4_unicode_ci', 'comment' => '会員・運営統合テーブル', 'id' => false, 'primary_key' => ['id']])
-            ->addColumn('id', 'biginteger', [
+            ->addColumn('id', $isSqlite ? 'integer' : 'biginteger', [
                 'autoIncrement' => true,
                 'default' => null,
                 'limit' => null,
@@ -2229,12 +2232,12 @@ class Initial extends BaseMigration
             ])
             ->addIndex(
                 $this->index('public_user_id')
-                    ->setName('public_user_id')
+                    ->setName('idx_users_public_user_id')
                     ->setType('unique')
             )
             ->addIndex(
                 $this->index('email')
-                    ->setName('email')
+                    ->setName('idx_users_email')
                     ->setType('unique')
             )
             ->addIndex(
@@ -2704,16 +2707,18 @@ class Initial extends BaseMigration
             )
             ->update();
 
-        // CHECK 制約（MySQL 8.0.16 以降で有効。Migrations のバージョン差異を避けるため生 SQL で追加）
-        $this->execute('ALTER TABLE regions ADD CONSTRAINT chk_reg_level CHECK (level IN (1, 2))');
-        $this->execute('ALTER TABLE facility_opening_hours ADD CONSTRAINT chk_foh_dow CHECK (day_of_week BETWEEN 0 AND 7)');
-        $this->execute('ALTER TABLE reviews ADD CONSTRAINT chk_rev_rating CHECK (rating BETWEEN 1.0 AND 5.0)');
-        $this->execute(
-            'ALTER TABLE expert_evaluations ADD CONSTRAINT chk_ee_ratings CHECK ('
-            . 'rating_safety BETWEEN 1.0 AND 5.0 AND rating_comfort BETWEEN 1.0 AND 5.0 '
-            . 'AND rating_cleanliness BETWEEN 1.0 AND 5.0 AND rating_equipment BETWEEN 1.0 AND 5.0 '
-            . 'AND rating_service BETWEEN 1.0 AND 5.0)'
-        );
+        // CHECK 制約（MySQL 8.0.16 以降で有効。SQLite は ALTER TABLE で制約を追加できないためスキップ）
+        if (!$this->getAdapter()->getConnection()->getDriver() instanceof \Cake\Database\Driver\Sqlite) {
+            $this->execute('ALTER TABLE regions ADD CONSTRAINT chk_reg_level CHECK (level IN (1, 2))');
+            $this->execute('ALTER TABLE facility_opening_hours ADD CONSTRAINT chk_foh_dow CHECK (day_of_week BETWEEN 0 AND 7)');
+            $this->execute('ALTER TABLE reviews ADD CONSTRAINT chk_rev_rating CHECK (rating BETWEEN 1.0 AND 5.0)');
+            $this->execute(
+                'ALTER TABLE expert_evaluations ADD CONSTRAINT chk_ee_ratings CHECK ('
+                . 'rating_safety BETWEEN 1.0 AND 5.0 AND rating_comfort BETWEEN 1.0 AND 5.0 '
+                . 'AND rating_cleanliness BETWEEN 1.0 AND 5.0 AND rating_equipment BETWEEN 1.0 AND 5.0 '
+                . 'AND rating_service BETWEEN 1.0 AND 5.0)'
+            );
+        }
     }
 
     /**

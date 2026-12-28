@@ -24,8 +24,6 @@ class ReportActionHistoriesTableTest extends TestCase
      * @var array<string>
      */
     protected array $fixtures = [
-        'app.ReportActionHistories',
-        'app.ReviewReports',
         'app.Users',
     ];
 

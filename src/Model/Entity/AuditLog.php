@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * 【このファイルは？】
+ * audit_logs（運営変更履歴・監査ログ）テーブルの1件分を表す Entity です。
+ * この1件は運営が行ったデータ変更の履歴です。
+ *
+ * 【担当】B チーム
+ * 【くわしく】docs/FILES.md
+ */
+
 namespace App\Model\Entity;
 
 use Cake\ORM\Entity;

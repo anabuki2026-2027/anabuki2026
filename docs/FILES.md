@@ -533,7 +533,9 @@ PowerShell で `docker compose exec web composer test` を実行すると動き�
 | `schema.sql` | チェック用のデータベースの表を書く場所。今は使っていない。 | 👀 |
 | `TestCase/ApplicationTest.php` | `src/Application.php` がちゃんと動くかのチェック。 | G |
 | `TestCase/Controller/PagesControllerTest.php` | `PagesController` のチェック。トップページが表示されるか、ないページでちゃんとエラーになるか、などを確かめる。 | G |
-| `Fixture/` | チェックで使う「ためしのデータ」を入れるフォルダ。今は空っぽ。どんなデータが必要かは F チームと相談する。 | G |
+| `Fixture/` | チェックで使う「ためしのデータ」を入れるフォルダ。マイグレーションの表ごとに 1 つずつある。 | G |
+| `Fixture/AiUsageLogsFixture.php` | `ai_usage_logs` のチェック用データ。 | G |
+| `Fixture/ExpertApplicationDocumentsFixture.php` | `expert_application_documents` のチェック用データ。 | G |
 | `TestCase/` の中の空のフォルダ | 新しく作ったプログラムのチェックを入れる場所。`src/` と同じ形にそろえる。 | G |
 
 > 例：D チームが `src/Controller/UsersController.php` を作ったら、
