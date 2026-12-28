@@ -85,7 +85,7 @@ Model・View・Controller の 3 つの関係は、レストランにたとえる
 | **C** | View | `templates/`、`src/View/` |
 | **D** | Controller | `src/Controller/` |
 | **E** | デザイン | `webroot/css/`、`webroot/img/`、`webroot/font/` |
-| **F** | DB（データベース） | `config/Migrations/`、`config/Seeds/`（どちらもこれから作る） |
+| **F** | DB（データベース） | `config/Migrations/`、`config/Seeds/`（Seeds はこれから作る） |
 | **G** | テスト | `tests/` |
 
 ### 担当欄の見かた
@@ -211,7 +211,8 @@ A チームは、この流れ全体を見守り、設定やルールを管理し
 | `routes.php` | **URL の案内表**。「この URL が開かれたら、この Controller の出番」と決めている。新しい URL を作りたいときは、D が A に相談する。 | A・D |
 | `schema/i18n.sql` | 翻訳機能を使うときに必要なデータベースの表。今は使っていない。 | 👀 |
 | `schema/sessions.sql` | ログイン状態をデータベースに保存するときに必要な表。今は使っていない。 | 👀 |
-| `Migrations/`（まだない） | **データベースの表を作る・変えるためのファイル**を入れるフォルダ。`bin/cake bake migration ○○` を実行すると自動で作られる。 | F |
+| `Migrations/` | **データベースの表を作る・変えるためのファイル**を入れるフォルダ。`bin/cake bake migration ○○` を実行すると自動で作られる。 | F |
+| `Migrations/20261209010521_Initial.php` | 最初の 38 個の表（施設・評価・会員・お気に入りなど）をまとめて作るマイグレーション。 | F |
 | `Seeds/`（まだない） | データベースに最初から入れておくデータ（ためしの会員など）を書くフォルダ。 | F |
 
 `plugins.php` に入っている追加機能：
