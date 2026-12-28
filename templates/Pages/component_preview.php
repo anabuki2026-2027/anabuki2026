@@ -590,12 +590,17 @@
  * 画面の幅をスマートフォンくらい（390px）にせまくしても、説明の全文が読めることを見る。
  *
  * 【絞り込みパネルを開く（SRC-005）の確認】
- * ・ページの下の「絞り込みパネルを開く」で 2 つのリンクを押し、件数が「なし」と「5 件選択中」に変わることを見る。
+ * ・ページの下の「絞り込みパネルを開く・すべて解除」で 2 つのリンクを押し、件数が「なし」と「5 件選択中」に変わることを見る。
  *   キーワード（q）と並び順（sort）は、件数に入らない。
  * ・E チームの JavaScript ができるまでは、開くボタンは hidden で見えず、パネルはいつもページの中に出る。
  * ・狭い画面のパネルの外わくは、F12 で開発者ツールの Console を開き
  *   「document.getElementById('search-filter-dialog').showModal()」で見る（中身を移す処理がまだないので「閉じる」だけが出る）。
  *   Escape キーで閉じる。
+ *
+ * 【すべて解除（SRC-013）の確認】
+ * ページの下の「絞り込みパネルを開く・すべて解除」で「条件 5 件」のリンクを押してから、パネルの見出しの横の「すべて解除」に
+ * マウスを乗せて、行き先の URL が /search だけ（? のあとの条件がない）であることを見る。
+ * 施設検索の画面はまだないので、押すとエラーの画面になる。
  */
 
 use App\View\AdminSections;
@@ -2334,7 +2339,7 @@ $previewNoticeValues = [
 </p>
 <?= $this->element('search_guide') ?>
 
-<h2 id="preview-search-filter">絞り込みパネルを開く（SRC-005）</h2>
+<h2 id="preview-search-filter">絞り込みパネルを開く・すべて解除（SRC-005・SRC-013）</h2>
 <?php
 $previewFilterQuery = http_build_query([
     'q' => 'カフェ',
@@ -2379,6 +2384,9 @@ $previewFilterParams = $this->getRequest()->getQueryParams();
 </fieldset>
 <?php $this->end(); ?>
 <form method="get" action="<?= $this->Url->build('/pages/component_preview') ?>#preview-search-filter">
-    <?= $this->element('search_filter_panel', ['content' => $this->fetch('previewSearchFilterFields')]) ?>
+    <?= $this->element('search_filter_panel', [
+        'content' => $this->fetch('previewSearchFilterFields'),
+        'headerActions' => $this->element('search_reset_link'),
+    ]) ?>
     <button type="submit">送って戻る（確認用）</button>
 </form>
