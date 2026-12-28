@@ -621,6 +621,11 @@
  * ・2 枚目：情報がない。「名称未登録」「営業時間を確認してください」「未評価」「同伴条件は確認中です」が出て、リンクはない。
  * ・3 枚目：休業中。営業時間と対応条件が出ない。
  * ・4 枚目：画像の場所がまちがっている。差しかえは E チームの JavaScript ができるまで動かない。
+ *
+ * 【検索結果0件表示（SRC-021）の確認】
+ * ページの下の「検索結果0件表示」で、条件があるときと、条件がないときの 2 つを見る。
+ * 条件があるときだけ「条件をリセット」が出て、行き先が /search だけ（? のあとの条件がない）なら正しい。
+ * 施設検索の画面はまだないので、押すとエラーの画面になる。
  */
 
 use App\View\AdminSections;
@@ -2482,3 +2487,9 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
     ],
     ['id' => 5005, 'code' => 'D1D1D1', 'name' => '下書きの施設', 'status' => FacilityStatuses::DRAFT],
 ]]) ?>
+
+<h2 id="preview-search-empty">検索結果0件表示（SRC-021）</h2>
+<p>条件があるとき</p>
+<?= $this->element('search_empty', ['filters' => ['q' => 'カフェ', 'access' => ['toilet']]]) ?>
+<p>条件がなく、施設が 1 件もないとき（並び順は条件に数えない）</p>
+<?= $this->element('search_empty', ['filters' => ['sort' => 'recommended']]) ?>
