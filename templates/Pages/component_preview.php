@@ -584,6 +584,10 @@
  *     document.querySelector('[data-toast-list="status"]').append(toast);
  *
  *   警告・エラーは、"success" を "warning"・"error" に、"status" を "alert" にかえる。
+ *
+ * 【施設検索の画面見出し（SRC-001）の確認】
+ * ページの下の「施設検索の画面見出し」で、「お店を探す」の見出しと、検索対象・検索方法の説明が出ることを見る。
+ * 画面の幅をスマートフォンくらい（390px）にせまくしても、説明の全文が読めることを見る。
  */
 
 use App\View\AdminSections;
@@ -2315,3 +2319,9 @@ $previewNoticeValues = [
 <?php else : ?>
     <?= $this->element('admin_notice_form') ?>
 <?php endif; ?>
+
+<h2 id="preview-search-guide">施設検索の画面見出し（SRC-001）</h2>
+<p>
+    確認用なので、このページには「お店を探す」の大きい見出し（h1）が出ます。本番の施設検索画面では、この部品を 1 つだけ置きます。
+</p>
+<?= $this->element('search_guide') ?>
