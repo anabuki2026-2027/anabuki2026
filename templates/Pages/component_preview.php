@@ -588,6 +588,14 @@
  * 【施設検索の画面見出し（SRC-001）の確認】
  * ページの下の「施設検索の画面見出し」で、「お店を探す」の見出しと、検索対象・検索方法の説明が出ることを見る。
  * 画面の幅をスマートフォンくらい（390px）にせまくしても、説明の全文が読めることを見る。
+ *
+ * 【絞り込みパネルを開く（SRC-005）の確認】
+ * ・ページの下の「絞り込みパネルを開く」で 2 つのリンクを押し、件数が「なし」と「5 件選択中」に変わることを見る。
+ *   キーワード（q）と並び順（sort）は、件数に入らない。
+ * ・E チームの JavaScript ができるまでは、開くボタンは hidden で見えず、パネルはいつもページの中に出る。
+ * ・狭い画面のパネルの外わくは、F12 で開発者ツールの Console を開き
+ *   「document.getElementById('search-filter-dialog').showModal()」で見る（中身を移す処理がまだないので「閉じる」だけが出る）。
+ *   Escape キーで閉じる。
  */
 
 use App\View\AdminSections;
@@ -2325,3 +2333,52 @@ $previewNoticeValues = [
     確認用なので、このページには「お店を探す」の大きい見出し（h1）が出ます。本番の施設検索画面では、この部品を 1 つだけ置きます。
 </p>
 <?= $this->element('search_guide') ?>
+
+<h2 id="preview-search-filter">絞り込みパネルを開く（SRC-005）</h2>
+<?php
+$previewFilterQuery = http_build_query([
+    'q' => 'カフェ',
+    'prefecture' => 'tokyo',
+    'categories' => ['cafe', 'park'],
+    'sizes' => ['small'],
+    'openNow' => '1',
+    'sort' => 'recommended',
+]);
+$previewFilterUrl = $this->Url->build('/pages/component_preview?' . $previewFilterQuery);
+$previewFilterParams = $this->getRequest()->getQueryParams();
+?>
+<ul>
+    <li><a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-search-filter">条件なし</a></li>
+    <li><a href="<?= $previewFilterUrl ?>#preview-search-filter">条件 5 件（ほかにキーワードと並び順）</a></li>
+</ul>
+<?php // 入力欄は、パネルの外わくを見るための仮の例（本番の入力欄は SRC-006〜SRC-012 で作る）。 ?>
+<?php $this->start('previewSearchFilterFields'); ?>
+<p>
+    <label for="preview-filter-prefecture">エリア（仮）</label>
+    <select id="preview-filter-prefecture" name="prefecture">
+        <option value="">すべての都道府県</option>
+        <option value="tokyo" <?= ($previewFilterParams['prefecture'] ?? '') === 'tokyo' ? 'selected' : '' ?>>
+            東京都
+        </option>
+    </select>
+</p>
+<fieldset>
+    <legend>カテゴリ（仮）</legend>
+    <?php foreach (['cafe' => 'カフェ', 'park' => '公園'] as $previewFilterValue => $previewFilterLabel) : ?>
+        <?php $previewFilterOn = in_array($previewFilterValue, (array)($previewFilterParams['categories'] ?? []), true); ?>
+        <label>
+            <input
+                type="checkbox"
+                name="categories[]"
+                value="<?= h($previewFilterValue) ?>"
+                <?= $previewFilterOn ? 'checked' : '' ?>
+            >
+            <?= h($previewFilterLabel) ?>
+        </label>
+    <?php endforeach; ?>
+</fieldset>
+<?php $this->end(); ?>
+<form method="get" action="<?= $this->Url->build('/pages/component_preview') ?>#preview-search-filter">
+    <?= $this->element('search_filter_panel', ['content' => $this->fetch('previewSearchFilterFields')]) ?>
+    <button type="submit">送って戻る（確認用）</button>
+</form>
