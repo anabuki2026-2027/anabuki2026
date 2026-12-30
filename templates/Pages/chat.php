@@ -2,7 +2,7 @@
 /*
  * 【このファイルは？】
  * AI 相談画面（SCR-005）。今は、画面の見出し、表示切り替え（リスト・地図・AI）、提供状態・注意事項などの案内を出す。
- * 相談を使えるときだけ、会話履歴と、相談文の入力欄も出す。
+ * 相談を使えるときだけ、会話履歴、定型相談、相談文の入力欄も出す。
  * http://localhost:8765/chat で開く（src/Controller/ChatController.php が表示する）。
  *
  * 【担当】C チーム
@@ -16,6 +16,7 @@
  * @var array<string, mixed>|null $chatConditions 相談から整理し、確かめた検索条件。D チームから受け取る（まだ渡されていない）。
  *   形は templates/element/search_view_switch.php の conditions を見る。相談文は入れない
  * @var iterable<mixed>|null $chatMessages これまでの会話。D チームから受け取る（形は templates/element/chat_history.php）
+ * @var iterable<mixed>|null $chatPrompts 定型相談の文の一覧。D チームから受け取る（templates/element/chat_prompts.php の prompts）
  * @var string|null $chatInput 入力欄に最初に入れておく相談文。D チームから受け取る（templates/element/chat_form.php の value）
  * @var array<int|string, string>|string|null $chatErrors 相談文の入力エラー。D チームから受け取る
  * @var string|bool|null $chatFailure 相談の処理に失敗したときの案内。D チームから受け取る（chat_form.php の failure）
@@ -36,6 +37,7 @@ $isChatAvailable = isset($chatAvailable) && $chatAvailable === true;
         <?= $this->element('chat_notice', ['available' => $isChatAvailable]) ?>
         <?php if ($isChatAvailable) : ?>
             <?= $this->element('chat_history', ['messages' => $chatMessages ?? null]) ?>
+            <?= $this->element('chat_prompts', ['prompts' => $chatPrompts ?? null]) ?>
             <?= $this->element('chat_form', [
                 'value' => $chatInput ?? null,
                 'errors' => $chatErrors ?? null,

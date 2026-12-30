@@ -648,6 +648,11 @@
  * ・入力エラー：入力した文が残り、入力欄の下に理由が出て、入力欄に aria-invalid="true" が付く。
  * ・処理の失敗：入力した文が残り、もう一度送る案内と「条件でお店を探す」のリンクが出る。
  * 文字を入れて「送信」を押すと /chat が開く（送信を受け取る処理は D チームがこれから作るので、「準備中」の画面になる）。
+ *
+ * 【AI 相談の定型相談（AI-005）の確認】
+ * ページの下の「AI 相談の定型相談」で、相談の例が 3 つ出ることを見る（空の文と、同じ文の 2 つ目は出ない）。
+ * マウスを乗せて、行き先の URL が /chat?q=（相談文）#chat-message であることを見る。
+ * 押すと /chat が開く（q を入力欄に入れる処理は D チームがこれから作るので、「準備中」の画面になる）。
  */
 
 use App\View\AdminSections;
@@ -2559,3 +2564,12 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
     'failed' => ['value' => '大阪で大型犬と入れるカフェ', 'failure' => true],
     default => [],
 }) ?>
+
+<h2 id="preview-chat-prompts">AI 相談の定型相談（AI-005）</h2>
+<?= $this->element('chat_prompts', ['prompts' => [
+    '大阪で大型犬とカフェへ',
+    '店内で過ごせるカフェ',
+    '',
+    'ドッグランのある宿',
+    'ドッグランのある宿',
+]]) ?>
