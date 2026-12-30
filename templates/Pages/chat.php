@@ -2,6 +2,7 @@
 /*
  * 【このファイルは？】
  * AI 相談画面（SCR-005）。今は、画面の見出し、表示切り替え（リスト・地図・AI）、提供状態・注意事項などの案内を出す。
+ * 相談を使えるときだけ、会話履歴（最初のメッセージ）も出す。
  * http://localhost:8765/chat で開く（src/Controller/ChatController.php が表示する）。
  *
  * 【担当】C チーム
@@ -29,5 +30,8 @@ $isChatAvailable = isset($chatAvailable) && $chatAvailable === true;
     <?= $this->element('search_view_switch', ['current' => 'ai', 'conditions' => $chatConditions ?? null]) ?>
     <section class="chat-panel" aria-labelledby="chat-notice-title">
         <?= $this->element('chat_notice', ['available' => $isChatAvailable]) ?>
+        <?php if ($isChatAvailable) : ?>
+            <?= $this->element('chat_history') ?>
+        <?php endif; ?>
     </section>
 </div>

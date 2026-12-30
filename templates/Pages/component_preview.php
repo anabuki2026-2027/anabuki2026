@@ -636,6 +636,11 @@
  *   /search と /map だけで、相談文などの条件が付いていなければ正しい。「AI」には aria-current="page" が付く。
  * ・ページの下の「AI 相談の探し方切り替え」は、整理した条件があるときの例。「リスト」と「地図」の行き先に
  *   prefecture と sizes だけが付き、q が付いていなければ正しい。
+ *
+ * 【AI 相談の初期メッセージ（AI-003）の確認】
+ * ページの下の「AI 相談の初期メッセージ」で、挨拶と、エリア・お店の種類・犬のサイズ・ほしい設備の例が出ることを見る。
+ * F12 の開発者ツールの Elements で、外側の枠に role="log" と aria-live="polite" が付いていることを見る。
+ * http://localhost:8765/chat では、準備中の間は出ない。
  */
 
 use App\View\AdminSections;
@@ -2519,3 +2524,6 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
     'sizes' => ['large'],
     'sort' => 'recommended',
 ]]) ?>
+
+<h2 id="preview-chat-history">AI 相談の初期メッセージ（AI-003）</h2>
+<?= $this->element('chat_history') ?>
