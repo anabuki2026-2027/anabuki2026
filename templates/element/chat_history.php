@@ -11,17 +11,22 @@
 
 /**
  * @var \App\View\AppView $this
+ * @var iterable<mixed>|null $messages これまでの会話（古い順）。1 件は ['sender' => 'user' か 'assistant', 'text' => '文']。
+ *   D チームから受け取る。省略すると、最初のメッセージだけを出す
  */
+
+$messageList = isset($messages) && is_iterable($messages) ? $messages : [];
 
 /*
  * 使い方（AI 相談画面のファイル templates/Pages/chat.php。案内（chat_notice.php）の次に 1 つだけ置く）：
  *
  *    <?php if ($isChatAvailable) : ?>
- *        <?= $this->element('chat_history') ?>
+ *        <?= $this->element('chat_history', ['messages' => $chatMessages ?? null]) ?>
  *    <?php endif; ?>
  *
  * ・相談を始められるときだけ出す（AI-003「表示条件」）。準備中は出さない。
- * ・今は最初のメッセージだけを出す。続きの会話の表示・保持・自動スクロールは AI-015（#252）で足す。
+ * ・JavaScript がないときは、送信のたびにページ全体を開き直すので、messages の会話を最初のメッセージの下に並べる（AI-004）。
+ * ・会話をいつまで残すかの案内と、自動スクロールは AI-015（#252）で足す。
  *
  * 【読み上げ】
  * ・role="log" は「新しい内容が最後に足されていく記録」という意味。aria-live="polite" なので、
@@ -37,5 +42,11 @@
 <div class="chat-history" id="chat-history" role="log" aria-live="polite" aria-label="相談の会話履歴">
     <ol class="chat-history__list" data-chat-messages>
         <?= $this->element('chat_initial_message') ?>
+        <?php foreach ($messageList as $message) : ?>
+            <?= $this->element('chat_message', [
+                'sender' => $message['sender'] ?? null,
+                'text' => $message['text'] ?? null,
+            ]) ?>
+        <?php endforeach; ?>
     </ol>
 </div>

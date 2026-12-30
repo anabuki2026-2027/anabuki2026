@@ -641,6 +641,13 @@
  * ページの下の「AI 相談の初期メッセージ」で、挨拶と、エリア・お店の種類・犬のサイズ・ほしい設備の例が出ることを見る。
  * F12 の開発者ツールの Elements で、外側の枠に role="log" と aria-live="polite" が付いていることを見る。
  * http://localhost:8765/chat では、準備中の間は出ない。
+ *
+ * 【AI 相談の相談文入力・送信（AI-004）の確認】
+ * ページの下の「AI 相談の相談文入力・送信」のリンクで、最初の表示・入力エラー・処理の失敗を切り替えて見る。
+ * ・最初の表示：空のまま「送信」を押すと、ブラウザーが止めて案内を出す。Enter キーを押すと改行になり、送信されない。
+ * ・入力エラー：入力した文が残り、入力欄の下に理由が出て、入力欄に aria-invalid="true" が付く。
+ * ・処理の失敗：入力した文が残り、もう一度送る案内と「条件でお店を探す」のリンクが出る。
+ * 文字を入れて「送信」を押すと /chat が開く（送信を受け取る処理は D チームがこれから作るので、「準備中」の画面になる）。
  */
 
 use App\View\AdminSections;
@@ -2527,3 +2534,28 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
 
 <h2 id="preview-chat-history">AI 相談の初期メッセージ（AI-003）</h2>
 <?= $this->element('chat_history') ?>
+
+<h2 id="preview-chat-form">AI 相談の相談文入力・送信（AI-004）</h2>
+<?php $previewChatForm = $this->getRequest()->getQuery('chatForm'); ?>
+<ul>
+    <li><a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-chat-form">最初の表示</a></li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?chatForm=error') ?>#preview-chat-form">入力エラー</a>
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?chatForm=failed') ?>#preview-chat-form">処理の失敗</a>
+    </li>
+</ul>
+<p>会話履歴に足されるメッセージ</p>
+<ol>
+    <?= $this->element('chat_message', ['sender' => 'user', 'text' => "大阪で大型犬と入れるカフェ\n<b>テラス席</b>も"]) ?>
+    <?= $this->element('chat_message', ['sender' => 'assistant', 'text' => '1 件見つかりました。（確認用）']) ?>
+</ol>
+<?= $this->element('chat_form', match ($previewChatForm) {
+    'error' => [
+        'value' => "大阪で大型犬と\r\n入れるカフェ",
+        'errors' => ['maxLength' => '相談内容は 500 文字以内で入力してください。（確認用）'],
+    ],
+    'failed' => ['value' => '大阪で大型犬と入れるカフェ', 'failure' => true],
+    default => [],
+}) ?>
