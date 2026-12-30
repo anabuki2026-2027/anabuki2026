@@ -163,10 +163,55 @@ B チーム案:
 4. **カード用整形を用意**: Entity/配列から `facility_card.php` のキーへ変換する整形処理を用意する。N+1 を避けるため、一覧取得時に関連テーブルを `contain` / 集計する。
 5. **G とテスト観点を共有**: 正常検索、0 件、無効な条件、営業中判定、お気に入り判定、休業中表示の期待値を共有する。
 
+## 実装済みの B 側メソッド（土台）と D 側の呼び出し例
+
+`src/Model/Table/FacilitiesTable.php` に、次のメソッドを追加しました。
+
+| メソッド | 役割 |
+| --- | --- |
+| `findSearch(SelectQuery $query, array $filters = [], array $context = [])` | `Facilities.status` の絞り込み（公開相当 + 休業中）、`q` / `prefecture` / `categories` / `sizes` / `conditions` / `access` / `openNow` / `favorites` の絞り込み、並び順、関連の一括取得（`contain`）。 |
+| `normalizeSearchFilters(array $filters): array` | 検索条件の正規化（空白除去・重複除去・無効値の除外・`page` の丸め）。 |
+| `getSearchOptions(): array` | `$options` 用の `prefecture` / `categories` / `sizes` / `conditions` / `access` の「値 => 表示名」を DB から取得。 |
+
+CakePHP 5 のカスタム Finder は **名前付き引数** で呼びます。
+
+```php
+// D チームの Controller 例（疑似コード）
+$facilitiesTable = $this->fetchTable('Facilities');
+$options = $facilitiesTable->getSearchOptions();
+$filters = $this->request->getQueryParams();
+$context = [
+    'now' => new DateTimeImmutable(),       // openNow 判定用（省略時は dayOfWeek / time を指定）
+    'userId' => $this->Authentication->getIdentity()?->get('id'),
+    'visitorKey' => $this->request->getCookie('visitor_key'),
+];
+
+$query = $facilitiesTable->find('search', filters: $filters, context: $context);
+$totalCount = $query->count();
+$facilities = $query
+    ->limit(12)
+    ->page($facilitiesTable->normalizeSearchFilters($filters)['page'])
+    ->all()
+    ->toList();
+
+$this->set(compact('filters', 'options', 'facilities', 'totalCount', 'searchError'));
+```
+
+実装の前提・未確定点:
+
+- 対象ステータスは `FacilitiesTable::SEARCH_STATUSES = ['published', 'public', 'closed']` です。**`FacilitiesTable` のバリデーションは `published` 系、C 部品と `src/View/FacilityStatuses.php` は `public` 系** なので、どちらを正にするか D・F と確認が必要です。
+- `categories` / `sizes` / `conditions` は code と id の両方を受け付ける仮実装です（確定後に片方へ絞ります）。
+- `openNow` は `$context['now']`（または `dayOfWeek` + `time`）が渡されたときだけ絞り込みます。`facility_special_hours`（臨時休業・特別営業）は未対応です。
+- `favorites` は `$context['userId']` / `$context['visitorKey']` のどちらも無いとき、0 件になるようにしています。
+- `sort=rating` は評価の集計方法が決まるまでの仮実装（更新日順）です。
+- `getSearchOptions()` の `prefecture` は当面 `facility_locations.prefecture` の実データから作っています（`regions` マスタを使う場合は差し替え）。
+- カード用の整形（`facility_card.php` のキー変換）と `$totalCount` / `$searchError` の組み立ては、名前が確定した次の手順で実装します。
+
 ## D チームへの確認依頼
 
 - `conditions` のクエリ名をこのまま採用してよいか（`amenities` に変える場合は C 部品も同時変更）。
 - `prefecture` / `categories` / `sizes` / `conditions` / `access` の値を「code」で統一するか、「id」で統一するか。
+- `facilities.status` を `published` にするか `public` にするか（`FacilitiesTable` のバリデーションと C 部品 / `FacilityStatuses` が食い違っています）。
 - `favorites=1` のとき、ゲストは `visitor_key` を D が `$context` で渡す想定でよいか。
 - 検索失敗時の戻り値形式（例外を投げる / `['error' => ...]` を返す / Result 型）をどれにするか。
 - 1 ページ件数（12 件案）と `sort` の許可値・デフォルト値。
