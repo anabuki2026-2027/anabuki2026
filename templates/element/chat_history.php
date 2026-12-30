@@ -12,6 +12,7 @@
 /**
  * @var \App\View\AppView $this
  * @var iterable<mixed>|null $messages これまでの会話（古い順）。1 件は ['sender' => 'user' か 'assistant', 'text' => '文']。
+ *   回答には、提案するお店の 'facilities' も付けられる（chat_message.php）。
  *   D チームから受け取る。省略すると、最初のメッセージだけを出す
  */
 
@@ -46,6 +47,7 @@ $messageList = isset($messages) && is_iterable($messages) ? $messages : [];
             <?= $this->element('chat_message', [
                 'sender' => $message['sender'] ?? null,
                 'text' => $message['text'] ?? null,
+                'facilities' => $message['facilities'] ?? null,
             ]) ?>
         <?php endforeach; ?>
     </ol>

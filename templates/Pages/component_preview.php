@@ -653,6 +653,12 @@
  * ページの下の「AI 相談の定型相談」で、相談の例が 3 つ出ることを見る（空の文と、同じ文の 2 つ目は出ない）。
  * マウスを乗せて、行き先の URL が /chat?q=（相談文）#chat-message であることを見る。
  * 押すと /chat が開く（q を入力欄に入れる処理は D チームがこれから作るので、「準備中」の画面になる）。
+ *
+ * 【AI 相談の提案施設カード（AI-011）の確認】
+ * ページの下の「AI 相談の提案施設カード」に、カードが 2 枚出ることを見る（3 件目は休業中なので出ない）。
+ * ・1 枚目：情報がそろっている。一致した条件が 3 つ出て、「詳細を見る」の行き先が /facilities/U7T5BO だけ（? がない）。
+ * ・2 枚目：情報がない。「名称未登録」「未評価」と、条件を詳細で確認する案内が出て、リンクはない。
+ * 施設詳細の画面はまだないので、「詳細を見る」を押すと 404 になる。
  */
 
 use App\View\AdminSections;
@@ -2573,3 +2579,24 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
     'ドッグランのある宿',
     'ドッグランのある宿',
 ]]) ?>
+
+<h2 id="preview-chat-facilities">AI 相談の提案施設カード（AI-011）</h2>
+<ol>
+    <?= $this->element('chat_message', [
+        'sender' => 'assistant',
+        'text' => '大阪府・カフェ・大型犬の条件で見つかったお店です。（確認用）',
+        'facilities' => [
+            [
+                'code' => 'U7T5BO',
+                'name' => 'うつぼの森カフェ',
+                'region' => '大阪府 大阪市',
+                'category' => 'カフェ',
+                'matches' => ['大阪府', 'カフェ', '大型犬'],
+                'expertRating' => 4.4,
+                'generalRating' => '4.0',
+            ],
+            [],
+            ['code' => 'P4R8TN', 'name' => '休業中の施設', 'status' => FacilityStatuses::CLOSED],
+        ],
+    ]) ?>
+</ol>
