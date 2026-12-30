@@ -626,6 +626,10 @@
  * ページの下の「検索結果0件表示」で、条件があるときと、条件がないときの 2 つを見る。
  * 条件があるときだけ「条件をリセット」が出て、行き先が /search だけ（? のあとの条件がない）なら正しい。
  * 施設検索の画面はまだないので、押すとエラーの画面になる。
+ *
+ * 【AI 相談の画面見出し・デモ案内（AI-001）の確認】
+ * ページの下の「AI 相談の画面見出し・デモ案内」で、「利用できます」と、入力例・注意事項が出ることを見る。
+ * http://localhost:8765/chat を開くと、「準備中」と「お店を探す」のリンクが出て、入力例は出ないことを見る。
  */
 
 use App\View\AdminSections;
@@ -2493,3 +2497,11 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
 <?= $this->element('search_empty', ['filters' => ['q' => 'カフェ', 'access' => ['toilet']]]) ?>
 <p>条件がなく、施設が 1 件もないとき（並び順は条件に数えない）</p>
 <?= $this->element('search_empty', ['filters' => ['sort' => 'recommended']]) ?>
+
+<h2 id="preview-chat-guide">AI 相談の画面見出し・デモ案内（AI-001）</h2>
+<p>
+    確認用なので、このページには「いっしょに、どこへ行こう？」の大きい見出し（h1）が出ます。準備中の表示は、/chat で見ます。
+</p>
+<p>AI 相談を使えるとき</p>
+<?= $this->element('chat_guide', ['available' => true]) ?>
+<?= $this->element('chat_notice', ['available' => true]) ?>
