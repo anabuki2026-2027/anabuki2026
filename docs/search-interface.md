@@ -33,7 +33,7 @@ D チームは Controller でこの形にそろえて View に渡し、B チー�
 | キー | 型 | 複数 | 例 | B チーム案 |
 | --- | --- | --- | --- | --- |
 | `q` | `string` | いいえ | `'カフェ'` | キーワード。前後空白はトリム。空文字は未指定扱い。 |
-| `prefecture` | `string` | いいえ | `'tokyo'` | エリア条件。**案: `facility_locations.prefecture` に対応する値**（表示名は `$options['prefecture']` で持つ）。`regions` を使う場合は D・B で同じ値に統一する。 |
+| `prefecture` | `string` | いいえ | `'13'` | エリア条件。**`FacilityLocation::PREFECTURES` のコード（`'01'`〜`'47'`）**（表示名は `$options['prefecture']` で持つ）。都道府県名（`'東京都'`）も受け付けてコードへ変換する。 |
 | `categories` | `string[]` | はい | `['cafe']` | 施設カテゴリ。**案: `facility_categories.id` を文字列で渡す**（既存テーブルに code カラムがないため）。表示名は `facility_categories.name`。 |
 | `sizes` | `string[]` | はい | `['small']` | 犬サイズ。**案: `dog_sizes.size_code`**（`DogConditions::SIZES` のキーと合わせる）。 |
 | `conditions` | `string[]` | はい | `['small_cafe']` | 条件・設備タグ。**案: `condition_tags.code`**（`DogConditions::PLACES + AMENITIES` のキーと合わせる）。 |
@@ -58,8 +58,8 @@ D チームは Controller でこの形にそろえて View に渡し、B チー�
 ```php
 $options = [
     'prefecture' => [
-        'tokyo' => '東京都',
-        'kanagawa' => '神奈川県',
+        '13' => '東京都',
+        '14' => '神奈川県',
     ],
     'categories' => [
         '1' => 'カフェ',
@@ -82,7 +82,7 @@ $options = [
 
 | キー | 省略時の挙動 | B チーム案 |
 | --- | --- | --- |
-| `prefecture` | 名前が引けず値がそのまま表示される | `RegionsTable` または `facility_locations` の実データから作る。 |
+| `prefecture` | 名前が引けず値がそのまま表示される | `FacilityLocation::PREFECTURES`（`'01' => '北海道'`〜`'47' => '沖縄県'`）。 |
 | `categories` | 同上 | `FacilityCategoriesTable` を `display_order` 順で取得。 |
 | `sizes` | `DogConditions::SIZES` を使用 | `DogSizesTable` と `DogConditions::SIZES` のコードを一致させる。 |
 | `conditions` | `DogConditions::PLACES + AMENITIES` を使用 | `ConditionTagsTable`（`is_active=1`）と一致させる。 |
@@ -163,49 +163,70 @@ B チーム案:
 4. **カード用整形を用意**: Entity/配列から `facility_card.php` のキーへ変換する整形処理を用意する。N+1 を避けるため、一覧取得時に関連テーブルを `contain` / 集計する。
 5. **G とテスト観点を共有**: 正常検索、0 件、無効な条件、営業中判定、お気に入り判定、休業中表示の期待値を共有する。
 
-## 実装済みの B 側メソッド（土台）と D 側の呼び出し例
+## 実装済みの B 側メソッドと D 側の呼び出し例
 
-`src/Model/Table/FacilitiesTable.php` に、次のメソッドを追加しました。
+`src/Model/Table/FacilitiesTable.php` と補助クラス `src/Model/Facility/*` に、次のメソッドを追加しました。
 
-| メソッド | 役割 |
+| メソッド / クラス | 役割 |
 | --- | --- |
-| `findSearch(SelectQuery $query, array $filters = [], array $context = [])` | `Facilities.status` の絞り込み（公開相当 + 休業中）、`q` / `prefecture` / `categories` / `sizes` / `conditions` / `access` / `openNow` / `favorites` の絞り込み、並び順、関連の一括取得（`contain`）。 |
-| `normalizeSearchFilters(array $filters): array` | 検索条件の正規化（空白除去・重複除去・無効値の除外・`page` の丸め）。 |
-| `getSearchOptions(): array` | `$options` 用の `prefecture` / `categories` / `sizes` / `conditions` / `access` の「値 => 表示名」を DB から取得。 |
+| `findSearch(SelectQuery $query, array $filters = [], array $context = [])` | `Facilities.status` の絞り込み（公開相当 + 休業中）、`q` / `prefecture` / `categories` / `sizes` / `conditions` / `access` / `openNow` / `favorites` の絞り込み、並び順、関連の一括取得（`contain`）。絞り込みは `EXISTS` 副問合せで行い、行の重複を避ける。 |
+| `countSearch(array $filters = [], array $context = []): int` | 条件に合う施設の総件数（`$totalCount` 用）。 |
+| `normalizeSearchFilters(array $filters): array` | 検索条件の正規化（空白除去・重複除去・無効値の除外・`page` の丸め・地図の `lat` / `lng` / `range` の検証）。 |
+| `getSearchOptions(): array` | `$options` 用の `prefecture` / `categories` / `sizes` / `conditions` / `access` の「値 => 表示名」。`prefecture` は `FacilityLocation::PREFECTURES` をそのまま返す。 |
+| `getRatingSummary(string\|int $facilityId)` / `getRatingSummaries(array $facilityIds)` | 専門家 5 観点平均・総合平均、一般口コミ平均と件数を `status = 'published'` のみで一括集計（N+1 対策）。 |
+| `formatSearchResults(iterable $facilities, array $context = []): array` | `facility_card.php` / `MapPins.php` のキーへ整形。DB の `published` をカード側の `public` に変換し、評価・お気に入り・営業時間文言・条件名を付ける。 |
+| `getMapResults(array $filters = [], array $context = []): array` | 地図検索用。`facilities` / `totalCount` / `range` / `nextCount` / `outOfRangeCount` / `center` を返す。中心からの Haversine 距離で近い順に並べ、範囲外件数と 1 段階広げたときに増える件数を数える。 |
+| `App\Model\Facility\FacilityHours` | 当日の `facility_special_hours`（臨時休業・特別営業）を最優先し、通常は `facility_opening_hours` の当日曜日＋祝日 `7` から `hours` / `isOpen` / `schedule` を生成。 |
+| `App\Model\Facility\FacilityDistance` | 2 点間の直線距離（km）を Haversine 公式で計算。座標の検査は `FacilityLocation` を使う。 |
 
 CakePHP 5 のカスタム Finder は **名前付き引数** で呼びます。
 
 ```php
-// D チームの Controller 例（疑似コード）
+// D チームの Controller 例（疑似コード：/search）
 $facilitiesTable = $this->fetchTable('Facilities');
 $options = $facilitiesTable->getSearchOptions();
-$filters = $this->request->getQueryParams();
+$filters = $facilitiesTable->normalizeSearchFilters($this->request->getQueryParams());
 $context = [
-    'now' => new DateTimeImmutable(),       // openNow 判定用（省略時は dayOfWeek / time を指定）
+    'now' => new DateTimeImmutable(),       // openNow / カードの営業時間判定用
+    'isHoliday' => false,                   // 祝日判定（D 側で設定）
     'userId' => $this->Authentication->getIdentity()?->get('id'),
     'visitorKey' => $this->request->getCookie('visitor_key'),
 ];
 
 $query = $facilitiesTable->find('search', filters: $filters, context: $context);
-$totalCount = $query->count();
-$facilities = $query
-    ->limit(12)
-    ->page($facilitiesTable->normalizeSearchFilters($filters)['page'])
-    ->all()
-    ->toList();
+$totalCount = $facilitiesTable->countSearch($filters, $context);
+$facilities = $facilitiesTable->formatSearchResults(
+    $query->limit(12)->page($filters['page'])->all(),
+    $context,
+);
 
 $this->set(compact('filters', 'options', 'facilities', 'totalCount', 'searchError'));
 ```
 
+```php
+// D チームの Controller 例（疑似コード：/map）
+$filters = $facilitiesTable->normalizeSearchFilters($this->request->getQueryParams());
+$context = [
+    'now' => new DateTimeImmutable(),
+    'userId' => $this->Authentication->getIdentity()?->get('id'),
+    'visitorKey' => $this->request->getCookie('visitor_key'),
+];
+$map = $facilitiesTable->getMapResults($filters, $context);
+// $map['facilities'], $map['totalCount'], $map['range'], $map['nextCount'] を
+// templates/Pages/map.php へ渡す（MapPins::numbered() は最大 100 件まで）。
+```
+
 実装の前提・未確定点:
 
-- 対象ステータスは `FacilitiesTable::SEARCH_STATUSES = ['published', 'public', 'closed']` です。**`FacilitiesTable` のバリデーションは `published` 系、C 部品と `src/View/FacilityStatuses.php` は `public` 系** なので、どちらを正にするか D・F と確認が必要です。
+- 対象ステータスは `FacilitiesTable::SEARCH_STATUSES = ['published', 'public', 'closed']` です。**DB とバリデーションは `published`、C 部品と `src/View/FacilityStatuses.php` は `public`** なので、整形時に `public` へ変換しています。どちらを正にするかは D・F と確認が必要です。
+- `prefecture` は `FacilityLocation::PREFECTURES`（`'01'`〜`'47'`）を正とし、都道府県名も受け取ってコードへ変換します。DB の `facility_locations.prefecture` にコードが入る前提です。
+- `sizes` は `facility_dog_sizes.is_allowed = true` を必須条件にしています（許可されていないサイズは絞り込まない）。
 - `categories` / `sizes` / `conditions` は code と id の両方を受け付ける仮実装です（確定後に片方へ絞ります）。
-- `openNow` は `$context['now']`（または `dayOfWeek` + `time`）が渡されたときだけ絞り込みます。`facility_special_hours`（臨時休業・特別営業）は未対応です。
+- `openNow` は `$context['now']`（または `date` + `time` / `dayOfWeek` + `time`）で判定し、祝日は `isHoliday` または `dayOfWeek = 7` で扱います。
 - `favorites` は `$context['userId']` / `$context['visitorKey']` のどちらも無いとき、0 件になるようにしています。
-- `sort=rating` は評価の集計方法が決まるまでの仮実装（更新日順）です。
-- `getSearchOptions()` の `prefecture` は当面 `facility_locations.prefecture` の実データから作っています（`regions` マスタを使う場合は差し替え）。
-- カード用の整形（`facility_card.php` のキー変換）と `$totalCount` / `$searchError` の組み立ては、名前が確定した次の手順で実装します。
+- `sort=rating` は専門家 5 観点平均と一般口コミ平均の合算降順、`sort=relevance` は `q` の一致位置（施設名 > 説明 > その他）のスコア降順です。
+- `imageStock` の判定元が未確定のため、当面 `false` を返しています（F・D と確認が必要です）。
+- 検索失敗時の `$searchError` の組み立ては D 側の担当です。B 側は例外を握りつぶしません。
 
 ## D チームへの確認依頼
 
