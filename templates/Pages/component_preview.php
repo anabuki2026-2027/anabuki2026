@@ -584,6 +584,48 @@
  *     document.querySelector('[data-toast-list="status"]').append(toast);
  *
  *   警告・エラーは、"success" を "warning"・"error" に、"status" を "alert" にかえる。
+ *
+ * 【施設検索の画面見出し（SRC-001）の確認】
+ * ページの下の「施設検索の画面見出し」で、「お店を探す」の見出しと、検索対象・検索方法の説明が出ることを見る。
+ * 画面の幅をスマートフォンくらい（390px）にせまくしても、説明の全文が読めることを見る。
+ *
+ * 【絞り込みパネルを開く（SRC-005）の確認】
+ * ・ページの下の「絞り込みパネルを開く・すべて解除・結果を見る」で 2 つのリンクを押し、件数が「なし」と「5 件選択中」に変わることを見る。
+ *   キーワード（q）と並び順（sort）は、件数に入らない。
+ * ・E チームの JavaScript ができるまでは、開くボタンは hidden で見えず、パネルはいつもページの中に出る。
+ * ・狭い画面のパネルの外わくは、F12 で開発者ツールの Console を開き
+ *   「document.getElementById('search-filter-dialog').showModal()」で見る（中身を移す処理がまだないので「閉じる」だけが出る）。
+ *   Escape キーで閉じる。
+ *
+ * 【すべて解除（SRC-013）の確認】
+ * ページの下の「絞り込みパネルを開く・すべて解除・結果を見る」で「条件 5 件」のリンクを押してから、パネルの見出しの横の「すべて解除」に
+ * マウスを乗せて、行き先の URL が /search だけ（? のあとの条件がない）であることを見る。
+ * 施設検索の画面はまだないので、押すとエラーの画面になる。
+ *
+ * 【結果を見る（SRC-014）の確認】
+ * ・ページの下の「絞り込みパネルを開く・すべて解除・結果を見る」で条件を選び、「結果を見る」を押す。
+ *   選んだ条件が URL に付き、「お店の一覧（確認用）」の見出しへ移動すれば正しい（本番では /search へ移動する）。
+ * ・「読み込めなかったとき」「入力に誤りがあるとき」のリンクで、ボタンの上に案内が出て、条件が残っていることを見る。
+ * ・「結果を見る」は、E チームの CSS ができるまでは PC の幅でも見える（本番の PC では表示しない）。
+ *
+ * 【選択条件チップ（SRC-017）の確認】
+ * ページの下の「絞り込みパネルを開く・すべて解除・結果を見る」で「条件 5 件」のリンクを押し、
+ * その下の「選択条件チップ」の「お店の一覧（確認用）」に、キーワードを含めて 6 つの札が出ることを見る。
+ * ・札を押すと、その札だけが消え、URL からもその条件だけが消える。sort は残り、最後の札を外すと並びごと消える。
+ * ・「公園」を外しても「カフェ」は残る（同じ種類の条件は 1 つずつ外れる）。
+ *
+ * 【施設カード表示（SRC-018）の確認】
+ * ページの下の「施設カード表示」に、カードが 4 枚出ることを見る（5 件目は下書きなので出ない）。
+ * ・1 枚目：情報がそろっている（写真はまだない）。施設名にマウスを乗せると、行き先が /facilities/（施設 ID）で、
+ *   今の検索条件が back に付く。
+ * ・2 枚目：情報がない。「名称未登録」「営業時間を確認してください」「未評価」「同伴条件は確認中です」が出て、リンクはない。
+ * ・3 枚目：休業中。営業時間と対応条件が出ない。
+ * ・4 枚目：画像の場所がまちがっている。差しかえは E チームの JavaScript ができるまで動かない。
+ *
+ * 【検索結果0件表示（SRC-021）の確認】
+ * ページの下の「検索結果0件表示」で、条件があるときと、条件がないときの 2 つを見る。
+ * 条件があるときだけ「条件をリセット」が出て、行き先が /search だけ（? のあとの条件がない）なら正しい。
+ * 施設検索の画面はまだないので、押すとエラーの画面になる。
  */
 
 use App\View\AdminSections;
@@ -2315,3 +2357,139 @@ $previewNoticeValues = [
 <?php else : ?>
     <?= $this->element('admin_notice_form') ?>
 <?php endif; ?>
+
+<h2 id="preview-search-guide">施設検索の画面見出し（SRC-001）</h2>
+<p>
+    確認用なので、このページには「お店を探す」の大きい見出し（h1）が出ます。本番の施設検索画面では、この部品を 1 つだけ置きます。
+</p>
+<?= $this->element('search_guide') ?>
+
+<h2 id="preview-search-filter">絞り込みパネルを開く・すべて解除・結果を見る（SRC-005・SRC-013・SRC-014）</h2>
+<?php
+$previewFilterQuery = http_build_query([
+    'q' => 'カフェ',
+    'prefecture' => 'tokyo',
+    'categories' => ['cafe', 'park'],
+    'sizes' => ['small'],
+    'openNow' => '1',
+    'sort' => 'recommended',
+]);
+$previewFilterUrl = $this->Url->build('/pages/component_preview?' . $previewFilterQuery);
+$previewFilterParams = $this->getRequest()->getQueryParams();
+$previewFilterCategories = (array)($previewFilterParams['categories'] ?? []);
+$previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
+    'load' => true,
+    'input' => 'キーワードは 100 文字以内で入力してください。（確認用）',
+    default => null,
+};
+?>
+<ul>
+    <li><a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-search-filter">条件なし</a></li>
+    <li><a href="<?= $previewFilterUrl ?>#preview-search-filter">条件 5 件（ほかにキーワードと並び順）</a></li>
+    <li><a href="<?= $previewFilterUrl ?>&amp;searchError=load#preview-search-filter">読み込めなかったとき</a></li>
+    <li><a href="<?= $previewFilterUrl ?>&amp;searchError=input#preview-search-filter">入力に誤りがあるとき</a></li>
+</ul>
+<?php // 入力欄は、パネルの外わくを見るための仮の例（本番の入力欄は SRC-006〜SRC-012 で作る）。 ?>
+<?php $this->start('previewSearchFilterFields'); ?>
+<p>
+    <label for="preview-filter-prefecture">エリア（仮）</label>
+    <select id="preview-filter-prefecture" name="prefecture">
+        <option value="">すべての都道府県</option>
+        <option value="tokyo" <?= ($previewFilterParams['prefecture'] ?? '') === 'tokyo' ? 'selected' : '' ?>>
+            東京都
+        </option>
+    </select>
+</p>
+<fieldset>
+    <legend>カテゴリ（仮）</legend>
+    <?php foreach (['cafe' => 'カフェ', 'park' => '公園'] as $previewFilterValue => $previewFilterLabel) : ?>
+        <?php $previewFilterOn = in_array($previewFilterValue, $previewFilterCategories, true); ?>
+        <label>
+            <input
+                type="checkbox"
+                name="categories[]"
+                value="<?= h($previewFilterValue) ?>"
+                <?= $previewFilterOn ? 'checked' : '' ?>
+            >
+            <?= h($previewFilterLabel) ?>
+        </label>
+    <?php endforeach; ?>
+</fieldset>
+<?php $this->end(); ?>
+<form method="get" action="<?= $this->Url->build('/pages/component_preview') ?>#preview-search-filter">
+    <?= $this->element('search_filter_panel', [
+        'content' => $this->fetch('previewSearchFilterFields'),
+        'headerActions' => $this->element('search_reset_link'),
+        'footerActions' => $this->element('search_submit_button', [
+            'error' => $previewSearchError,
+            'url' => '/pages/component_preview#search-results',
+        ]),
+    ]) ?>
+</form>
+
+<h2>選択条件チップ（SRC-017）</h2>
+<p>条件がないときは、見出しの下に何も出ません。上の「条件 5 件」のリンクを押すと、札が出ます。</p>
+<h3 id="search-results" tabindex="-1">お店の一覧（確認用）</h3>
+<?= $this->element('search_condition_chips', [
+    'options' => [
+        'prefecture' => ['tokyo' => '東京都'],
+        'categories' => ['cafe' => 'カフェ', 'park' => '公園'],
+    ],
+    'url' => '/pages/component_preview',
+]) ?>
+
+<h2 id="preview-facility-cards">施設カード表示（SRC-018）</h2>
+<?= $this->element('facility_card_list', ['facilities' => [
+    [
+        'id' => 5001,
+        'code' => 'K7M2QX',
+        'name' => 'こもれびカフェ',
+        'status' => FacilityStatuses::PUBLIC,
+        'category' => 'カフェ',
+        'region' => '東京都 渋谷区',
+        'hours' => '営業中 18:00まで',
+        'isOpen' => true,
+        'schedule' => '10:00～18:00・定休日 水曜日',
+        'expertRating' => 4.3,
+        'generalRating' => '3.3',
+        'reviewCount' => 6,
+        'conditions' => ['小型犬', '中型犬', '大型犬（条件付き）', '店内', 'テラス席', '水飲み場', 'ドッグメニュー'],
+        'favorited' => true,
+    ],
+    [],
+    [
+        'id' => 5003,
+        'code' => 'P4R8TN',
+        'name' => '森のよりみちロッジ',
+        'status' => FacilityStatuses::CLOSED,
+        'category' => '宿泊施設',
+        'region' => '長野県 軽井沢町',
+        'hours' => '営業中 22:00まで',
+        'schedule' => '08:00～22:00',
+        'expertRating' => 4.5,
+        'reviewCount' => 0,
+        'conditions' => ['小型犬'],
+        'favorited' => false,
+    ],
+    [
+        'id' => 5004,
+        'code' => 'W9C3HB',
+        'name' => '犬とアトリエ',
+        'image' => '/files/facilities/not-found.webp',
+        'category' => 'その他',
+        'region' => '東京都 武蔵野市',
+        'hours' => '本日定休日',
+        'isOpen' => false,
+        'expertRating' => 0,
+        'generalRating' => 4,
+        'reviewCount' => 2,
+        'conditions' => ['小型犬', 'マナーベルト貸出'],
+    ],
+    ['id' => 5005, 'code' => 'D1D1D1', 'name' => '下書きの施設', 'status' => FacilityStatuses::DRAFT],
+]]) ?>
+
+<h2 id="preview-search-empty">検索結果0件表示（SRC-021）</h2>
+<p>条件があるとき</p>
+<?= $this->element('search_empty', ['filters' => ['q' => 'カフェ', 'access' => ['toilet']]]) ?>
+<p>条件がなく、施設が 1 件もないとき（並び順は条件に数えない）</p>
+<?= $this->element('search_empty', ['filters' => ['sort' => 'recommended']]) ?>
