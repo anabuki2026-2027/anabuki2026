@@ -1,0 +1,540 @@
+/*
+ * 【このファイルは？】
+ * 検索結果の画面（/search。モック 02-search-list.png）だけの見た目。
+ * 表示の切り替え（リスト・地図・AI）、施設カード、お気に入りボタン、施設の画像の見た目を書く。
+ * 色・文字・ボタンなどの共通の見た目は style.css にあるので、style.css より後に読み込む。
+ *
+ * 【担当】E チーム
+ * 【くわしく】docs/FILES.md
+ */
+
+/* ==========================================================
+   1. このページで使うアイコン
+   画像の形だけを使い、色は background-color で塗る（style.css の 5 と同じやり方）。
+   ========================================================== */
+.view-switch,
+.favorite-card,
+.favorite-button {
+    --icon-list: url("../img/icons/navigation/list.png");
+    --icon-map: url("../img/icons/shop/map-pin.png");
+    --icon-pin: url("../img/icons/shop/map-pin.png");
+    --icon-next: url("../img/icons/navigation/next.png");
+    --icon-bookmark: url("../img/icons/navigation/bookmark.png");
+}
+
+.view-switch__icon,
+.favorite-card__region::before,
+.favorite-card__more::after,
+.favorite-button__icon,
+.favorite-button__icon::after {
+    background-color: currentColor;
+    content: "";
+    display: inline-block;
+    flex: none;
+    height: 1.6rem;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+    width: 1.6rem;
+}
+
+/* ==========================================================
+   2. 表示の切り替え（リスト・地図・AI）
+   templates/element/search_view_switch.php。選んでいる表示は aria-current="page" が目印。
+   スマートフォンでは横いっぱい、600px 以上では中身の幅にする。
+   ========================================================== */
+.view-switch__list {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    display: grid;
+    gap: 0.2rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+}
+
+.view-switch__item {
+    margin: 0;
+}
+
+.view-switch__link {
+    align-items: center;
+    border-radius: 0.9rem;
+    color: var(--color-text-sub);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 1.3rem;
+    font-weight: 700;
+    gap: 0.2rem 0.7rem;
+    height: 100%;
+    justify-content: center;
+    line-height: 1.5;
+    min-height: 3.8rem;
+    padding: 0.6rem 1.1rem;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.view-switch__link:hover,
+.view-switch__link:focus {
+    background-color: var(--color-soft);
+    color: var(--color-text);
+}
+
+.view-switch__link[aria-current="page"],
+.view-switch__link[aria-current="page"]:hover,
+.view-switch__link[aria-current="page"]:focus {
+    background-color: var(--color-deep);
+    color: #fff;
+}
+
+.view-switch__icon--list {
+    --icon: var(--icon-list);
+}
+
+.view-switch__icon--map {
+    --icon: var(--icon-map);
+}
+
+.view-switch__icon--ai {
+    --icon: var(--icon-ai);
+}
+
+/* ==========================================================
+   3. 施設の画像（カード用）
+   templates/element/facility_image.php の variant が card のとき。
+   ========================================================== */
+.facility-image--card {
+    background: var(--color-soft);
+    height: 18.6rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.facility-image--card .facility-image__img {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+    width: 100%;
+}
+
+/* 「写真はイメージです」。画像の右下に重ねる */
+.facility-image--card .facility-image__note {
+    background: rgba(33, 62, 59, 0.65);
+    border-radius: 0.4rem;
+    bottom: 1rem;
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0.1rem 0.7rem;
+    position: absolute;
+    right: 1rem;
+}
+
+/* ==========================================================
+   4. 施設カード
+   templates/element/favorite_card.php。画像が上、文字が下。
+   「詳細を見る」がいつもカードの一番下に来るように、縦に並べて残りの高さを本文に回す。
+   ========================================================== */
+.favorite-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.3rem;
+    box-shadow: 0 0.3rem 1.2rem rgba(36, 63, 53, 0.02);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    transition: box-shadow 0.2s;
+}
+
+.favorite-card:hover {
+    box-shadow: 0 0.8rem 2.4rem rgba(36, 63, 53, 0.07);
+}
+
+.favorite-card:hover .facility-image__img {
+    transform: scale(1.035);
+}
+
+.favorite-card__media {
+    position: relative;
+}
+
+/* お気に入りボタンは、画像の右上に重ねる */
+.favorite-card__media .favorite-card__favorite {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    z-index: 2;
+}
+
+.favorite-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.5rem 2rem 0;
+}
+
+/* 地域とカテゴリ */
+.favorite-card__meta {
+    align-items: center;
+    color: var(--color-text-sub);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 1.1rem;
+    gap: 0.4rem 1rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.favorite-card__region {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.4rem;
+}
+
+.favorite-card__region::before {
+    --icon: var(--icon-pin);
+    height: 1.4rem;
+    width: 1.4rem;
+}
+
+.favorite-card__category {
+    background: var(--color-soft);
+    border-radius: 0.5rem;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.1rem 0.8rem;
+}
+
+/* 画像があるカードでは、カテゴリを画像の左上に重ねる（モックのとおり） */
+.favorite-card__media + .favorite-card__body .favorite-card__category {
+    background: var(--color-surface);
+    left: 1.3rem;
+    max-width: calc(100% - 8.4rem);
+    overflow: hidden;
+    padding: 0.3rem 1rem;
+    position: absolute;
+    text-overflow: ellipsis;
+    top: 1.3rem;
+    white-space: nowrap;
+    z-index: 1;
+}
+
+/* 施設名 */
+.favorite-card__name {
+    font-size: 1.8rem;
+    line-height: 1.5;
+    margin: 0.6rem 0;
+}
+
+.favorite-card__name-link {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.favorite-card__name-link:hover,
+.favorite-card__name-link:focus {
+    color: var(--color-primary);
+}
+
+/* 評価（専門家・一般） */
+.favorite-card__ratings {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin: 0 0 1.2rem;
+}
+
+.favorite-card__rating {
+    align-items: baseline;
+    display: flex;
+    gap: 0.4rem;
+}
+
+.favorite-card__rating-label {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+
+.favorite-card__rating-value {
+    color: var(--color-text);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.favorite-card__rating--expert .favorite-card__rating-value {
+    color: var(--color-deep);
+}
+
+/* 評価がないとき。「未評価」が点数に見えないよう、小さく細い文字にする */
+.favorite-card__rating--empty .favorite-card__rating-value,
+.favorite-card__rating--expert.favorite-card__rating--empty .favorite-card__rating-value {
+    color: var(--color-text-sub);
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+
+/* 「詳細を見る」。いつもカードの一番下 */
+.favorite-card__more {
+    align-items: center;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-primary);
+    display: flex;
+    font-size: 1.2rem;
+    font-weight: 700;
+    justify-content: space-between;
+    line-height: 1.6;
+    margin-top: auto;
+    padding: 1.2rem 0;
+    text-decoration: none;
+}
+
+.favorite-card__more::after {
+    --icon: var(--icon-next);
+}
+
+.favorite-card__more:hover,
+.favorite-card__more:focus {
+    text-decoration: underline;
+}
+
+/* 休業中。色だけでなく「休業中」の文字でも分かるようにする */
+.favorite-card__status {
+    align-self: flex-start;
+    background: var(--color-beige);
+    border: 1px solid #e3d6b5;
+    border-radius: 2rem;
+    color: #6b5420;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.6;
+    margin: 0 0 0.8rem;
+    padding: 0.1rem 1rem;
+}
+
+.favorite-card--closed .facility-image__img {
+    filter: grayscale(0.6);
+    opacity: 0.85;
+}
+
+/* 現在表示できない施設。画像はなく、点線の枠で公開中の施設と見分ける */
+.favorite-card--unavailable {
+    background: var(--color-soft);
+    border: 1px dashed var(--color-border-strong);
+    box-shadow: none;
+}
+
+.favorite-card--unavailable:hover {
+    box-shadow: none;
+}
+
+.favorite-card--unavailable .favorite-card__body {
+    padding: 2rem;
+}
+
+.favorite-card--unavailable .favorite-card__name {
+    color: var(--color-text-sub);
+    font-size: 1.6rem;
+    margin-top: 0;
+}
+
+.favorite-card__note {
+    color: var(--color-text-sub);
+    font-size: 1.3rem;
+    line-height: 1.7;
+    margin: 0 0 1.6rem;
+}
+
+.favorite-card--unavailable .favorite-card__favorite {
+    margin-top: auto;
+}
+
+/* ==========================================================
+   5. お気に入りボタン
+   templates/element/favorite_button.php。
+   中のフォームと「操作不可」の表示は hidden で切りかえるので、ここでは display を指定しない。
+   アイコン：未登録は枠だけのしおり、登録済みは塗りつぶしたしおり、操作不可は薄くして斜線を入れる。
+   ========================================================== */
+.favorite-button__form {
+    margin: 0;
+}
+
+.favorite-button__button,
+.favorite-button__button:hover,
+.favorite-button__button:focus {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+}
+
+.favorite-button__button {
+    font-size: 1.3rem;
+    padding: 0.8rem 1.6rem;
+    position: relative;
+}
+
+.favorite-button__button:hover,
+.favorite-button__button:focus {
+    background-color: var(--color-soft);
+    border-color: var(--color-primary);
+}
+
+.favorite-button__icon {
+    --icon: var(--icon-bookmark);
+    height: 2rem;
+    position: relative;
+    width: 2rem;
+}
+
+/* 未登録：しおりの内側を背景の色でぬって、枠だけに見せる */
+.favorite-button__icon::after {
+    background-color: var(--color-surface);
+    inset: 0.35rem 0.5rem 0.55rem;
+    height: auto;
+    position: absolute;
+    width: auto;
+}
+
+.favorite-button__button:hover .favorite-button__icon::after,
+.favorite-button__button:focus .favorite-button__icon::after {
+    background-color: var(--color-soft);
+}
+
+/* 登録済み：塗りつぶしたしおり */
+.favorite-button__form--delete .favorite-button__button,
+.favorite-button__form--delete .favorite-button__button:hover,
+.favorite-button__form--delete .favorite-button__button:focus {
+    color: var(--color-primary);
+}
+
+.favorite-button__form--delete .favorite-button__icon::after,
+.favorite-button__unavailable .favorite-button__icon::after {
+    display: none;
+}
+
+/* 操作不可：薄くして、しおりに斜線を入れる */
+.favorite-button__unavailable .favorite-button__button,
+.favorite-button__unavailable .favorite-button__button:hover,
+.favorite-button__unavailable .favorite-button__button:focus {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: #8a9a95;
+    cursor: not-allowed;
+}
+
+.favorite-button__unavailable .favorite-button__button::after {
+    background: currentColor;
+    border-radius: 0.1rem;
+    content: "";
+    height: 0.2rem;
+    left: 2.6rem;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    width: 2.4rem;
+}
+
+.favorite-button__message {
+    color: var(--color-text-sub);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    margin: 0.6rem 0 0;
+}
+
+/* カードの中：アイコンだけの丸いボタン（モックのとおり 44px）。文字は読み上げ用に残す */
+.favorite-button--card .favorite-button__button,
+.favorite-button--card .favorite-button__button:hover,
+.favorite-button--card .favorite-button__button:focus {
+    background-color: var(--color-surface);
+    border: 0;
+    box-shadow: 0 0.2rem 1rem rgba(33, 62, 59, 0.13);
+}
+
+/* 文字サイズ「小」でも、指で押しやすい 44px より小さくしない */
+.favorite-button--card .favorite-button__button {
+    border-radius: 50%;
+    color: #536c61;
+    display: flex;
+    height: max(4.4rem, 44px);
+    margin-left: auto;
+    min-height: max(4.4rem, 44px);
+    padding: 0;
+    width: max(4.4rem, 44px);
+}
+
+.favorite-button--card .favorite-button__button:hover .favorite-button__icon::after,
+.favorite-button--card .favorite-button__button:focus .favorite-button__icon::after {
+    background-color: var(--color-surface);
+}
+
+.favorite-button--card .favorite-button__button:hover,
+.favorite-button--card .favorite-button__form--delete .favorite-button__button {
+    color: var(--color-primary);
+}
+
+.favorite-button--card .favorite-button__unavailable .favorite-button__button {
+    color: #8a9a95;
+}
+
+.favorite-button--card .favorite-button__unavailable .favorite-button__button::after {
+    left: 50%;
+}
+
+.favorite-button--card .favorite-button__label {
+    border: 0;
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.favorite-button--card .favorite-button__message {
+    background: var(--color-surface);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-float);
+    max-width: 20rem;
+    padding: 0.6rem 1rem;
+}
+
+/* ==========================================================
+   6. 動きを減らす設定の人には、画像の拡大をしない
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .facility-image--card .facility-image__img,
+    .view-switch__link,
+    .favorite-card {
+        transition: none;
+    }
+
+    .favorite-card:hover .facility-image__img {
+        transform: none;
+    }
+}
+
+/* ==========================================================
+   7. 600px 以上（タブレット・PC）
+   ========================================================== */
+@media (min-width: 600px) {
+    .view-switch__list {
+        display: inline-grid;
+    }
+
+    .view-switch__link {
+        flex-wrap: nowrap;
+        padding: 0.6rem 1.6rem;
+    }
+}
