@@ -630,6 +630,12 @@
  * 【AI 相談の画面見出し・デモ案内（AI-001）の確認】
  * ページの下の「AI 相談の画面見出し・デモ案内」で、「利用できます」と、入力例・注意事項が出ることを見る。
  * http://localhost:8765/chat を開くと、「準備中」と「お店を探す」のリンクが出て、入力例は出ないことを見る。
+ *
+ * 【AI 相談の探し方切り替え（AI-002）の確認】
+ * ・http://localhost:8765/chat?q=相談文&prefecture=osaka を開き、「リスト」「地図」にマウスを乗せて、行き先の URL を見る。
+ *   /search と /map だけで、相談文などの条件が付いていなければ正しい。「AI」には aria-current="page" が付く。
+ * ・ページの下の「AI 相談の探し方切り替え」は、整理した条件があるときの例。「リスト」と「地図」の行き先に
+ *   prefecture と sizes だけが付き、q が付いていなければ正しい。
  */
 
 use App\View\AdminSections;
@@ -2505,3 +2511,11 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
 <p>AI 相談を使えるとき</p>
 <?= $this->element('chat_guide', ['available' => true]) ?>
 <?= $this->element('chat_notice', ['available' => true]) ?>
+
+<h2 id="preview-chat-view-switch">AI 相談の探し方切り替え（AI-002）</h2>
+<?= $this->element('search_view_switch', ['current' => 'ai', 'conditions' => [
+    'q' => '相談文（引き継がれない）',
+    'prefecture' => 'osaka',
+    'sizes' => ['large'],
+    'sort' => 'recommended',
+]]) ?>

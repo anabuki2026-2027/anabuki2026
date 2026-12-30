@@ -26,7 +26,7 @@ $isAvailable = isset($available) && $available === true;
 
 /*
  * E チームにお願いすること（見た目。モック 05-chat.png の AI-001 の赤枠）：
- *   ・chat-guide（見出しと説明の全体。PC では、右側に表示切り替え（view-switch）が並ぶ予定。#239）
+ *   ・chat-guide（見出しと説明の全体。PC では、右側に表示切り替え（view-switch）が並ぶ）
  *   ・chat-guide__eyebrow（「FIND A PLACE, TOGETHER.」の小さい文字）、chat-guide__title（大きい見出し）
  *   ・chat-guide__lead（画面の説明）
  */

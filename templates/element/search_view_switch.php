@@ -13,10 +13,14 @@ use App\View\MapUrl;
 /**
  * @var \App\View\AppView $this
  * @var string|null $current 今の表示。list（リスト）、map（地図）、ai（AI）のどれか
+ * @var array<string, mixed>|null $conditions AI が整理し、D チームが確かめた検索条件。current が ai のときだけ使う。
+ *   名前と値は、下の $sharedConditionKeys の URL の条件と同じ形（例：['prefecture' => 'osaka', 'sizes' => ['large']]）。
+ *   省略すると、条件なしでリスト・地図へ移る
  */
 
 // 使い方：各画面のファイルで、今の表示を current に指定して読み込む。
 // 例：リスト（SCR-002）なら $this->element('search_view_switch', ['current' => 'list'])
+// 例：AI（SCR-005）なら $this->element('search_view_switch', ['current' => 'ai', 'conditions' => $chatConditions ?? null])
 // 使える値：list、map、ai（何も指定しないとき・ほかの値のときは、どれも選択しない）
 $current = isset($current) && is_string($current) ? $current : '';
 
@@ -46,10 +50,17 @@ $viewItems = [
 $sharedConditionKeys = ['q', 'prefecture', 'categories', 'sizes', 'conditions', 'access', 'openNow', 'favorites'];
 
 // 今の URL の条件（? のあとの部分）から、引き継ぐ条件だけを取り出す。空の条件は付けない。
+// AI からリスト・地図へは、URL の条件ではなく、整理して確かめた条件（conditions）だけを渡す（AI-002「条件引継ぎ」）。
+// /chat の q はキーワードではなく相談文（AI-006）で、個人情報が入ることもあるので、どちらから来ても渡さない（AI-012）。
 $queryParams = $this->getRequest()->getQueryParams();
+$conditionSource = $queryParams;
+if ($current === 'ai') {
+    $conditionSource = isset($conditions) && is_array($conditions) ? $conditions : [];
+    unset($conditionSource['q']);
+}
 $sharedConditions = [];
 foreach ($sharedConditionKeys as $conditionKey) {
-    $conditionValue = $queryParams[$conditionKey] ?? null;
+    $conditionValue = $conditionSource[$conditionKey] ?? null;
     if ($conditionValue === null || $conditionValue === '' || $conditionValue === []) {
         continue;
     }
