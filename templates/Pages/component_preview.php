@@ -626,6 +626,50 @@
  * ページの下の「検索結果0件表示」で、条件があるときと、条件がないときの 2 つを見る。
  * 条件があるときだけ「条件をリセット」が出て、行き先が /search だけ（? のあとの条件がない）なら正しい。
  * 施設検索の画面はまだないので、押すとエラーの画面になる。
+ *
+ * 【AI 相談の画面見出し・デモ案内（AI-001）の確認】
+ * ページの下の「AI 相談の画面見出し・デモ案内」で、「利用できます」と、入力例・注意事項が出ることを見る。
+ * http://localhost:8765/chat を開くと、「準備中」と「お店を探す」のリンクが出て、入力例は出ないことを見る。
+ *
+ * 【AI 相談の探し方切り替え（AI-002）の確認】
+ * ・http://localhost:8765/chat?q=相談文&prefecture=osaka を開き、「リスト」「地図」にマウスを乗せて、行き先の URL を見る。
+ *   /search と /map だけで、相談文などの条件が付いていなければ正しい。「AI」には aria-current="page" が付く。
+ * ・ページの下の「AI 相談の探し方切り替え」は、整理した条件があるときの例。「リスト」と「地図」の行き先に
+ *   prefecture と sizes だけが付き、q が付いていなければ正しい。
+ *
+ * 【AI 相談の初期メッセージ（AI-003）の確認】
+ * ページの下の「AI 相談の初期メッセージ・会話履歴」で、挨拶と、エリア・お店の種類・犬のサイズ・ほしい設備の例が出ることを見る。
+ * F12 の開発者ツールの Elements で、外側の枠に role="log" と aria-live="polite" が付いていることを見る。
+ * http://localhost:8765/chat では、準備中の間は出ない。
+ *
+ * 【AI 相談の相談文入力・送信（AI-004）の確認】
+ * ページの下の「AI 相談の相談文入力・送信」のリンクで、最初の表示・入力エラー・処理の失敗を切り替えて見る。
+ * ・最初の表示：空のまま「送信」を押すと、ブラウザーが止めて案内を出す。Enter キーを押すと改行になり、送信されない。
+ * ・入力エラー：入力した文が残り、入力欄の下に理由が出て、入力欄に aria-invalid="true" が付く。
+ * ・処理の失敗：入力した文が残り、もう一度送る案内と「条件でお店を探す」のリンクが出る。
+ * 文字を入れて「送信」を押すと /chat が開く（送信を受け取る処理は D チームがこれから作るので、「準備中」の画面になる）。
+ *
+ * 【AI 相談の定型相談（AI-005）の確認】
+ * ページの下の「AI 相談の定型相談」で、相談の例が 3 つ出ることを見る（空の文と、同じ文の 2 つ目は出ない）。
+ * マウスを乗せて、行き先の URL が /chat?q=（相談文）#chat-message であることを見る。
+ * 押すと /chat が開く（q を入力欄に入れる処理は D チームがこれから作るので、「準備中」の画面になる）。
+ *
+ * 【AI 相談の提案施設カード（AI-011）の確認】
+ * ページの下の「AI 相談の提案施設カード」に、カードが 2 枚出ることを見る（3 件目は休業中なので出ない）。
+ * ・1 枚目：情報がそろっている。一致した条件が 3 つ出て、「詳細を見る」の行き先が /facilities/U7T5BO だけ（? がない）。
+ * ・2 枚目：情報がない。「名称未登録」「未評価」と、条件を詳細で確認する案内が出て、リンクはない。
+ * 施設詳細の画面はまだないので、「詳細を見る」を押すと 404 になる。
+ *
+ * 【AI 相談の会話履歴表示・保持（AI-015）の確認】
+ * ページの下の「AI 相談の初期メッセージ・会話履歴」で、次のことを見る。
+ * ・会話履歴の上に、会話が記録されることの案内と「会話を削除」が出る。
+ *   E チームの JavaScript ができるまではリンクで、行き先は /chat?delete=confirm#chat-delete。
+ * ・http://localhost:8765/pages/component_preview?delete=confirm#chat-delete を開くと、リンクの代わりに削除の確認が出る。
+ *   F12 の Console で「document.getElementById('chat-delete-confirm').showModal()」を実行すると、確認用モーダルが開く。
+ *   「削除する」は、受け取る処理を D チームがこれから作るので、押すとエラーの画面になる。
+ * ・最初のメッセージ、相談文、回答の順に並ぶ。
+ * ・http://localhost:8765/pages/component_preview#chat-latest を開くと、最後の回答の位置まで移動する。
+ * ・「新しい回答を見る」は、E チームの JavaScript ができるまで隠れている（F12 の Elements で hidden を消すと出る）。
  */
 
 use App\View\AdminSections;
@@ -2493,3 +2537,80 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
 <?= $this->element('search_empty', ['filters' => ['q' => 'カフェ', 'access' => ['toilet']]]) ?>
 <p>条件がなく、施設が 1 件もないとき（並び順は条件に数えない）</p>
 <?= $this->element('search_empty', ['filters' => ['sort' => 'recommended']]) ?>
+
+<h2 id="preview-chat-guide">AI 相談の画面見出し・デモ案内（AI-001）</h2>
+<p>
+    確認用なので、このページには「いっしょに、どこへ行こう？」の大きい見出し（h1）が出ます。準備中の表示は、/chat で見ます。
+</p>
+<p>AI 相談を使えるとき</p>
+<?= $this->element('chat_guide', ['available' => true]) ?>
+<?= $this->element('chat_notice', ['available' => true]) ?>
+
+<h2 id="preview-chat-view-switch">AI 相談の探し方切り替え（AI-002）</h2>
+<?= $this->element('search_view_switch', ['current' => 'ai', 'conditions' => [
+    'q' => '相談文（引き継がれない）',
+    'prefecture' => 'osaka',
+    'sizes' => ['large'],
+    'sort' => 'recommended',
+]]) ?>
+
+<h2 id="preview-chat-history">AI 相談の初期メッセージ・会話履歴（AI-003・AI-015）</h2>
+<?= $this->element('chat_history', ['messages' => [
+    ['sender' => 'user', 'text' => '大阪で大型犬と入れるカフェ'],
+    ['sender' => 'assistant', 'text' => '大阪府・カフェ・大型犬の条件で探しました。（確認用）'],
+]]) ?>
+
+<h2 id="preview-chat-form">AI 相談の相談文入力・送信（AI-004）</h2>
+<?php $previewChatForm = $this->getRequest()->getQuery('chatForm'); ?>
+<ul>
+    <li><a href="<?= $this->Url->build('/pages/component_preview') ?>#preview-chat-form">最初の表示</a></li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?chatForm=error') ?>#preview-chat-form">入力エラー</a>
+    </li>
+    <li>
+        <a href="<?= $this->Url->build('/pages/component_preview?chatForm=failed') ?>#preview-chat-form">処理の失敗</a>
+    </li>
+</ul>
+<p>会話履歴に足されるメッセージ</p>
+<ol>
+    <?= $this->element('chat_message', ['sender' => 'user', 'text' => "大阪で大型犬と入れるカフェ\n<b>テラス席</b>も"]) ?>
+    <?= $this->element('chat_message', ['sender' => 'assistant', 'text' => '1 件見つかりました。（確認用）']) ?>
+</ol>
+<?= $this->element('chat_form', match ($previewChatForm) {
+    'error' => [
+        'value' => "大阪で大型犬と\r\n入れるカフェ",
+        'errors' => ['maxLength' => '相談内容は 500 文字以内で入力してください。（確認用）'],
+    ],
+    'failed' => ['value' => '大阪で大型犬と入れるカフェ', 'failure' => true],
+    default => [],
+}) ?>
+
+<h2 id="preview-chat-prompts">AI 相談の定型相談（AI-005）</h2>
+<?= $this->element('chat_prompts', ['prompts' => [
+    '大阪で大型犬とカフェへ',
+    '店内で過ごせるカフェ',
+    '',
+    'ドッグランのある宿',
+    'ドッグランのある宿',
+]]) ?>
+
+<h2 id="preview-chat-facilities">AI 相談の提案施設カード（AI-011）</h2>
+<ol>
+    <?= $this->element('chat_message', [
+        'sender' => 'assistant',
+        'text' => '大阪府・カフェ・大型犬の条件で見つかったお店です。（確認用）',
+        'facilities' => [
+            [
+                'code' => 'U7T5BO',
+                'name' => 'うつぼの森カフェ',
+                'region' => '大阪府 大阪市',
+                'category' => 'カフェ',
+                'matches' => ['大阪府', 'カフェ', '大型犬'],
+                'expertRating' => 4.4,
+                'generalRating' => '4.0',
+            ],
+            [],
+            ['code' => 'P4R8TN', 'name' => '休業中の施設', 'status' => FacilityStatuses::CLOSED],
+        ],
+    ]) ?>
+</ol>
