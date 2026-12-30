@@ -28,6 +28,7 @@
  *
  * 【送る値】
  * ・POST /chat に、message（仮の名前。D チームと合わせる）を送る。相談文を URL に残さないため、GET では送らない（AI-006）。
+ * ・#chat-latest は、会話履歴の最後のメッセージの id（chat_history.php）。JavaScript がなくても、送ったあとに回答の位置で開く。
  * ・必須で、500 文字まで（AI-004「入力条件」の初期値。上限は確定前。SCR-005 No.4）。画面にも required と maxlength を
  *   付けるが、使いやすくするためのもの。空白や改行だけの入力は required では止まらないので、正しさは D チームが確かめる。
  * ・文字数は、改行を 1 文字として数える。ブラウザーは改行を「\r\n」（2 文字）で送るので、D チームも
@@ -96,7 +97,7 @@ $searchUrl = '/search';
  */
 ?>
 <?= $this->Form->create(null, [
-    'url' => '/chat',
+    'url' => '/chat#chat-latest',
     'type' => 'post',
     'class' => 'chat-form',
     'data-async-form' => true,

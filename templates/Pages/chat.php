@@ -27,6 +27,9 @@ $this->assign('navCurrent', 'ai');
 
 $isChatAvailable = isset($chatAvailable) && $chatAvailable === true;
 
+// 送信したあと、入力エラーも処理の失敗もないときだけ、最後のメッセージの位置でページを開く。
+$hasChatProblem = !empty($chatErrors) || !empty($chatFailure);
+
 // 表示切り替えは、準備中でもリスト・地図へ移れるように、いつも出す（AI-002）。
 // .chat-page と .chat-panel（相談領域の枠）の見た目は E チームが CSS で付ける（モック 05-chat.png）。
 ?>
@@ -36,7 +39,10 @@ $isChatAvailable = isset($chatAvailable) && $chatAvailable === true;
     <section class="chat-panel" aria-labelledby="chat-notice-title">
         <?= $this->element('chat_notice', ['available' => $isChatAvailable]) ?>
         <?php if ($isChatAvailable) : ?>
-            <?= $this->element('chat_history', ['messages' => $chatMessages ?? null]) ?>
+            <?= $this->element('chat_history', [
+                'messages' => $chatMessages ?? null,
+                'jumpToLatest' => !$hasChatProblem,
+            ]) ?>
             <?= $this->element('chat_prompts', ['prompts' => $chatPrompts ?? null]) ?>
             <?= $this->element('chat_form', [
                 'value' => $chatInput ?? null,

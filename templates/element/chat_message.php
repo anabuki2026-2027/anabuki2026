@@ -15,6 +15,8 @@
  * @var string|null $text メッセージの文。h() で囲んで表示し、改行はそのまま改行にする。文もカードもないときは何も出さない
  * @var iterable<mixed>|null $facilities 提案するお店（関連度などの順）。sender が assistant のときだけ使う。
  *   1 件は配列で、項目は chat_facility_card.php の表。先頭の 5 件だけを出す（AI-010「表示件数」）
+ * @var bool|null $latest 会話履歴の最後のメッセージなら true。送信したあとにこの位置でページを開く目印（id）を付ける。
+ *   1 ページに 1 つだけ。画面内通信の応答では付けない（id が重なるため）
  */
 
 /*
@@ -67,7 +69,10 @@ if ($messageText === '' && $cards === []) {
  * .chat-message__facilities：吹き出し（chat-message__body）の下に、カードを並べる。点（リストの印）は出さない。
  */
 ?>
-<li class="chat-message chat-message--<?= h($senderKey) ?>">
+<li
+    class="chat-message chat-message--<?= h($senderKey) ?>"
+    <?= isset($latest) && $latest === true ? 'id="chat-latest" tabindex="-1"' : '' ?>
+>
     <p class="chat-message__sender visually-hidden"><?= h($senderNames[$senderKey]) ?></p>
     <?php if ($messageText !== '') : ?>
         <div class="chat-message__body">

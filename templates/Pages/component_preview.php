@@ -638,7 +638,7 @@
  *   prefecture と sizes だけが付き、q が付いていなければ正しい。
  *
  * 【AI 相談の初期メッセージ（AI-003）の確認】
- * ページの下の「AI 相談の初期メッセージ」で、挨拶と、エリア・お店の種類・犬のサイズ・ほしい設備の例が出ることを見る。
+ * ページの下の「AI 相談の初期メッセージ・会話履歴」で、挨拶と、エリア・お店の種類・犬のサイズ・ほしい設備の例が出ることを見る。
  * F12 の開発者ツールの Elements で、外側の枠に role="log" と aria-live="polite" が付いていることを見る。
  * http://localhost:8765/chat では、準備中の間は出ない。
  *
@@ -659,6 +659,17 @@
  * ・1 枚目：情報がそろっている。一致した条件が 3 つ出て、「詳細を見る」の行き先が /facilities/U7T5BO だけ（? がない）。
  * ・2 枚目：情報がない。「名称未登録」「未評価」と、条件を詳細で確認する案内が出て、リンクはない。
  * 施設詳細の画面はまだないので、「詳細を見る」を押すと 404 になる。
+ *
+ * 【AI 相談の会話履歴表示・保持（AI-015）の確認】
+ * ページの下の「AI 相談の初期メッセージ・会話履歴」で、次のことを見る。
+ * ・会話履歴の上に、会話が記録されることの案内と「会話を削除」が出る。
+ *   E チームの JavaScript ができるまではリンクで、行き先は /chat?delete=confirm#chat-delete。
+ * ・http://localhost:8765/pages/component_preview?delete=confirm#chat-delete を開くと、リンクの代わりに削除の確認が出る。
+ *   F12 の Console で「document.getElementById('chat-delete-confirm').showModal()」を実行すると、確認用モーダルが開く。
+ *   「削除する」は、受け取る処理を D チームがこれから作るので、押すとエラーの画面になる。
+ * ・最初のメッセージ、相談文、回答の順に並ぶ。
+ * ・http://localhost:8765/pages/component_preview#chat-latest を開くと、最後の回答の位置まで移動する。
+ * ・「新しい回答を見る」は、E チームの JavaScript ができるまで隠れている（F12 の Elements で hidden を消すと出る）。
  */
 
 use App\View\AdminSections;
@@ -2543,8 +2554,11 @@ $previewSearchError = match ($previewFilterParams['searchError'] ?? null) {
     'sort' => 'recommended',
 ]]) ?>
 
-<h2 id="preview-chat-history">AI 相談の初期メッセージ（AI-003）</h2>
-<?= $this->element('chat_history') ?>
+<h2 id="preview-chat-history">AI 相談の初期メッセージ・会話履歴（AI-003・AI-015）</h2>
+<?= $this->element('chat_history', ['messages' => [
+    ['sender' => 'user', 'text' => '大阪で大型犬と入れるカフェ'],
+    ['sender' => 'assistant', 'text' => '大阪府・カフェ・大型犬の条件で探しました。（確認用）'],
+]]) ?>
 
 <h2 id="preview-chat-form">AI 相談の相談文入力・送信（AI-004）</h2>
 <?php $previewChatForm = $this->getRequest()->getQuery('chatForm'); ?>
